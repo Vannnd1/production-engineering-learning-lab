@@ -144,7 +144,7 @@ export const MODULE_04_PART_1: LessonContent[] = [
     lessonId: 'm04-l02',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'production-control-cycle',
+    diagramKey: 'production-gantt',
     diagramCaption:
       'Penjadwalan (Plan) menjadi titik awal siklus Pengendalian Produksi agar kapasitas, material, changeover, dan slot PM selaras.',
     objectives: [
@@ -283,7 +283,7 @@ export const MODULE_04_PART_1: LessonContent[] = [
     lessonId: 'm04-l03',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'production-control-cycle',
+    diagramKey: 'production-monitoring-board',
     diagramCaption:
       'Pemantauan visual (Monitor) dan deteksi deviasi (Detect Variance) menjaga eskalasi berjalan lebih cepat sebelum kerugian menumpuk.',
     objectives: [

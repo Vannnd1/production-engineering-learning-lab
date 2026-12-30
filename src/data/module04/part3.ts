@@ -5,7 +5,7 @@ export const MODULE_04_PART_3: LessonContent[] = [
     lessonId: 'm04-l07',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'machine-safety',
+    diagramKey: 'preventive-maintenance-map',
     diagramCaption:
       'Preventive Maintenance melindungi keandalan mesin melalui inspeksi, pembersihan, pelumasan, dan penggantian suku cadang terjadwal.',
     objectives: [
@@ -164,7 +164,7 @@ export const MODULE_04_PART_3: LessonContent[] = [
     lessonId: 'm04-l08',
     sourceLabels: ['Technical Documentation', 'General Manufacturing Theory'],
     sourceIds: ['ref-osha-loto', 'ref-general-theory'],
-    diagramKey: 'machine-safety',
+    diagramKey: 'corrective-maintenance-flow',
     diagramCaption:
       'Corrective Maintenance merespon gejala lebih awal secara terencana, sedangkan Breakdown Maintenance adalah tanggap darurat setelah mesin berhenti total.',
     objectives: [
@@ -327,7 +327,7 @@ export const MODULE_04_PART_3: LessonContent[] = [
     lessonId: 'm04-l09',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'work-order-lifecycle',
+    diagramKey: 'maintenance-schedule-wo',
     diagramCaption:
       'Siklus hidup Work Order (WO) menghubungkan permintaan kerja, prioritas, penjadwalan, jalur Waiting Part, serta verifikasi selesai.',
     objectives: [

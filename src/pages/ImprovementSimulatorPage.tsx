@@ -40,6 +40,7 @@ import {
   IMPROVEMENT_SIM_STORAGE_KEY,
   useImprovementSimState,
 } from '../utils/improvementSimStorage';
+import { ImprovementScenarioVisual } from '../components/visuals/ImprovementScenarioVisuals';
 
 const STEP_LABELS = [
   '1. Observation',
@@ -433,6 +434,16 @@ export function ImprovementSimulatorPage() {
             </div>
           </div>
 
+          <div className="rounded-xl border border-border-subtle bg-surface-muted/30 p-4">
+            <ImprovementScenarioVisual
+              scenarioId={scenario.id}
+              params={params}
+              outcome={simOutcome}
+              phase="initial"
+              tradeOffLesson={scenario.tradeOffLesson}
+            />
+          </div>
+
           <p className="text-xs font-semibold text-heading">Pilih pernyataan masalah utama:</p>
           <div className="space-y-2">
             {scenario.problemOptions.map((opt) => (
@@ -678,6 +689,16 @@ export function ImprovementSimulatorPage() {
             ))}
           </div>
 
+          <div className="rounded-xl border border-border-subtle bg-surface-muted/30 p-4">
+            <ImprovementScenarioVisual
+              scenarioId={scenario.id}
+              params={params}
+              outcome={simOutcome}
+              phase="compare"
+              tradeOffLesson={scenario.tradeOffLesson}
+            />
+          </div>
+
           {simOutcome && !simOutcome.valid && (
             <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-300">
               {simOutcome.error}
@@ -725,6 +746,16 @@ export function ImprovementSimulatorPage() {
               <CheckCircle2 className="h-3.5 w-3.5" />
               {simOutcome.targetMet ? 'Target Tercapai' : 'Belum Memenuhi Target / Ada Trade-off'}
             </span>
+          </div>
+
+          <div className="rounded-xl border border-border-subtle bg-surface-muted/30 p-4">
+            <ImprovementScenarioVisual
+              scenarioId={scenario.id}
+              params={params}
+              outcome={simOutcome}
+              phase="compare"
+              tradeOffLesson={scenario.tradeOffLesson}
+            />
           </div>
 
           <div className="h-60 w-full">

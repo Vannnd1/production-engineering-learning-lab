@@ -51,6 +51,13 @@ export default defineConfig({
           if (id.includes('src/data/flashcards')) return 'flashcards-data';
           if (id.includes('src/data/pocketGuide')) return 'pocket-guide-data';
           if (id.includes('src/data/improvementScenarios')) return 'improvement-sim-data';
+          if (id.includes('src/components/visuals/Module01Visuals')) return 'visuals-mod01';
+          if (id.includes('src/components/visuals/Module02Visuals')) return 'visuals-mod02';
+          if (id.includes('src/components/visuals/Module03Visuals')) return 'visuals-mod03';
+          if (id.includes('src/components/visuals/Module04Visuals')) return 'visuals-mod04';
+          if (id.includes('src/components/visuals/ImprovementScenarioVisuals')) {
+            return 'visuals-improvement';
+          }
         },
       },
     },

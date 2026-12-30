@@ -5,7 +5,7 @@ export const MODULE_04_PART_2: LessonContent[] = [
     lessonId: 'm04-l04',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'production-control-cycle',
+    diagramKey: 'production-control-dashboard',
     diagramCaption:
       'Dashboard produksi menghubungkan tahap Monitor, Detect Variance, dan Escalate (contoh simulasi edukatif, bukan sistem aktual PMI).',
     objectives: [
@@ -160,7 +160,7 @@ export const MODULE_04_PART_2: LessonContent[] = [
     lessonId: 'm04-l05',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'production-control-cycle',
+    diagramKey: 'data-collection-flow',
     diagramCaption:
       'Kualitas data pada tahap Monitor menentukan ketajaman deteksi variance dan keputusan eskalasi di siklus Pengendalian Produksi.',
     objectives: [
@@ -299,7 +299,7 @@ export const MODULE_04_PART_2: LessonContent[] = [
     lessonId: 'm04-l06',
     sourceLabels: ['Technical Documentation', 'General Manufacturing Theory'],
     sourceIds: ['ref-osha-loto', 'ref-general-theory'],
-    diagramKey: 'machine-safety',
+    diagramKey: 'maintenance-strategy',
     diagramCaption:
       'Keandalan mesin dan keselamatan kerja adalah fondasi yang tidak terpisahkan dari aktivitas maintenance industri.',
     objectives: [

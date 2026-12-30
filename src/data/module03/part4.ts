@@ -5,7 +5,7 @@ export const MODULE_03_PART_4: LessonContent[] = [
     lessonId: 'm03-l10',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'hmi-monitoring',
+    diagramKey: 'kpi-map',
     diagramCaption:
       'Kumpulan KPI produksi yang sehat menyeimbangkan output, kecepatan, waktu henti, dan kualitas.',
     objectives: [
@@ -132,7 +132,7 @@ export const MODULE_03_PART_4: LessonContent[] = [
     lessonId: 'm03-l11',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'quality-testing',
+    diagramKey: 'fishbone-pareto',
     diagramCaption:
       'Root Cause Analysis menghubungkan temuan cacat atau downtime berulang ke akar penyebab sejati agar tidak terulang.',
     objectives: [
@@ -267,7 +267,7 @@ export const MODULE_03_PART_4: LessonContent[] = [
     lessonId: 'm03-l12',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'packing-flow',
+    diagramKey: 'kaizen-pdca',
     diagramCaption:
       'Kaizen dan siklus PDCA mengubah perbaikan kecil harian menjadi peningkatan keandalan jangka panjang.',
     objectives: [

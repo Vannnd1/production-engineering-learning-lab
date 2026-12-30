@@ -1,0 +1,389 @@
+import { useState } from 'react';
+import {
+  Bar,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
+  calculateLineBalancing,
+  calculateProductionMetrics,
+} from '../../utils/calculations';
+import { BeforeAfterComparison, VisualFrame } from './index';
+
+/**
+ * m03-l07 — Conveyor Bottleneck & WIP Buildup Visual
+ */
+export function BottleneckConveyorVisual() {
+  const [st2Time, setSt2Time] = useState(58);
+  const times = [42, st2Time, 40, 44];
+  const maxCt = Math.max(...times);
+  const bnIndex = times.indexOf(maxCt);
+
+  return (
+    <VisualFrame
+      title="Visual Conveyor Bottleneck & Penumpukan WIP"
+      subtitle="Geser waktu siklus Stasiun 2 untuk melihat kapan bottleneck muncul, menumpuk WIP di hulu, dan membuat hilir menunggu."
+      visualType="Interactive Conveyor Simulation"
+      relationshipNote="Stasiun paling lambat menentukan output seluruh lini. Mempercepat stasiun yang bukan bottleneck hanya memperbesar tumpukan WIP."
+      controls={
+        <label className="flex items-center gap-2 text-[11px] text-heading">
+          <span>CT St. 2: <strong className="font-mono">{st2Time} dtk</strong></span>
+          <input type="range" min={36} max={68} value={st2Time} onChange={(e) => setSt2Time(Number(e.target.value))} className="w-24 accent-blue-600" />
+        </label>
+      }
+    >
+      <div className="overflow-x-auto rounded-lg border border-border-subtle bg-slate-50/80 p-3 dark:bg-slate-900/70">
+        <svg viewBox="0 0 740 165" className="h-auto w-full min-w-[560px]" role="img" aria-label="Visual bottleneck pada conveyor 4 stasiun">
+          {/* Belt */}
+          <rect x="20" y="96" width="700" height="22" rx="11" className="fill-slate-300 stroke-slate-600 dark:fill-slate-700" strokeWidth="1.5" />
+          <line x1="36" y1="107" x2="704" y2="107" className="stroke-slate-500 anim-flow" strokeWidth="2" />
+
+          {times.map((ct, idx) => {
+            const x = 44 + idx * 176;
+            const isBn = idx === bnIndex;
+            const hasWipPile = idx === bnIndex - 1 && maxCt - Math.min(...times) >= 8;
+            return (
+              <g key={idx}>
+                <rect
+                  x={x}
+                  y="32"
+                  width="124"
+                  height="58"
+                  rx="8"
+                  className={isBn ? 'fill-red-50 stroke-red-600 dark:fill-red-950/60' : 'fill-white stroke-blue-500 dark:fill-slate-800'}
+                  strokeWidth={isBn ? 2.5 : 1.5}
+                />
+                <text x={x + 62} y="54" textAnchor="middle" className="fill-slate-900 text-[10.5px] font-bold dark:fill-slate-100">
+                  Stasiun {idx + 1}
+                </text>
+                <text x={x + 62} y="74" textAnchor="middle" className={`font-mono text-[11px] font-bold ${isBn ? 'fill-red-600 dark:fill-red-400' : 'fill-blue-700 dark:fill-blue-300'}`}>
+                  {ct} dtk {isBn ? '★ BN' : ''}
+                </text>
+
+                {/* WIP buildup right before bottleneck */}
+                {hasWipPile && (
+                  <g>
+                    {[0, 1, 2].map((k) => (
+                      <rect key={k} x={x + 130 + k * 13} y={76 - k * 4} width="10" height="18" rx="2" className="fill-amber-400 stroke-amber-700" strokeWidth="1" />
+                    ))}
+                    <text x={x + 148} y="24" textAnchor="middle" className="fill-amber-700 font-mono text-[8.5px] font-bold dark:fill-amber-300">
+                      WIP Menumpuk!
+                    </text>
+                  </g>
+                )}
+              </g>
+            );
+          })}
+
+          <text x="370" y="148" textAnchor="middle" className="fill-slate-700 font-mono text-[9.5px] dark:fill-slate-200">
+            Bottleneck: Stasiun {bnIndex + 1} ({maxCt} dtk/unit) → Est. kapasitas maksimum {(3600 / maxCt).toFixed(1)} unit/jam
+          </text>
+        </svg>
+      </div>
+    </VisualFrame>
+  );
+}
+
+/**
+ * m03-l08 — Line Balancing Before vs After Visual
+ */
+export function LineBalancingVisual() {
+  const before = [42, 58, 40, 44, 36];
+  const after = [44, 46, 44, 44, 42];
+  const takt = 54;
+  const bRes = calculateLineBalancing({ availableTimeMin: 450, customerDemand: 500, stationCycleTimesSec: before });
+  const aRes = calculateLineBalancing({ availableTimeMin: 450, customerDemand: 500, stationCycleTimesSec: after });
+
+  const renderBars = (vals: number[], colorBn: string) => (
+    <svg viewBox="0 0 320 155" className="h-auto w-full min-w-[260px]" role="img" aria-label="Grafik beban waktu stasiun kerja">
+      {/* Takt reference line */}
+      <line x1="20" y1={130 - takt * 1.7} x2="305" y2={130 - takt * 1.7} className="stroke-emerald-600" strokeWidth="1.6" strokeDasharray="4 3" />
+      <text x="305" y={126 - takt * 1.7} textAnchor="end" className="fill-emerald-700 font-mono text-[8px] font-bold dark:fill-emerald-300">Takt 54 dtk</text>
+      {vals.map((v, i) => {
+        const h = v * 1.7;
+        const over = v > takt;
+        return (
+          <g key={i}>
+            <rect x={28 + i * 54} y={130 - h} width={38} height={h} rx="4" className={over ? colorBn : 'fill-blue-600'} />
+            <text x={47 + i * 54} y={124 - h} textAnchor="middle" className="fill-slate-800 font-mono text-[9px] font-bold dark:fill-slate-100">{v}s</text>
+            <text x={47 + i * 54} y={145} textAnchor="middle" className="fill-slate-500 font-mono text-[8.5px]">ST{i + 1}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+
+  return (
+    <VisualFrame
+      title="Perbandingan Line Balancing: Sebelum vs Sesudah Pembagian Ulang Kerja"
+      subtitle="Data sintetis 5 workstation menggunakan perhitungan Single Source of Truth (selaras dengan LAB-03)."
+      visualType="Before/After Balancing Chart"
+      relationshipNote="Memindahkan sebagian tugas ringan dari stasiun bottleneck (ST2) ke stasiun yang idle (ST5) meratakan beban kerja tanpa menambah mesin."
+    >
+      <BeforeAfterComparison
+        beforeTitle={`Sebelum: Efficiency ${bRes.valid ? bRes.lineEfficiencyPct.toFixed(1) : '—'}% · Output ${bRes.valid ? bRes.estimatedOutputUnits : '—'} unit`}
+        afterTitle={`Sesudah: Efficiency ${aRes.valid ? aRes.lineEfficiencyPct.toFixed(1) : '—'}% · Output ${aRes.valid ? aRes.estimatedOutputUnits : '—'} unit`}
+        beforeContent={renderBars(before, 'fill-red-600')}
+        afterContent={renderBars(after, 'fill-red-600')}
+        tradeOffNote="Pemindahan elemen kerja harus memperhatikan keamanan ergonomi, ketersediaan alat di stasiun tujuan, dan kebutuhan pelatihan ulang operator."
+      />
+    </VisualFrame>
+  );
+}
+
+/**
+ * m03-l09 — OEE Dashboard Visual (A × P × Q = OEE)
+ */
+export function OeeDashboardVisual() {
+  const [downtime, setDowntime] = useState(65);
+  const [defect, setDefect] = useState(18);
+  const total = 420;
+  const good = Math.max(0, total - defect);
+  const res = calculateProductionMetrics({
+    target: 500,
+    actual: total,
+    defect,
+    goodOutput: good,
+    downtimeMin: downtime,
+    plannedProductionTimeMin: 450,
+    idealCycleTimeSec: 50,
+  });
+
+  const bars = [
+    { label: 'Availability', val: res.availability ?? 0, sub: 'Rugi Downtime', color: 'bg-blue-600' },
+    { label: 'Performance', val: Math.min(100, res.performance ?? 0), sub: 'Rugi Kecepatan/Minor Stop', color: 'bg-cyan-600' },
+    { label: 'Quality', val: res.quality ?? 0, sub: 'Rugi Reject/Rework', color: 'bg-amber-500' },
+    { label: 'OEE (A×P×Q)', val: res.oee ?? 0, sub: 'Efektivitas Total', color: 'bg-emerald-600' },
+  ];
+
+  return (
+    <VisualFrame
+      title="Visual Dashboard OEE: Availability × Performance × Quality"
+      subtitle="Geser downtime dan defect untuk mengamati dampak langsung ke komponen A, P, Q, dan skor OEE akhir."
+      visualType="Interactive KPI Dashboard"
+      relationshipNote="OEE bersifat perkalian: satu komponen yang rendah menyeret turun skor keseluruhan secara signifikan."
+      controls={
+        <div className="flex flex-wrap gap-3 text-[11px] text-heading">
+          <label className="flex items-center gap-1.5">
+            <span>Downtime: <strong className="font-mono">{downtime} mnt</strong></span>
+            <input type="range" min={0} max={180} value={downtime} onChange={(e) => setDowntime(Number(e.target.value))} className="w-20 accent-blue-600" />
+          </label>
+          <label className="flex items-center gap-1.5">
+            <span>Defect: <strong className="font-mono">{defect} unit</strong></span>
+            <input type="range" min={0} max={80} value={defect} onChange={(e) => setDefect(Number(e.target.value))} className="w-20 accent-amber-500" />
+          </label>
+        </div>
+      }
+    >
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {bars.map((b) => (
+          <div key={b.label} className="rounded-xl border border-border-subtle bg-surface p-3.5">
+            <p className="font-mono text-[10px] font-bold uppercase text-muted">{b.label}</p>
+            <p className="mt-1 font-mono text-2xl font-bold text-heading tabular-nums">
+              {res.canCalculateOee ? `${b.val.toFixed(1)}%` : '—'}
+            </p>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
+              <div className={`h-full rounded-full transition-all ${b.color}`} style={{ width: `${Math.max(0, Math.min(100, b.val))}%` }} />
+            </div>
+            <p className="mt-1.5 text-[10.5px] text-muted">{b.sub}</p>
+          </div>
+        ))}
+      </div>
+    </VisualFrame>
+  );
+}
+
+/**
+ * m03-l10 — Paired KPI Map
+ */
+export function KpiMapVisual() {
+  const pairs = [
+    { left: 'Output / Shift', right: 'Defect Rate', why: 'Output tinggi tanpa cek mutu bisa menumpuk barang NG.' },
+    { left: 'Cycle Time', right: 'Takt Time', why: 'Cepat/lambat baru bermakna bila dibandingkan ritme permintaan.' },
+    { left: 'Availability', right: 'MTBF & MTTR', why: 'Membedakan apakah henti karena sering rusak atau lama diperbaiki.' },
+    { left: 'Productivity', right: 'OEE', why: 'Satu menilai efisiensi input manusia/mesin, satu menilai efektivitas aset.' },
+  ];
+  return (
+    <VisualFrame
+      title="Peta Hubungan KPI Produksi Berpasangan"
+      subtitle="Menghindari bias analisis dengan selalu membaca indikator kinerja secara berpasangan."
+      visualType="KPI Relationship Map"
+      relationshipNote="Mengejar satu KPI saja (mis. Output) sering memicu trade-off tersembunyi di KPI lain (mis. Defect Rate atau keausan mesin)."
+    >
+      <div className="grid gap-3 sm:grid-cols-2">
+        {pairs.map((p) => (
+          <div key={p.left} className="rounded-xl border border-border-subtle bg-surface-muted/40 p-3.5 text-xs">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold">
+              <span className="rounded bg-blue-600 px-2 py-0.5 text-white">{p.left}</span>
+              <span className="text-muted">⟷</span>
+              <span className="rounded bg-emerald-600 px-2 py-0.5 text-white">{p.right}</span>
+            </div>
+            <p className="mt-2 leading-relaxed text-body">{p.why}</p>
+          </div>
+        ))}
+      </div>
+    </VisualFrame>
+  );
+}
+
+/**
+ * m03-l11 — Fishbone 6M + Pareto Chart
+ */
+const PARETO_DEFECTS = [
+  { name: 'Gasket Celah', count: 24, cumPct: 48 },
+  { name: 'Baret Panel', count: 13, cumPct: 74 },
+  { name: 'Void Foam', count: 7, cumPct: 88 },
+  { name: 'Baut Kendur', count: 4, cumPct: 96 },
+  { name: 'Lainnya', count: 2, cumPct: 100 },
+];
+
+export function FishboneParetoVisual() {
+  const [cat, setCat] = useState('Machine');
+  const branches = [
+    { id: 'Man', top: true, x: 150, ex: 'Urutan kerja belum konsisten, operator baru perlu pendampingan.' },
+    { id: 'Machine', top: true, x: 320, ex: 'Jig pintu bergeser, torsi obeng tidak stabil, tekanan pneumatik turun.' },
+    { id: 'Method', top: true, x: 490, ex: 'Standard work belum mencantumkan cek kerataan sudut gasket.' },
+    { id: 'Material', top: false, x: 150, ex: 'Variasi elastisitas karet gasket dari batch pemasok.' },
+    { id: 'Measurement', top: false, x: 320, ex: 'Metode uji selip kertas belum seragam antar-shift.' },
+    { id: 'Environment', top: false, x: 490, ex: 'Pencahayaan area inspeksi redup sehingga cacat halus terlewat.' },
+  ];
+  const selected = branches.find((b) => b.id === cat) ?? branches[1];
+
+  return (
+    <VisualFrame
+      title="Root Cause Analysis: Diagram Fishbone (6M) & Pareto Defect (Sintetis)"
+      subtitle="Gunakan Pareto untuk memprioritaskan masalah dominan, lalu Fishbone 6M untuk memetakan kandidat akar masalah."
+      visualType="Interactive Fishbone · Pareto Chart"
+      relationshipNote="Pareto menjawab 'apa yang paling banyak terjadi?' sedangkan Fishbone + 5 Whys menjawab 'mengapa masalah itu terjadi?'."
+    >
+      <div className="space-y-4">
+        <div className="overflow-x-auto rounded-lg border border-border-subtle bg-slate-50/80 p-2 dark:bg-slate-900/70">
+          <svg viewBox="0 0 740 215" className="h-auto w-full min-w-[560px]" role="img" aria-label="Diagram Fishbone 6M">
+            {/* Spine */}
+            <line x1="40" y1="108" x2="590" y2="108" className="stroke-slate-700 dark:stroke-slate-200" strokeWidth="3.5" />
+            {/* Head (Effect) */}
+            <rect x="590" y="76" width="134" height="64" rx="8" className="fill-red-600" />
+            <text x="657" y="102" textAnchor="middle" className="fill-white text-[10px] font-bold">MASALAH UTAMA</text>
+            <text x="657" y="118" textAnchor="middle" className="fill-red-100 font-mono text-[8.5px]">Defect Gasket Tinggi*</text>
+
+            {branches.map((b) => {
+              const active = b.id === cat;
+              const yEnd = b.top ? 36 : 180;
+              return (
+                <g key={b.id} onClick={() => setCat(b.id)} className="cursor-pointer">
+                  <line x1={b.x - 40} y1={yEnd} x2={b.x} y2="108" className={active ? 'stroke-blue-600' : 'stroke-slate-400'} strokeWidth={active ? 3 : 2} />
+                  <rect
+                    x={b.x - 94}
+                    y={b.top ? 14 : 176}
+                    width="108"
+                    height="24"
+                    rx="12"
+                    className={active ? 'fill-blue-600' : 'fill-white stroke-slate-400 dark:fill-slate-800'}
+                    strokeWidth="1.4"
+                  />
+                  <text x={b.x - 40} y={b.top ? 30 : 192} textAnchor="middle" className={`font-mono text-[9.5px] font-bold ${active ? 'fill-white' : 'fill-slate-800 dark:fill-slate-100'}`}>
+                    {b.id}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+
+        <p className="rounded-lg border border-blue-200 bg-blue-50/50 px-3 py-2 text-xs text-body dark:border-blue-900/60 dark:bg-blue-950/25">
+          <strong className="text-heading">Contoh hipotesis kategori {selected.id}:</strong> {selected.ex}
+        </p>
+
+        <div className="h-52 w-full rounded-xl border border-border-subtle bg-surface p-3">
+          <p className="mb-1 font-mono text-[10px] font-semibold uppercase text-muted">
+            Contoh Diagram Pareto (Total 50 Unit Defect Sintetis)
+          </p>
+          <ResponsiveContainer width="100%" height="88%">
+            <ComposedChart data={PARETO_DEFECTS} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+              <YAxis yAxisId="left" tick={{ fontSize: 10 }} />
+              <YAxis yAxisId="right" orientation="right" domain={[0, 100]} unit="%" tick={{ fontSize: 10 }} />
+              <Tooltip />
+              <Bar yAxisId="left" dataKey="count" name="Jumlah (unit)" fill="#2563EB" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Line yAxisId="right" type="monotone" dataKey="cumPct" name="Kumulatif (%)" stroke="#F59E0B" strokeWidth={2.5} isAnimationActive={false} />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    </VisualFrame>
+  );
+}
+
+/**
+ * m03-l12 — Kaizen Before vs After & PDCA Cycle
+ */
+export function KaizenPdcaVisual() {
+  const [phase, setPhase] = useState<'P' | 'D' | 'C' | 'A'>('P');
+  const pdca = {
+    P: 'Plan: Tetapkan target terukur dan hipotesis perbaikan berbasis data observasi.',
+    D: 'Do: Uji coba perubahan skala kecil secara aman di bawah persetujuan pembimbing.',
+    C: 'Check: Bandingkan KPI sebelum vs sesudah uji coba untuk melihat apakah benar membaik.',
+    A: 'Act: Jika efektif, standarisasi menjadi prosedur baru; jika tidak, ulangi evaluasi.',
+  };
+
+  return (
+    <VisualFrame
+      title="Kaizen: Perbandingan Area Kerja Sebelum vs Sesudah & Siklus PDCA"
+      subtitle="Menunjukkan perbaikan sederhana pada tata letak workstation dan pengulangan siklus evaluasi."
+      visualType="Before/After · PDCA Cycle"
+      relationshipNote="Standarisasi (Act) mencegah proses kembali ke kebiasaan lama setelah perbaikan selesai."
+    >
+      <div className="space-y-4">
+        <BeforeAfterComparison
+          beforeTitle="Sebelum Kaizen (Mencari Alat & Gerak Berlebih)"
+          afterTitle="Sesudah Kaizen (Shadow Board & Alur Pendek)"
+          beforeContent={
+            <svg viewBox="0 0 300 110" className="h-auto w-full min-w-[230px]" role="img" aria-label="Area kerja sebelum kaizen">
+              <rect x="20" y="20" width="80" height="44" rx="5" className="fill-slate-300 dark:fill-slate-700" />
+              <text x="60" y="45" textAnchor="middle" className="fill-slate-800 text-[9px] font-bold dark:fill-slate-100">Workstation</text>
+              <rect x="210" y="64" width="68" height="30" rx="4" className="fill-amber-200 stroke-amber-500" />
+              <text x="244" y="83" textAnchor="middle" className="fill-amber-900 font-mono text-[8px]">Rak Baut Jauh</text>
+              <path d="M100 42 Q160 12 210 74" fill="none" className="stroke-red-500 anim-flow" strokeWidth="2" />
+              <text x="155" y="100" textAnchor="middle" className="fill-red-700 font-mono text-[8.5px] dark:fill-red-300">Jalan jauh bolak-balik (+8 dtk)</text>
+            </svg>
+          }
+          afterContent={
+            <svg viewBox="0 0 300 110" className="h-auto w-full min-w-[230px]" role="img" aria-label="Area kerja sesudah kaizen">
+              <rect x="20" y="20" width="80" height="44" rx="5" className="fill-emerald-100 stroke-emerald-600 dark:fill-emerald-950/60" />
+              <text x="60" y="45" textAnchor="middle" className="fill-emerald-900 text-[9px] font-bold dark:fill-emerald-200">Workstation</text>
+              <rect x="114" y="24" width="68" height="36" rx="4" className="fill-blue-100 stroke-blue-600 dark:fill-blue-950" />
+              <text x="148" y="45" textAnchor="middle" className="fill-blue-900 font-mono text-[8px] dark:fill-blue-200">Shadow Board</text>
+              <line x1="100" y1="42" x2="114" y2="42" className="stroke-emerald-600" strokeWidth="2.5" />
+              <text x="150" y="100" textAnchor="middle" className="fill-emerald-700 font-mono text-[8.5px] dark:fill-emerald-300">Jangkauan pendek &amp; rapi (visual 5S)</text>
+            </svg>
+          }
+        />
+
+        <div className="flex flex-wrap items-center gap-2">
+          {(['P', 'D', 'C', 'A'] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setPhase(k)}
+              aria-pressed={phase === k}
+              className={`rounded-lg border px-3.5 py-1.5 font-mono text-xs font-bold ${
+                phase === k ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'
+              }`}
+            >
+              {k === 'P' ? '1. Plan' : k === 'D' ? '2. Do' : k === 'C' ? '3. Check' : '4. Act'}
+            </button>
+          ))}
+        </div>
+        <p className="rounded-lg border border-border-subtle bg-surface-muted/50 px-3 py-2 text-xs text-body">
+          {pdca[phase]}
+        </p>
+      </div>
+    </VisualFrame>
+  );
+}

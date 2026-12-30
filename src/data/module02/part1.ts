@@ -5,7 +5,7 @@ export const MODULE_02_PART_1: LessonContent[] = [
     lessonId: 'm02-l01',
     sourceLabels: ['General Manufacturing Theory', 'Technical Documentation'],
     sourceIds: ['ref-iso-12100', 'ref-general-theory'],
-    diagramKey: 'pmi-flow',
+    diagramKey: 'machine-anatomy',
     diagramCaption:
       'Konteks makro: mesin industri dan otomasi mendukung lima tahap historis manufaktur kulkas agar stabil, aman, dan terukur.',
     objectives: [
@@ -158,7 +158,7 @@ export const MODULE_02_PART_1: LessonContent[] = [
     lessonId: 'm02-l02',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'sheet-metal',
+    diagramKey: 'machine-classification',
     diagramCaption:
       'Contoh keluarga mesin pembentukan (cutting, piercing, bending) pada pengelompokan mesin manufaktur umum.',
     objectives: [

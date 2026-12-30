@@ -5,7 +5,7 @@ export const MODULE_02_PART_4: LessonContent[] = [
     lessonId: 'm02-l10',
     sourceLabels: ['Technical Documentation', 'General Manufacturing Theory'],
     sourceIds: ['ref-plcopen', 'ref-siemens-sce', 'ref-rockwell-lit', 'ref-general-theory'],
-    diagramKey: 'plc-scan-cycle',
+    diagramKey: 'automation-layers',
     diagramCaption:
       'Visualisasi integrasi lapisan lapangan (sensor/tombol), kendali (logika PLC), dan output aktuator dalam satu sistem otomasi.',
     objectives: [
@@ -286,7 +286,7 @@ export const MODULE_02_PART_4: LessonContent[] = [
     lessonId: 'm02-l12',
     sourceLabels: ['Technical Documentation', 'General Manufacturing Theory'],
     sourceIds: ['ref-siemens-sce', 'ref-festo-pneumatics', 'ref-iso-12100', 'ref-general-theory'],
-    diagramKey: 'hmi-monitoring',
+    diagramKey: 'troubleshooting-compare',
     diagramCaption:
       'Gunakan pola alarm dan indikator HMI sebagai titik awal dokumentasi saat mendampingi proses troubleshooting dasar.',
     objectives: [

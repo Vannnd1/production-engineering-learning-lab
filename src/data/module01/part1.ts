@@ -390,7 +390,7 @@ export const MODULE_01_PART_1: LessonContent[] = [
     lessonId: 'm01-l03',
     sourceLabels: ['PMI Documentation', 'General Manufacturing Theory'],
     sourceIds: ['ref-pmi-gunadarma', 'ref-general-theory'],
-    diagramKey: 'liner-assembly',
+    diagramKey: 'inner-liner-thermoforming',
     diagramCaption:
       'Ilustrasi keterkaitan keluaran pembuatan inner liner menuju tahap perakitan sub-komponen sebelum masuk kabinet.',
     objectives: [

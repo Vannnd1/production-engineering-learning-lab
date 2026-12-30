@@ -5,7 +5,7 @@ export const MODULE_04_PART_4: LessonContent[] = [
     lessonId: 'm04-l10',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'work-order-lifecycle',
+    diagramKey: 'mtbf-mttr-timeline',
     diagramCaption:
       'Data lengkap dari siklus hidup Work Order menjadi sumber perhitungan objektif MTBF, MTTR, PM Compliance, dan Downtime Rate.',
     objectives: [
@@ -162,7 +162,7 @@ export const MODULE_04_PART_4: LessonContent[] = [
     lessonId: 'm04-l11',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'work-order-lifecycle',
+    diagramKey: 'maintenance-documentation-flow',
     diagramCaption:
       'Tahap Verified & Follow-up menutup siklus Work Order agar riwayat perawatan dan pembelajaran organisasi tetap utuh.',
     objectives: [

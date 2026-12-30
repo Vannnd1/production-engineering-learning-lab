@@ -5,7 +5,7 @@ export const MODULE_03_PART_3: LessonContent[] = [
     lessonId: 'm03-l07',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'final-assembly',
+    diagramKey: 'bottleneck-conveyor',
     diagramCaption:
       'Dalam lini serial, satu stasiun paling lambat (bottleneck) membatasi output keseluruhan lini.',
     objectives: [
@@ -131,7 +131,7 @@ export const MODULE_03_PART_3: LessonContent[] = [
     lessonId: 'm03-l08',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'final-assembly',
+    diagramKey: 'line-balancing-visual',
     diagramCaption:
       'Line Balancing meratakan beban kerja antar stasiun agar waktu tunggu (Idle Time) sekecil mungkin. Coba langsung di LAB-03!',
     objectives: [
@@ -262,7 +262,7 @@ export const MODULE_03_PART_3: LessonContent[] = [
     lessonId: 'm03-l09',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'hmi-monitoring',
+    diagramKey: 'oee-dashboard',
     diagramCaption:
       'OEE menggabungkan tiga kerugian besar manufaktur — Availability, Performance, dan Quality — dalam satu metrik ringkas. Uji langsung di LAB-04!',
     objectives: [

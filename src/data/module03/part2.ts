@@ -5,7 +5,7 @@ export const MODULE_03_PART_2: LessonContent[] = [
     lessonId: 'm03-l04',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'final-assembly',
+    diagramKey: 'cycle-takt-lead',
     diagramCaption:
       'Tiga metrik waktu produksi — Cycle Time, Takt Time, dan Lead Time — saling melengkapi untuk membaca kecepatan lini dan waktu tunggu.',
     objectives: [
@@ -139,7 +139,7 @@ export const MODULE_03_PART_2: LessonContent[] = [
     lessonId: 'm03-l05',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'power-transmission',
+    diagramKey: 'capacity-utilization',
     diagramCaption:
       'Kapasitas aktual selalu lebih rendah dari kapasitas teoritis akibat downtime, perlambatan, dan unit cacat.',
     objectives: [
@@ -259,7 +259,7 @@ export const MODULE_03_PART_2: LessonContent[] = [
     lessonId: 'm03-l06',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'hmi-monitoring',
+    diagramKey: 'downtime-timeline',
     diagramCaption:
       'Setiap menit downtime yang tercatat jelas di HMI/log menjadi dasar perhitungan Machine Availability.',
     objectives: [

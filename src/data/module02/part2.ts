@@ -5,7 +5,7 @@ export const MODULE_02_PART_2: LessonContent[] = [
     lessonId: 'm02-l04',
     sourceLabels: ['Technical Documentation', 'General Manufacturing Theory'],
     sourceIds: ['ref-siemens-sce', 'ref-rockwell-lit', 'ref-general-theory'],
-    diagramKey: 'power-transmission',
+    diagramKey: 'electric-motor',
     diagramCaption:
       'Motor listrik adalah penggerak awal yang menyuplai energi putar ke transmisi mekanis dan beban konveyor.',
     objectives: [

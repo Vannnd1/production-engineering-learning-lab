@@ -5,7 +5,7 @@ export const MODULE_03_PART_1: LessonContent[] = [
     lessonId: 'm03-l01',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'pmi-flow',
+    diagramKey: 'pe-sqcd',
     diagramCaption:
       'Konteks makro: Production Engineering mengelola seluruh aliran proses agar aman, bermutu, tepat waktu, dan efisien.',
     objectives: [
@@ -143,7 +143,7 @@ export const MODULE_03_PART_1: LessonContent[] = [
     lessonId: 'm03-l02',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'final-assembly',
+    diagramKey: 'production-flow-wip',
     diagramCaption:
       'Gambaran konvergensi beberapa sub-lini ke satu jalur produksi serial menuju output akhir.',
     objectives: [
@@ -268,7 +268,7 @@ export const MODULE_03_PART_1: LessonContent[] = [
     lessonId: 'm03-l03',
     sourceLabels: ['General Manufacturing Theory'],
     sourceIds: ['ref-general-theory'],
-    diagramKey: 'cabinet-cross-section',
+    diagramKey: 'productivity-efficiency',
     diagramCaption:
       'Setiap lapisan efisiensi proses menentukan seberapa hemat input (waktu, tenaga, material) diubah menjadi produk jadi.',
     objectives: [
