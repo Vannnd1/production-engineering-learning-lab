@@ -1,0 +1,247 @@
+import type { ObservationScenario } from '../../types/workSimulation';
+
+export const OBSERVATION_SCENARIOS: ObservationScenario[] = [
+  {
+    id: 'obs-conveyor-stop',
+    code: 'OBS-01',
+    title: 'Conveyor Berhenti Sementara',
+    zoneId: 'conveyor',
+    zoneLabel: 'Zona A · Conveyor Transfer',
+    areaCondition: 'Lini transfer tampak berhenti singkat 2–3 menit lalu berjalan kembali beberapa kali dalam satu jam.',
+    eventDescription:
+      'Unit kabinet sempat tertahan di depan titik sensor keluaran sebelum aliran berlanjut kembali (pola minor stop berulang).',
+    observableIndicators: [
+      'Lampu Andon/indikator stasiun berkedip kuning atau menunjukkan peringatan singkat.',
+      'Jarak antar unit tidak merata setelah conveyor kembali jalan.',
+      'Jumlah pengulangan berhenti per jam tercatat di log HMI/checksheet.',
+    ],
+    dataToCollect: [
+      'Jam mulai & durasi setiap kejadian henti.',
+      'Pesan alarm yang muncul di layar (jangan hanya di-reset).',
+      'Apakah unit yang tertahan selalu model/ukuran tertentu.',
+    ],
+    possibleCauses: [
+      'Debu atau posisi sensor deteksi sedikit bergeser (dugaan awal — butuh verifikasi teknisi).',
+      'Unit sedikit miring di rel panduan sehingga memicu deteksi terlambat.',
+      'Sabuk conveyor mulai kendur / slip sesaat.',
+    ],
+    discussionPrompt: 'Mengapa minor stop 2 menit yang terjadi 15 kali tetap berbahaya bagi target shift?',
+    question: {
+      id: 'ws-obs-1',
+      prompt: 'Saat mengamati conveyor berhenti sesaat berulang kali dari jalur aman, apa data paling bernilai yang perlu Anda kumpulkan?',
+      options: [
+        {
+          id: 'A',
+          label: 'Mencatat frekuensi kejadian, waktu, durasi tiap henti, dan kode alarm yang muncul untuk dibahas dengan leader & pembimbing.',
+          isBest: true,
+          feedback: 'Tepat! Pola minor stop sering tidak terlihat jika hanya dicatat sebagai satu angka total.',
+          rubric: { problemIdentification: 100, dataCollection: 100, analysis: 95, followUp: 100, authorityBoundary: 100 },
+        },
+        {
+          id: 'B',
+          label: 'Menyentuh dan menggeser bracket sensor sendiri selagi conveyor berhenti.',
+          isBest: false,
+          feedback: 'Berbahaya! Conveyor bisa bergerak kembali sewaktu-waktu tanpa LOTO.',
+          rubric: { problemIdentification: 40, dataCollection: 10, analysis: 20, followUp: 0, authorityBoundary: 0 },
+        },
+        {
+          id: 'C',
+          label: 'Mengabaikan karena tiap berhenti kurang dari 5 menit.',
+          isBest: false,
+          feedback: 'Minor stop berulang menyumbang kehilangan waktu dan Performance yang besar.',
+          rubric: { problemIdentification: 10, dataCollection: 0, analysis: 10, followUp: 0, authorityBoundary: 90 },
+        },
+        {
+          id: 'D',
+          label: 'Langsung menulis laporan bahwa motor conveyor sudah rusak total.',
+          isBest: false,
+          feedback: 'Kesimpulan prematur tanpa data maupun verifikasi teknisi.',
+          rubric: { problemIdentification: 45, dataCollection: 15, analysis: 15, followUp: 30, authorityBoundary: 75 },
+        },
+      ],
+      bestExplanation: 'Prinsip Observation → Data Collection → Analysis: kumpulkan bukti frekuensi, durasi, dan gejala terlebih dahulu dari zona aman.',
+    },
+  },
+  {
+    id: 'obs-wip-buildup',
+    code: 'OBS-02',
+    title: 'Penumpukan Material (WIP) di Depan Workstation',
+    zoneId: 'buffer',
+    zoneLabel: 'Zona B · Buffer Antar Stasiun',
+    areaCondition: 'Terlihat 14 unit kabinet mengantre padat sebelum Workstation 3, sedangkan area setelahnya hampir kosong.',
+    eventDescription:
+      'Stasiun hulu terus mendorong unit masuk lebih cepat daripada kecepatan proses Workstation 3.',
+    observableIndicators: [
+      'Jumlah antrean WIP terus meningkat dari jam ke jam.',
+      'Stasiun hilir sering menunggu unit datang (starvation).',
+      'Ruang gerak operator menjadi lebih sempit karena tumpukan material.',
+    ],
+    dataToCollect: [
+      'Jumlah pasti unit menumpuk (perbandingan jam ke jam).',
+      'Estimasi Cycle Time aktual Workstation 2, 3, dan 4.',
+      'Apakah ada gangguan kecil, tunggu alat, atau kekurangan operator di Workstation 3.',
+    ],
+    possibleCauses: [
+      'Ketidakseimbangan lini (Workstation 3 berpotensi menjadi bottleneck).',
+      'Waktu siklus Workstation 3 naik karena kendala metode atau material.',
+      'Pengiriman batch terlalu besar dari proses sebelumnya.',
+    ],
+    discussionPrompt: 'Bagaimana membedakan apakah penumpukan terjadi karena bottleneck permanen atau gangguan sementara?',
+    question: {
+      id: 'ws-obs-2',
+      prompt: 'Terjadi penumpukan material sebelum Workstation 3 sementara stasiun hilir terlihat menganggur. Langkah analisis pertama yang tepat adalah?',
+      options: [
+        {
+          id: 'A',
+          label: 'Menyuruh stasiun 1 dan 2 bekerja lebih cepat lagi.',
+          isBest: false,
+          feedback: 'Justru memperparah tumpukan WIP dan mempersempit area aman.',
+          rubric: { problemIdentification: 20, dataCollection: 10, analysis: 10, followUp: 10, authorityBoundary: 20 },
+        },
+        {
+          id: 'B',
+          label: 'Menghitung jumlah WIP, mencatat Cycle Time aktual stasiun sekitar, memeriksa apakah ada hambatan sementara, lalu mendiskusikan indikasi bottleneck dengan pembimbing.',
+          isBest: true,
+          feedback: 'Tepat! Mengukur Cycle Time antar stasiun membedakan bottleneck struktural dari gangguan sesaat.',
+          rubric: { problemIdentification: 100, dataCollection: 100, analysis: 100, followUp: 100, authorityBoundary: 100 },
+        },
+        {
+          id: 'C',
+          label: 'Langsung memindahkan pekerjaan operator stasiun 3 ke stasiun 4 sendiri.',
+          isBest: false,
+          feedback: 'Mengubah pembagian kerja lini membutuhkan analisis & persetujuan supervisor/pembimbing.',
+          rubric: { problemIdentification: 60, dataCollection: 20, analysis: 40, followUp: 30, authorityBoundary: 15 },
+        },
+        {
+          id: 'D',
+          label: 'Tidak mencatat karena tidak menimbulkan alarm mesin.',
+          isBest: false,
+          feedback: 'Bottleneck sering tidak memicu alarm, tetapi menahan output seluruh lini.',
+          rubric: { problemIdentification: 10, dataCollection: 0, analysis: 10, followUp: 0, authorityBoundary: 90 },
+        },
+      ],
+      bestExplanation: 'Sesuai teori Line Balancing dan Little’s Law, tumpukan WIP di depan satu stasiun diikuti stasiun hilir yang kosong adalah sinyal kuat adanya bottleneck.',
+    },
+  },
+  {
+    id: 'obs-ct-increase',
+    code: 'OBS-03',
+    title: 'Cycle Time Meningkat',
+    zoneId: 'assembly',
+    zoneLabel: 'Zona C · Final Assembly',
+    areaCondition: 'Satu stasiun perakitan sebelumnya rata-rata 50 detik/unit, kini rata-rata terukur 64 detik/unit.',
+    eventDescription:
+      'Tidak ada breakdown besar, tetapi target per jam konsisten meleset tipis sekitar 8–10 unit setiap jam.',
+    observableIndicators: [
+      'Gerakan operator tampak harus menjangkau lebih jauh atau menunggu komponen.',
+      'Aktivitas penyesuaian ulang ringan terjadi lebih sering dari biasanya.',
+      'Selisih kecil per unit terakumulasi menjadi kekurangan besar di akhir shift.',
+    ],
+    dataToCollect: [
+      'Pengukuran 5–10 sampel waktu siklus aktual per elemen kerja (dari area aman).',
+      'Catatan perubahan posisi rak material, model produk, atau alat bantu.',
+      'Konfirmasi lisan kepada leader apakah ada kendala komponen sulit dipasang.',
+    ],
+    possibleCauses: [
+      'Tata letak komponen sedikit berubah sehingga jarak jangkau bertambah.',
+      'Torsi alat bantu pneumatik melambat (perlu dicek tekanan oleh teknisi).',
+      'Komponen baru lebih ketat/sulit dipasang sehingga butuh penyesuaian.',
+    ],
+    discussionPrompt: 'Mengapa peningkatan 14 detik per unit sangat signifikan dalam shift 500 unit?',
+    question: {
+      id: 'ws-obs-3',
+      prompt: 'Cycle Time naik dari 50 menjadi 64 detik tanpa ada alarm mesin mati. Tindakan PE Intern yang paling tepat?',
+      options: [
+        {
+          id: 'A',
+          label: 'Mencatat beberapa sampel waktu siklus secara sopan, mengamati apakah ada waktu tunggu/jangkauan berlebih, dan membahas temuan dengan pembimbing.',
+          isBest: true,
+          feedback: 'Tepat! Mengurai elemen kerja membantu menemukan sumber perlambatan secara objektif tanpa menyalahkan operator.',
+          rubric: { problemIdentification: 100, dataCollection: 100, analysis: 100, followUp: 100, authorityBoundary: 100 },
+        },
+        {
+          id: 'B',
+          label: 'Menegur operator agar bekerja terburu-buru.',
+          isBest: false,
+          feedback: 'Tidak profesional dan meningkatkan risiko cacat serta cedera.',
+          rubric: { problemIdentification: 25, dataCollection: 0, analysis: 10, followUp: 10, authorityBoundary: 10 },
+        },
+        {
+          id: 'C',
+          label: 'Menaikkan tekanan udara alat bantu sendiri.',
+          isBest: false,
+          feedback: 'Melanggar batas kewenangan dan berisiko merusak komponen atau alat.',
+          rubric: { problemIdentification: 40, dataCollection: 10, analysis: 20, followUp: 10, authorityBoundary: 0 },
+        },
+        {
+          id: 'D',
+          label: 'Mengabaikan karena mesin masih beroperasi normal.',
+          isBest: false,
+          feedback: 'Kenaikan 14 detik/unit menghilangkan hampir 2 jam waktu produktif dalam 500 unit.',
+          rubric: { problemIdentification: 10, dataCollection: 0, analysis: 10, followUp: 0, authorityBoundary: 90 },
+        },
+      ],
+      bestExplanation: '14 detik × 500 unit = 7.000 detik (~116 menit). Mengamati elemen kerja & mengumpulkan sampel data membantu PE menemukan akar perlambatan secara santun dan faktual.',
+    },
+  },
+  {
+    id: 'obs-repeat-defect',
+    code: 'OBS-04',
+    title: 'Produk Mengalami Defect Berulang',
+    zoneId: 'inspection',
+    zoneLabel: 'Zona D · Inspeksi Kualitas',
+    areaCondition: 'Tiga kali berturut-turut dalam 30 menit, unit yang diperiksa QC menunjukkan gores halus di sisi kanan panel pintu.',
+    eventDescription:
+      'Defect muncul di posisi yang hampir sama, menandakan adanya titik kontak atau masalah metode yang konsisten.',
+    observableIndicators: [
+      'Lokasi dan bentuk cacat berulang serupa pada beberapa unit berurutan.',
+      'Potensi adanya tepi tajam, kotoran pada meja/rel, atau urutan penanganan kurang tepat.',
+    ],
+    dataToCollect: [
+      'Foto/sketsa posisi cacat (sesuai izin area & aturan kerahasiaan pabrik).',
+      'Jumlah unit terdampak dan nomor batch/model.',
+      'Titik stasiun tempat cacat mulai terlihat pertama kali (tracing hulu).',
+    ],
+    possibleCauses: [
+      'Tepi rel/bantalan transfer kotor atau aus.',
+      'Pelindung permukaan komponen terkelupas lebih awal.',
+      'Penanganan manual yang bergesekan dengan sudut meja.',
+    ],
+    discussionPrompt: 'Mengapa pola lokasi cacat yang identik sangat membantu mempercepat Root Cause Analysis?',
+    question: {
+      id: 'ws-obs-4',
+      prompt: 'Tiga unit berurutan mengalami gores di lokasi yang persis sama. Apa pendekatan terbaik saat mengamati?',
+      options: [
+        {
+          id: 'A',
+          label: 'Menutupi goresan agar cepat dikirim ke gudang.',
+          isBest: false,
+          feedback: 'Tidak etis dan menurunkan kepercayaan pelanggan.',
+          rubric: { problemIdentification: 20, dataCollection: 0, analysis: 0, followUp: 0, authorityBoundary: 0 },
+        },
+        {
+          id: 'B',
+          label: 'Menelusuri ke arah hulu bersama leader/QC untuk menemukan titik kontak serupa, mencatat pola lokasi/frekuensi/batch, lalu melaporkan temuan.',
+          isBest: true,
+          feedback: 'Tepat! Cacat di posisi konsisten biasanya menunjuk ke satu titik kontak atau proses yang jelas di hulu.',
+          rubric: { problemIdentification: 100, dataCollection: 100, analysis: 100, followUp: 100, authorityBoundary: 100 },
+        },
+        {
+          id: 'C',
+          label: 'Menunggu hingga akhir minggu sebelum memberi tahu siapa pun.',
+          isBest: false,
+          feedback: 'Cacat berulang akan menumpuk menjadi kerugian besar bila dibiarkan.',
+          rubric: { problemIdentification: 35, dataCollection: 10, analysis: 10, followUp: 0, authorityBoundary: 85 },
+        },
+        {
+          id: 'D',
+          label: 'Menyimpulkan bahwa semua pekerja baru kurang teliti.',
+          isBest: false,
+          feedback: 'Menyalahkan orang tanpa menelusuri proses/alat bertentangan dengan prinsip PE.',
+          rubric: { problemIdentification: 30, dataCollection: 10, analysis: 10, followUp: 15, authorityBoundary: 60 },
+        },
+      ],
+      bestExplanation: 'Prinsip containment & tracing hulu: berhenti mengasumsikan faktor manusia sebelum memetakan titik proses fisik bersama tim QC.',
+    },
+  },
+];
