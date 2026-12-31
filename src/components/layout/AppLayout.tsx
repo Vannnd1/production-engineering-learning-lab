@@ -26,12 +26,12 @@ export function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <AppHeader onOpenMobileMenu={() => setMobileMenuOpen(true)} />
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="w-full flex-1 px-4 py-5 sm:px-6 lg:py-6">
           <Outlet />
         </main>
 
-        <footer className="border-t border-border-subtle bg-surface/60 px-4 py-4 sm:px-6 lg:px-8 print:hidden">
-          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 text-xs text-muted sm:flex-row sm:items-center">
+        <footer className="border-t border-border-subtle bg-surface/60 px-4 py-3.5 sm:px-6 print:hidden">
+          <div className="flex w-full flex-col items-start justify-between gap-2 text-xs text-muted sm:flex-row sm:items-center">
             <p>
               <span className="font-medium text-heading">Production Engineering Learning Lab</span>{' '}
               · v1.0 Release

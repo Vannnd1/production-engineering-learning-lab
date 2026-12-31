@@ -1,4 +1,4 @@
-import { AlertTriangle, Cog, Layers, Link2, MapPin, Wrench } from 'lucide-react';
+import { AlertTriangle, Cog, ExternalLink, Layers, Link2, MapPin, Wrench } from 'lucide-react';
 
 export interface ComponentSpec {
   id: string;
@@ -11,6 +11,17 @@ export interface ComponentSpec {
   potentialIssues: string;
   peRelevance: string;
   tone?: 'blue' | 'gray' | 'green' | 'amber' | 'red';
+  referenceImage?: {
+    src: string;
+    alt: string;
+    caption?: string;
+  };
+  officialReference?: {
+    label: string;
+    org: string;
+    url: string;
+    note?: string;
+  };
 }
 
 interface ComponentInfoPanelProps {
@@ -87,6 +98,50 @@ export function ComponentInfoPanel({ component }: ComponentInfoPanelProps) {
           <dd className="leading-relaxed text-body">{component.peRelevance}</dd>
         </div>
       </dl>
+
+      {(component.referenceImage || component.officialReference) && (
+        <div className="mt-3 grid gap-3 border-t border-border-subtle pt-3 sm:grid-cols-[auto_1fr] sm:items-center">
+          {component.referenceImage && (
+            <div className="flex items-center gap-3 rounded-lg border border-border-subtle bg-[#f4f6f9] p-2 dark:bg-slate-900">
+              <img
+                src={component.referenceImage.src}
+                alt={component.referenceImage.alt}
+                loading="lazy"
+                decoding="async"
+                className="h-20 w-24 rounded-md object-contain"
+              />
+              {component.referenceImage.caption && (
+                <p className="max-w-[200px] text-[11px] leading-snug text-body">
+                  {component.referenceImage.caption}
+                </p>
+              )}
+            </div>
+          )}
+          {component.officialReference && (
+            <a
+              href={component.officialReference.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start justify-between gap-2 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-[11px] transition-colors hover:border-blue-400 hover:bg-surface-hover"
+            >
+              <div>
+                <p className="font-mono text-[9.5px] font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-400">
+                  Referensi Fisik Resmi · {component.officialReference.org}
+                </p>
+                <p className="mt-0.5 font-semibold text-heading">
+                  {component.officialReference.label}
+                </p>
+                {component.officialReference.note && (
+                  <p className="mt-0.5 text-[10.5px] text-muted">
+                    {component.officialReference.note}
+                  </p>
+                )}
+              </div>
+              <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
+            </a>
+          )}
+        </div>
+      )}
     </div>
   );
 }

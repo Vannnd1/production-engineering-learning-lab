@@ -7,3 +7,5 @@ export { CrossSectionDiagram } from './CrossSectionDiagram';
 export { ProcessFlowDiagram, type FlowStepNode } from './ProcessFlowDiagram';
 export { MachineAnimation, type AnimationStep } from './MachineAnimation';
 export { BeforeAfterComparison } from './BeforeAfterComparison';
+export { InteractiveVisualViewport } from './InteractiveVisualViewport';
+export { RealisticHotspotViewer, type HotspotPin } from './RealisticHotspotViewer';

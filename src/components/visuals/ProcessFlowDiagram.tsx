@@ -43,12 +43,12 @@ export function ProcessFlowDiagram({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-stretch gap-2">
+      <div className={`grid gap-2.5 sm:grid-cols-2 ${steps.length >= 5 ? 'lg:grid-cols-5' : steps.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
         {steps.map((s, idx) => {
           const tone = s.tone ?? 'blue';
           const active = s.id === current?.id;
           return (
-            <div key={s.id} className="flex min-w-[130px] flex-1 items-center gap-1.5">
+            <div key={s.id} className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setActiveId(s.id)}
@@ -65,12 +65,12 @@ export function ProcessFlowDiagram({
                 <span className="mt-1.5 text-xs font-semibold leading-snug text-heading">
                   {s.title}
                 </span>
-                <span className="mt-0.5 text-[11px] leading-snug text-muted">
+                <span className="mt-0.5 text-[11px] leading-snug text-body dark:text-slate-300">
                   {s.shortDesc}
                 </span>
               </button>
               {idx < steps.length - 1 && (
-                <ArrowRight className="hidden h-4 w-4 shrink-0 text-muted sm:block" />
+                <ArrowRight className="hidden h-3.5 w-3.5 shrink-0 text-slate-400 lg:block dark:text-slate-500" />
               )}
             </div>
           );

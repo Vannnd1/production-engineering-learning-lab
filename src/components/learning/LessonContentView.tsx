@@ -42,14 +42,39 @@ export function LessonContentView({
   nextLesson,
 }: LessonContentViewProps) {
   const sources = getReferencesByIds(content.sourceIds);
+  const hasPmi = Boolean(content.panasonicContext.pmiNote);
+  const hasGlobal = Boolean(content.panasonicContext.globalNote);
+  const hasBothNotes = hasPmi && hasGlobal;
+  const hasAnySpecialNote = hasPmi || hasGlobal;
+  const hasGlossary = content.glossary.length > 0;
+  const isMultiMachines = content.machines.length > 1;
+  const isMultiDefects = content.defects.length > 1;
+  const workflowGridClass =
+    content.workflow.length >= 5
+      ? 'grid gap-3 @[760px]:grid-cols-2 @[1120px]:grid-cols-3'
+      : content.workflow.length === 4
+        ? 'grid gap-3 @[760px]:grid-cols-2 @[1240px]:grid-cols-4'
+        : content.workflow.length === 3
+          ? 'grid gap-3 @[760px]:grid-cols-3'
+          : 'grid gap-3 @[760px]:grid-cols-2';
+  const pillarsGridClass =
+    content.productionEngineering.pillars.length === 4
+      ? 'grid gap-3 sm:grid-cols-2 @[1040px]:grid-cols-4'
+      : 'grid gap-3 @[680px]:grid-cols-3';
+  const knowledgeGridClass =
+    content.knowledgePreview.length >= 3
+      ? 'grid items-start gap-2.5 @[960px]:grid-cols-3'
+      : content.knowledgePreview.length === 2
+        ? 'grid items-start gap-2.5 @[820px]:grid-cols-2'
+        : 'space-y-2.5';
 
   return (
     <article
       key={lesson.id}
-      className="lesson-enter mx-auto max-w-4xl space-y-10 pb-6"
+      className="@container lesson-enter w-full space-y-7 pb-6"
     >
       {/* Lesson header */}
-      <header className="space-y-4 border-b border-border-subtle pb-6">
+      <header className="space-y-3 border-b border-border-subtle pb-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-md bg-[#0F172A] px-2.5 py-0.5 font-mono text-xs font-semibold text-white dark:bg-[#2563EB]">
             {lesson.code}
@@ -66,7 +91,7 @@ export function LessonContentView({
         <h2 className="text-2xl font-bold tracking-tight text-heading sm:text-3xl">
           {lesson.title}
         </h2>
-        <p className="max-w-3xl text-sm leading-relaxed text-body sm:text-base">
+        <p className="text-sm leading-relaxed text-body sm:text-base">
           {lesson.summary}
         </p>
 
@@ -92,14 +117,14 @@ export function LessonContentView({
       </header>
 
       {/* 1. Learning Objectives */}
-      <section aria-labelledby="sec-objectives" className="space-y-3">
+      <section aria-labelledby="sec-objectives" className="space-y-2.5">
         <div className="flex items-center gap-2">
           <Target className="h-4.5 w-4.5 text-[#2563EB] dark:text-blue-400" />
           <h3 id="sec-objectives" className="text-lg font-semibold text-heading">
             1. Tujuan Pembelajaran
           </h3>
         </div>
-        <ul className="space-y-2 rounded-xl border border-border-subtle bg-surface p-5">
+        <ul className="grid gap-x-6 gap-y-2.5 rounded-xl border border-border-subtle bg-surface p-4 @[640px]:grid-cols-2">
           {content.objectives.map((obj) => (
             <li key={obj} className="flex items-start gap-2.5 text-sm leading-relaxed text-body">
               <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#2563EB] dark:bg-blue-950/60 dark:text-blue-400">
@@ -112,37 +137,45 @@ export function LessonContentView({
       </section>
 
       {/* 2. Introduction + Glossary */}
-      <section aria-labelledby="sec-intro" className="space-y-4">
+      <section aria-labelledby="sec-intro" className="space-y-3">
         <div className="flex items-center gap-2">
           <BookOpen className="h-4.5 w-4.5 text-[#2563EB] dark:text-blue-400" />
           <h3 id="sec-intro" className="text-lg font-semibold text-heading">
             2. Pengantar
           </h3>
         </div>
-        <div className="max-w-3xl space-y-3 text-sm leading-7 text-body sm:text-[15px]">
-          {content.introduction.map((para, idx) => (
-            <p key={idx}>{para}</p>
-          ))}
-        </div>
-
-        {content.glossary.length > 0 && (
-          <div className="rounded-xl border border-border-subtle bg-surface-muted/50 p-5">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
-              Istilah Penting (Glosarium)
-            </p>
-            <dl className="mt-3 divide-y divide-border-subtle">
-              {content.glossary.map((g) => (
-                <div key={g.term} className="py-2.5 first:pt-0 last:pb-0">
-                  <dt className="text-sm font-semibold text-heading">{g.term}</dt>
-                  <dd className="mt-0.5 text-xs leading-relaxed text-body">
-                    {g.idMeaning}{' '}
-                    <span className="text-muted">Contoh: {g.example}</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
+        <div
+          className={
+            hasGlossary
+              ? 'grid gap-5 @[900px]:grid-cols-[minmax(0,1.25fr)_minmax(0,0.95fr)] @[900px]:items-start'
+              : ''
+          }
+        >
+          <div className="space-y-3 text-sm leading-7 text-body sm:text-[15px]">
+            {content.introduction.map((para, idx) => (
+              <p key={idx}>{para}</p>
+            ))}
           </div>
-        )}
+
+          {hasGlossary && (
+            <div className="rounded-xl border border-border-subtle bg-surface-muted/50 p-4">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Istilah Penting (Glosarium)
+              </p>
+              <dl className="mt-2.5 divide-y divide-border-subtle">
+                {content.glossary.map((g) => (
+                  <div key={g.term} className="py-2 first:pt-0 last:pb-0">
+                    <dt className="text-sm font-semibold text-heading">{g.term}</dt>
+                    <dd className="mt-0.5 text-xs leading-relaxed text-body">
+                      {g.idMeaning}{' '}
+                      <span className="text-muted">Contoh: {g.example}</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Primary Visual Diagram */}
@@ -160,20 +193,20 @@ export function LessonContentView({
       </section>
 
       {/* 3. Technical Explanation */}
-      <section aria-labelledby="sec-tech" className="space-y-6">
+      <section aria-labelledby="sec-tech" className="space-y-5">
         <h3 id="sec-tech" className="text-lg font-semibold text-heading">
           3. Penjelasan Teknis
         </h3>
         {content.technicalExplanation.map((block) => (
-          <div key={block.heading} className="space-y-3">
+          <div key={block.heading} className="space-y-2.5">
             <h4 className="text-base font-semibold text-heading">{block.heading}</h4>
-            <div className="max-w-3xl space-y-2.5 text-sm leading-7 text-body sm:text-[15px]">
+            <div className="space-y-2.5 text-sm leading-7 text-body sm:text-[15px]">
               {block.paragraphs.map((p, idx) => (
                 <p key={idx}>{p}</p>
               ))}
             </div>
             {block.bullets && (
-              <ul className="max-w-3xl space-y-1.5 pl-1 text-sm leading-relaxed text-body">
+              <ul className="space-y-1.5 pl-1 text-sm leading-relaxed text-body">
                 {block.bullets.map((b) => (
                   <li key={b} className="flex items-start gap-2.5">
                     <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]" aria-hidden="true" />
@@ -218,34 +251,39 @@ export function LessonContentView({
       </section>
 
       {/* 4. Manufacturing Workflow */}
-      <section aria-labelledby="sec-workflow" className="space-y-4">
+      <section aria-labelledby="sec-workflow" className="space-y-3">
         <h3 id="sec-workflow" className="text-lg font-semibold text-heading">
           4. Alur Proses Manufaktur (Input → Output)
         </h3>
-        <div className="overflow-hidden rounded-xl border border-border-subtle bg-surface">
-          <ol className="divide-y divide-border-subtle">
-            {content.workflow.map((w) => (
-              <li key={w.step} className="flex gap-4 p-4 sm:p-5">
+        <ol className={workflowGridClass}>
+          {content.workflow.map((w) => (
+            <li
+              key={w.step}
+              className="flex flex-col gap-2.5 rounded-xl border border-border-subtle bg-surface p-4"
+            >
+              <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-surface-muted font-mono text-xs font-semibold text-[#2563EB] dark:text-blue-400">
                   {w.step}
                 </span>
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <h4 className="text-sm font-semibold text-heading">{w.title}</h4>
-                  <p className="text-sm leading-relaxed text-body">{w.process}</p>
-                  <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1 text-xs text-muted">
-                    <span>
-                      <strong className="font-medium text-heading">Input:</strong> {w.input}
-                    </span>
-                    <span>
-                      <strong className="font-medium text-heading">Output:</strong> {w.output}
-                    </span>
-                  </div>
-                  {w.note && <p className="text-xs italic text-muted">{w.note}</p>}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+                <h4 className="text-sm font-semibold leading-snug text-heading">
+                  {w.title}
+                </h4>
+              </div>
+              <p className="flex-1 text-xs leading-relaxed text-body sm:text-sm">
+                {w.process}
+              </p>
+              <div className="space-y-1 border-t border-border-subtle pt-2.5 text-xs text-muted">
+                <p>
+                  <strong className="font-medium text-heading">Input:</strong> {w.input}
+                </p>
+                <p>
+                  <strong className="font-medium text-heading">Output:</strong> {w.output}
+                </p>
+                {w.note && <p className="pt-0.5 italic">{w.note}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* 5. Machines & Equipment */}
@@ -259,18 +297,24 @@ export function LessonContentView({
         <p className="text-xs text-muted">
           Deskripsi bersifat umum dan vendor-neutral — tidak menyebutkan merek atau model mesin spesifik PMI.
         </p>
-        <div className="space-y-3">
+        <div
+          className={
+            isMultiMachines
+              ? 'grid items-start gap-3 @[760px]:grid-cols-2'
+              : 'space-y-3'
+          }
+        >
           {content.machines.map((m, idx) => (
             <details
               key={m.name}
               open={idx === 0}
               className="group rounded-xl border border-border-subtle bg-surface"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-heading">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-heading">
                 <span>{m.name}</span>
                 <ChevronDown className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
               </summary>
-              <div className="space-y-2.5 border-t border-border-subtle px-5 py-4 text-sm leading-relaxed text-body">
+              <div className="space-y-2.5 border-t border-border-subtle px-4 py-3.5 text-sm leading-relaxed text-body">
                 <p>
                   <strong className="font-medium text-heading">Fungsi:</strong> {m.function}
                 </p>
@@ -311,7 +355,7 @@ export function LessonContentView({
             6. Konteks Manufaktur Panasonic &amp; Sumber Informasi
           </h3>
         </div>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className={hasAnySpecialNote ? 'grid gap-3 md:grid-cols-2' : 'space-y-3'}>
           {content.panasonicContext.pmiNote && (
             <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4 dark:border-blue-900/60 dark:bg-blue-950/30">
               <div className="flex items-center gap-2 text-xs font-semibold text-blue-800 dark:text-blue-300">
@@ -336,7 +380,11 @@ export function LessonContentView({
             </div>
           )}
 
-          <div className="rounded-xl border border-border-subtle bg-surface-muted/50 p-4 md:col-span-2">
+          <div
+            className={`rounded-xl border border-border-subtle bg-surface-muted/50 p-4 ${
+              hasBothNotes ? 'md:col-span-2' : ''
+            }`}
+          >
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
               Teori Manufaktur Umum
             </p>
@@ -363,17 +411,27 @@ export function LessonContentView({
         <p className="text-xs text-muted">
           Daftar berikut menjelaskan potensi cacat umum untuk pembelajaran rekayasa — bukan klaim bahwa cacat tersebut terjadi di PMI.
         </p>
-        <div className="space-y-3">
+        <div
+          className={
+            isMultiDefects
+              ? 'grid items-start gap-3 @[820px]:grid-cols-2'
+              : 'space-y-3'
+          }
+        >
           {content.defects.map((d) => (
             <div
               key={d.name}
-              className="rounded-xl border border-border-subtle bg-surface p-5"
+              className="rounded-xl border border-border-subtle bg-surface p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm font-semibold text-heading">{d.name}</h4>
                 <SourceBadge category={d.sourceLabel} compact />
               </div>
-              <dl className="mt-3 grid gap-2.5 text-xs leading-relaxed text-body sm:grid-cols-2">
+              <dl
+                className={`mt-3 grid gap-3 text-xs leading-relaxed text-body sm:grid-cols-2 ${
+                  isMultiDefects ? '' : '@[1020px]:grid-cols-4'
+                }`}
+              >
                 <div>
                   <dt className="font-semibold text-heading">Ciri Visual / Gejala</dt>
                   <dd className="mt-0.5">{d.appearance}</dd>
@@ -437,14 +495,14 @@ export function LessonContentView({
       </section>
 
       {/* 8. Production Engineering Perspective */}
-      <section aria-labelledby="sec-pe" className="space-y-4">
+      <section aria-labelledby="sec-pe" className="space-y-3.5">
         <div className="flex items-center gap-2">
           <Lightbulb className="h-4.5 w-4.5 text-[#2563EB] dark:text-blue-400" />
           <h3 id="sec-pe" className="text-lg font-semibold text-heading">
             8. Mengapa Ini Penting bagi Production Engineering
           </h3>
         </div>
-        <p className="max-w-3xl text-sm leading-7 text-body sm:text-[15px]">
+        <p className="text-sm leading-7 text-body sm:text-[15px]">
           {content.productionEngineering.summary}
         </p>
 
@@ -477,7 +535,7 @@ export function LessonContentView({
           </div>
         )}
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={pillarsGridClass}>
           {content.productionEngineering.pillars.map((p) => (
             <div
               key={p.label}
@@ -491,7 +549,7 @@ export function LessonContentView({
           ))}
         </div>
 
-        <div className="rounded-xl border border-border-subtle bg-surface-muted/50 p-5">
+        <div className="rounded-xl border border-border-subtle bg-surface-muted/50 p-4">
           <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
             Contoh Pendekatan (Hipotetis · Non-Otorisasi Operasi Mesin)
           </p>
@@ -513,11 +571,11 @@ export function LessonContentView({
       </section>
 
       {/* 9. Key Takeaways */}
-      <section aria-labelledby="sec-takeaways" className="space-y-3">
+      <section aria-labelledby="sec-takeaways" className="space-y-2.5">
         <h3 id="sec-takeaways" className="text-lg font-semibold text-heading">
           9. Ringkasan Utama
         </h3>
-        <ul className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/40 p-5 dark:border-emerald-900/60 dark:bg-emerald-950/25">
+        <ul className="grid gap-x-6 gap-y-2 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 @[640px]:grid-cols-2 dark:border-emerald-900/60 dark:bg-emerald-950/25">
           {content.takeaways.map((item) => (
             <li key={item} className="flex items-start gap-2.5 text-sm text-body">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -528,14 +586,14 @@ export function LessonContentView({
       </section>
 
       {/* 10. Knowledge Check Preview */}
-      <section aria-labelledby="sec-kc" className="space-y-3">
+      <section aria-labelledby="sec-kc" className="space-y-2.5">
         <div className="flex items-center gap-2">
           <HelpCircle className="h-4.5 w-4.5 text-[#06B6D4]" />
           <h3 id="sec-kc" className="text-lg font-semibold text-heading">
             10. Pratinjau Uji Pengetahuan
           </h3>
         </div>
-        <div className="space-y-2.5">
+        <div className={knowledgeGridClass}>
           {content.knowledgePreview.map((item, idx) => (
             <details
               key={idx}
@@ -577,7 +635,11 @@ export function LessonContentView({
             Buka Pustaka Referensi →
           </Link>
         </div>
-        <div className="space-y-2">
+        <div
+          className={
+            sources.length > 1 ? 'grid gap-2.5 @[760px]:grid-cols-2' : 'space-y-2'
+          }
+        >
           {sources.map((src) => (
             <div
               key={src.id}

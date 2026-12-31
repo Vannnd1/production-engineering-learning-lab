@@ -4,6 +4,7 @@ import { ArrowLeft, FlaskConical, Info, Loader2 } from 'lucide-react';
 import { SourceBadge } from '../components/common/SourceBadge';
 import { ProcessSimulation } from '../components/simulation/ProcessSimulation';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { INDUSTRIAL_ASSETS } from '../data/visuals/industrialAssets';
 import type {
   SimulationQuizQuestion,
   SimulationStage,
@@ -70,15 +71,33 @@ export function RefrigeratorProcessLabPage() {
           kabinet, pintu, dan Final Assembly.
         </p>
 
-        <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-border-subtle bg-surface-muted/60 px-3.5 py-2.5 text-xs leading-relaxed text-body">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#06B6D4]" />
-          <span>
-            <strong>Catatan Sumber:</strong> Dokumentasi historis PMI (Hedi Nata,
-            2018/2019) memetakan <strong>5 tahap besar</strong>. Sepuluh tahap di
-            bawah ini adalah <em>pemecahan edukatif terperinci</em> agar tiap
-            transformasi material mudah dipahami. Progres simulasi disimpan terpisah
-            dan tidak otomatis menyelesaikan materi Modul 01.
-          </span>
+        <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center rounded-lg border border-border-subtle bg-surface-muted/60 px-3.5 py-2.5 text-xs leading-relaxed text-body">
+          <div className="flex items-start gap-2.5">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#06B6D4]" />
+            <span>
+              <strong>Catatan Sumber:</strong> Dokumentasi historis PMI (Hedi Nata,
+              2018/2019) memetakan <strong>5 tahap besar</strong>. Sepuluh tahap di
+              bawah ini adalah <em>pemecahan edukatif terperinci</em> agar tiap
+              transformasi material mudah dipahami. Progres simulasi disimpan terpisah
+              dan tidak otomatis menyelesaikan materi Modul 01.
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <img
+              src={INDUSTRIAL_ASSETS.fridgeExploded}
+              alt="Exploded 3D unit kulkas"
+              loading="lazy"
+              decoding="async"
+              className="h-14 w-24 rounded border border-border-subtle bg-[#f4f6f9] object-contain"
+            />
+            <img
+              src={INDUSTRIAL_ASSETS.fridgeCutaway}
+              alt="Cutaway 3D unit kulkas"
+              loading="lazy"
+              decoding="async"
+              className="h-14 w-11 rounded border border-border-subtle bg-[#f4f6f9] object-contain"
+            />
+          </div>
         </div>
       </section>
 

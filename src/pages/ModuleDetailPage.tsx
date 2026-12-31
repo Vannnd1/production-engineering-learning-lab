@@ -11,6 +11,8 @@ import {
   ListOrdered,
   Loader2,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   PlayCircle,
   Scale,
   Target,
@@ -40,6 +42,7 @@ export function ModuleDetailPage() {
   const { isLessonCompleted, toggleLessonComplete, recordLessonAccess, getModuleSummary } =
     useProgress();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [railCollapsed, setRailCollapsed] = useState(false);
 
   const activeLesson = lessonId ? getLessonById(lessonId) : undefined;
   const shouldLoadContent = Boolean(
@@ -152,7 +155,7 @@ export function ModuleDetailPage() {
 
     const lessonRail = (
       <div className="flex h-full flex-col">
-        <div className="border-b border-border-subtle pb-3">
+        <div className="flex items-center justify-between gap-2 border-b border-border-subtle pb-3">
           <Link
             to={`/modules/${module.slug}`}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-heading"
@@ -160,7 +163,18 @@ export function ModuleDetailPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             Ringkasan Modul {module.number}
           </Link>
-          <p className="mt-2 text-xs font-semibold text-heading">{module.title}</p>
+          <button
+            type="button"
+            onClick={() => setRailCollapsed(true)}
+            aria-label="Sembunyikan daftar materi"
+            title="Sembunyikan daftar materi untuk membaca lebih luas"
+            className="hidden rounded-md p-1 text-muted transition-colors hover:bg-surface-hover hover:text-heading lg:inline-flex"
+          >
+            <PanelLeftClose className="h-3.5 w-3.5" />
+          </button>
+        </div>
+        <div className="border-b border-border-subtle pb-3 pt-2">
+          <p className="text-xs font-semibold text-heading">{module.title}</p>
           <div className="mt-2 space-y-1">
             <ProgressBar
               value={summary.completedCount}
@@ -258,10 +272,44 @@ export function ModuleDetailPage() {
           </div>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-[260px_1fr] lg:items-start">
-          <aside className="hidden rounded-xl border border-border-subtle bg-surface p-4 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7.5rem)] lg:overflow-hidden">
-            {lessonRail}
-          </aside>
+        {railCollapsed && (
+          <div className="hidden flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface px-3.5 py-2 lg:flex">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setRailCollapsed(false)}
+                aria-label="Tampilkan daftar materi"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-muted/60 px-2.5 py-1.5 text-xs font-medium text-heading transition-colors hover:bg-surface-hover"
+              >
+                <PanelLeftOpen className="h-3.5 w-3.5" />
+                <span>Daftar Materi ({lessons.length})</span>
+              </button>
+              <Link
+                to={`/modules/${module.slug}`}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-heading"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Ringkasan Modul {module.number}</span>
+              </Link>
+            </div>
+            <span className="font-mono text-[11px] text-muted tabular-nums">
+              {summary.completedCount}/{summary.totalTopics} selesai ({summary.exposurePercent}%)
+            </span>
+          </div>
+        )}
+
+        <div
+          className={
+            railCollapsed
+              ? 'min-w-0'
+              : 'grid gap-5 lg:grid-cols-[248px_1fr] lg:items-start'
+          }
+        >
+          {!railCollapsed && (
+            <aside className="hidden rounded-xl border border-border-subtle bg-surface p-3.5 lg:sticky lg:top-20 lg:block lg:max-h-[calc(100vh-6.25rem)] lg:overflow-hidden">
+              {lessonRail}
+            </aside>
+          )}
 
           <div className="min-w-0">
             {isLoadingContent || !activeContent ? (
@@ -295,7 +343,7 @@ export function ModuleDetailPage() {
     lessons.find((l) => !isLessonCompleted(l.id)) ?? lessons[0];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/modules"
@@ -335,11 +383,11 @@ export function ModuleDetailPage() {
         </section>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_280px] lg:items-start">
-        <div className="min-w-0 space-y-6">
+      <div className="grid gap-5 lg:grid-cols-[1fr_252px] lg:items-start">
+        <div className="@container min-w-0 space-y-5">
           <section
             id="objectives"
-            className="scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-6"
+            className="scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-5"
           >
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface-muted text-[#2563EB] dark:text-blue-400">
@@ -349,7 +397,7 @@ export function ModuleDetailPage() {
                 Tujuan Pembelajaran
               </h3>
             </div>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-3.5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
               {module.learningObjectives.map((objective) => (
                 <li
                   key={objective}
@@ -384,19 +432,19 @@ export function ModuleDetailPage() {
             </div>
 
             {module.hasFullContent ? (
-              <div className="overflow-hidden rounded-xl border border-border-subtle bg-surface">
-                <ol className="divide-y divide-border-subtle">
-                  {lessons.map((lesson) => {
-                    const done = isLessonCompleted(lesson.id);
-                    return (
-                      <li key={lesson.id} id={`lesson-${lesson.id}`}>
-                        <Link
-                          to={`/modules/${module.slug}/${lesson.id}`}
-                          className="group flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-surface-muted/50 sm:flex-row sm:items-start sm:justify-between"
-                        >
-                          <div className="flex min-w-0 items-start gap-3.5">
+              <ol className="grid gap-3 @[720px]:grid-cols-2 @[1240px]:grid-cols-3">
+                {lessons.map((lesson) => {
+                  const done = isLessonCompleted(lesson.id);
+                  return (
+                    <li key={lesson.id} id={`lesson-${lesson.id}`} className="flex">
+                      <Link
+                        to={`/modules/${module.slug}/${lesson.id}`}
+                        className="group flex w-full flex-col justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-4 transition-colors hover:border-[#2563EB]/50 hover:bg-surface-muted/40"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center justify-between gap-2">
                             <span
-                              className={`mt-0.5 flex h-7 w-12 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-semibold tabular-nums ${
+                              className={`inline-flex h-6 shrink-0 items-center justify-center rounded-md border px-2 font-mono text-[11px] font-semibold tabular-nums ${
                                 done
                                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300'
                                   : 'border-border-subtle bg-surface-muted text-heading'
@@ -404,49 +452,43 @@ export function ModuleDetailPage() {
                             >
                               {lesson.code}
                             </span>
-
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <h4 className="text-sm font-semibold text-heading group-hover:text-[#2563EB] dark:group-hover:text-blue-400">
-                                  {lesson.title}
-                                </h4>
-                                {done && (
-                                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300">
-                                    <CheckCircle2 className="h-3 w-3" />
-                                    Selesai
-                                  </span>
-                                )}
-                              </div>
-
-                              <p className="mt-1 text-xs leading-relaxed text-body sm:text-sm">
-                                {lesson.summary}
-                              </p>
-
-                              {lesson.sourceLabels && (
-                                <div className="mt-2 flex flex-wrap gap-1.5">
-                                  {lesson.sourceLabels.map((lbl) => (
-                                    <SourceBadge key={lbl} category={lbl} compact />
-                                  ))}
-                                </div>
-                              )}
-                            </div>
+                            {done ? (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300">
+                                <CheckCircle2 className="h-3 w-3" />
+                                Selesai
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted tabular-nums">
+                                <Clock className="h-3 w-3" />
+                                {lesson.estimatedMinutes} mnt
+                              </span>
+                            )}
                           </div>
 
-                          <div className="flex shrink-0 items-center gap-3 pl-15 text-xs text-muted sm:flex-col sm:items-end sm:gap-1.5 sm:pl-0">
-                            <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                              <Clock className="h-3.5 w-3.5" />
-                              {lesson.estimatedMinutes} mnt
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] dark:text-blue-400">
-                              Buka <ArrowRight className="h-3 w-3" />
-                            </span>
+                          <h4 className="mt-2.5 text-sm font-semibold leading-snug text-heading group-hover:text-[#2563EB] dark:group-hover:text-blue-400">
+                            {lesson.title}
+                          </h4>
+
+                          <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-body">
+                            {lesson.summary}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-2.5">
+                          <div className="flex min-w-0 flex-wrap gap-1">
+                            {lesson.sourceLabels?.map((lbl) => (
+                              <SourceBadge key={lbl} category={lbl} compact />
+                            ))}
                           </div>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
+                          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#2563EB] dark:text-blue-400">
+                            Buka <ArrowRight className="h-3 w-3" />
+                          </span>
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
             ) : (
               <LessonList lessons={lessons} />
             )}
@@ -454,7 +496,7 @@ export function ModuleDetailPage() {
 
           <section
             id="scope"
-            className="scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-6"
+            className="scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-5"
           >
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface-muted text-[#06B6D4]">
@@ -487,8 +529,8 @@ export function ModuleDetailPage() {
         </div>
 
         {/* Sticky Daftar Isi */}
-        <aside className="space-y-4 lg:sticky lg:top-24">
-          <div className="rounded-xl border border-border-subtle bg-surface p-5">
+        <aside className="space-y-3 lg:sticky lg:top-20">
+          <div className="rounded-xl border border-border-subtle bg-surface p-4">
             <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
               Daftar Isi
             </h3>
@@ -537,7 +579,7 @@ export function ModuleDetailPage() {
             </nav>
           </div>
 
-          <div className="rounded-xl border border-border-subtle bg-surface p-5 text-xs">
+          <div className="rounded-xl border border-border-subtle bg-surface p-4 text-xs">
             <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
               Ringkasan Modul
             </h3>

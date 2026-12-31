@@ -13,22 +13,29 @@ import {
   calculateLineBalancing,
   calculateProductionMetrics,
 } from '../../utils/calculations';
-import { BeforeAfterComparison, VisualFrame } from './index';
+import { IndustrialSvgDefs } from './IndustrialSvgDefs';
+import {
+  BeforeAfterComparison,
+  InteractiveVisualViewport,
+  VisualFrame,
+} from './index';
 
 /**
- * m03-l07 — Conveyor Bottleneck & WIP Buildup Visual
+ * m03-l07 — Realistic Multi-Workstation Factory Conveyor & WIP Bottleneck Simulation
  */
 export function BottleneckConveyorVisual() {
   const [st2Time, setSt2Time] = useState(58);
   const times = [42, st2Time, 40, 44];
   const maxCt = Math.max(...times);
   const bnIndex = times.indexOf(maxCt);
+  const names = ['Prep Kabinet', 'Injeksi & Check', 'Cooling Assy', 'Uji & Pack'];
 
   return (
     <VisualFrame
-      title="Visual Conveyor Bottleneck & Penumpukan WIP"
-      subtitle="Geser waktu siklus Stasiun 2 untuk melihat kapan bottleneck muncul, menumpuk WIP di hulu, dan membuat hilir menunggu."
-      visualType="Interactive Conveyor Simulation"
+      title="Conveyor Multi-Workstation & Penumpukan WIP pada Bottleneck"
+      subtitle="Geser waktu siklus Stasiun 2 untuk mengamati secara fisik kapan produk menumpuk di hulu dan stasiun hilir mengalami starvation."
+      visualType="Interactive 3D-Shaded Line Simulation"
+      conceptualBadge="Simulasi Lini Pabrik"
       relationshipNote="Stasiun paling lambat menentukan output seluruh lini. Mempercepat stasiun yang bukan bottleneck hanya memperbesar tumpukan WIP."
       controls={
         <label className="flex items-center gap-2 text-[11px] text-heading">
@@ -37,60 +44,90 @@ export function BottleneckConveyorVisual() {
         </label>
       }
     >
-      <div className="overflow-x-auto rounded-lg border border-border-subtle bg-slate-50/80 p-3 dark:bg-slate-900/70">
-        <svg viewBox="0 0 740 165" className="h-auto w-full min-w-[560px]" role="img" aria-label="Visual bottleneck pada conveyor 4 stasiun">
-          {/* Belt */}
-          <rect x="20" y="96" width="700" height="22" rx="11" className="fill-slate-300 stroke-slate-600 dark:fill-slate-700" strokeWidth="1.5" />
-          <line x1="36" y1="107" x2="704" y2="107" className="stroke-slate-500 anim-flow" strokeWidth="2" />
+      <InteractiveVisualViewport
+        title="Simulasi Bottleneck Conveyor"
+        hasLabelToggle={false}
+        surfaceClassName="bg-[#f4f6f9] dark:bg-slate-900"
+      >
+        {() => (
+          <svg viewBox="0 0 760 198" className="h-auto w-full p-1 sm:p-2" role="img" aria-label="Visual bottleneck pada conveyor 4 workstation">
+            <IndustrialSvgDefs prefix="bn" />
+            {/* Aluminum conveyor frame & dark green PVC belt */}
+            <rect x="20" y="120" width="720" height="24" rx="4" fill="url(#bn-belt-tex)" stroke="#14532d" strokeWidth="1.8" />
+            <rect x="20" y="144" width="720" height="10" fill="url(#bn-steel)" stroke="#475569" strokeWidth="1" />
+            <line x1="36" y1="132" x2="724" y2="132" stroke="#86efac" strokeWidth="2.2" className="anim-flow" />
+            {[60, 260, 480, 690].map((x) => (
+              <rect key={x} x={x} y="154" width="12" height="18" fill="#334155" />
+            ))}
 
-          {times.map((ct, idx) => {
-            const x = 44 + idx * 176;
-            const isBn = idx === bnIndex;
-            const hasWipPile = idx === bnIndex - 1 && maxCt - Math.min(...times) >= 8;
-            return (
-              <g key={idx}>
-                <rect
-                  x={x}
-                  y="32"
-                  width="124"
-                  height="58"
-                  rx="8"
-                  className={isBn ? 'fill-red-50 stroke-red-600 dark:fill-red-950/60' : 'fill-white stroke-blue-500 dark:fill-slate-800'}
-                  strokeWidth={isBn ? 2.5 : 1.5}
-                />
-                <text x={x + 62} y="54" textAnchor="middle" className="fill-slate-900 text-[10.5px] font-bold dark:fill-slate-100">
-                  Stasiun {idx + 1}
-                </text>
-                <text x={x + 62} y="74" textAnchor="middle" className={`font-mono text-[11px] font-bold ${isBn ? 'fill-red-600 dark:fill-red-400' : 'fill-blue-700 dark:fill-blue-300'}`}>
-                  {ct} dtk {isBn ? '★ BN' : ''}
-                </text>
+            {times.map((ct, idx) => {
+              const x = 36 + idx * 178;
+              const isBn = idx === bnIndex;
+              const hasWipPile = idx === bnIndex - 1 && maxCt - Math.min(...times) >= 8;
+              const isStarved = idx > bnIndex && maxCt - times[idx] >= 10;
+              return (
+                <g key={idx}>
+                  {/* Workstation Booth Overhead */}
+                  <rect
+                    x={x}
+                    y="28"
+                    width="128"
+                    height="78"
+                    rx="8"
+                    className={isBn ? 'fill-red-50 stroke-red-600 dark:fill-red-950/60' : 'fill-white stroke-slate-400 dark:fill-slate-800 dark:stroke-slate-600'}
+                    strokeWidth={isBn ? 2.6 : 1.5}
+                    filter="url(#bn-shadow)"
+                  />
+                  <rect x={x} y="28" width="128" height="10" rx="4" fill={isBn ? '#dc2626' : isStarved ? '#f59e0b' : '#2563eb'} />
+                  <text x={x + 64} y="54" textAnchor="middle" className="fill-slate-900 text-[10px] font-bold dark:fill-slate-100">
+                    ST{idx + 1}: {names[idx]}
+                  </text>
+                  <text x={x + 64} y="76" textAnchor="middle" className={`font-mono text-[13px] font-bold ${isBn ? 'fill-red-600 dark:fill-red-400' : 'fill-blue-700 dark:fill-blue-300'}`}>
+                    {ct} dtk {isBn ? '★' : ''}
+                  </text>
+                  <text x={x + 64} y="94" textAnchor="middle" className={`font-mono text-[8px] font-bold ${isBn ? 'fill-red-700 dark:fill-red-300' : isStarved ? 'fill-amber-700 dark:fill-amber-300' : 'fill-emerald-700 dark:fill-emerald-400'}`}>
+                    {isBn ? 'BOTTLENECK' : isStarved ? 'IDLE / STARVED' : 'NORMAL'}
+                  </text>
 
-                {/* WIP buildup right before bottleneck */}
-                {hasWipPile && (
-                  <g>
-                    {[0, 1, 2].map((k) => (
-                      <rect key={k} x={x + 130 + k * 13} y={76 - k * 4} width="10" height="18" rx="2" className="fill-amber-400 stroke-amber-700" strokeWidth="1" />
-                    ))}
-                    <text x={x + 148} y="24" textAnchor="middle" className="fill-amber-700 font-mono text-[8.5px] font-bold dark:fill-amber-300">
-                      WIP Menumpuk!
-                    </text>
-                  </g>
-                )}
-              </g>
-            );
-          })}
+                  {/* Product cabinet inside station */}
+                  <rect x={x + 50} y="102" width="24" height="20" rx="2" fill="url(#bn-steel)" stroke="#0f172a" strokeWidth="1" />
 
-          <text x="370" y="148" textAnchor="middle" className="fill-slate-700 font-mono text-[9.5px] dark:fill-slate-200">
-            Bottleneck: Stasiun {bnIndex + 1} ({maxCt} dtk/unit) → Est. kapasitas maksimum {(3600 / maxCt).toFixed(1)} unit/jam
-          </text>
-        </svg>
-      </div>
+                  {/* Realistic Physical WIP Queue piling right before Bottleneck */}
+                  {hasWipPile && (
+                    <g>
+                      {[0, 1, 2, 3].map((k) => (
+                        <rect
+                          key={k}
+                          x={x + 128 + k * 12}
+                          y={102 - (k % 2) * 3}
+                          width="10"
+                          height="20"
+                          rx="1.5"
+                          fill="#fbbf24"
+                          stroke="#92400e"
+                          strokeWidth="1"
+                        />
+                      ))}
+                      <rect x={x + 122} y="64" width="58" height="18" rx="4" fill="#d97706" />
+                      <text x={x + 151} y="76" textAnchor="middle" fill="#ffffff" fontSize="8" fontFamily="monospace" fontWeight="700">WIP NUMPUK</text>
+                    </g>
+                  )}
+                </g>
+              );
+            })}
+
+            <text x="380" y="186" textAnchor="middle" className="fill-slate-700 font-mono text-[9.5px] font-semibold dark:fill-slate-200">
+              Bottleneck: Stasiun {bnIndex + 1} ({maxCt} dtk/unit) → Estimasi Output Maksimum: {(3600 / maxCt).toFixed(1)} unit/jam
+            </text>
+          </svg>
+        )}
+      </InteractiveVisualViewport>
     </VisualFrame>
   );
 }
 
 /**
- * m03-l08 — Line Balancing Before vs After Visual
+ * m03-l08 — Line Balancing Before vs After Visual (Conveyor Flow + CT Bars)
  */
 export function LineBalancingVisual() {
   const before = [42, 58, 40, 44, 36];
@@ -99,37 +136,45 @@ export function LineBalancingVisual() {
   const bRes = calculateLineBalancing({ availableTimeMin: 450, customerDemand: 500, stationCycleTimesSec: before });
   const aRes = calculateLineBalancing({ availableTimeMin: 450, customerDemand: 500, stationCycleTimesSec: after });
 
-  const renderBars = (vals: number[], colorBn: string) => (
-    <svg viewBox="0 0 320 155" className="h-auto w-full min-w-[260px]" role="img" aria-label="Grafik beban waktu stasiun kerja">
-      {/* Takt reference line */}
-      <line x1="20" y1={130 - takt * 1.7} x2="305" y2={130 - takt * 1.7} className="stroke-emerald-600" strokeWidth="1.6" strokeDasharray="4 3" />
-      <text x="305" y={126 - takt * 1.7} textAnchor="end" className="fill-emerald-700 font-mono text-[8px] font-bold dark:fill-emerald-300">Takt 54 dtk</text>
-      {vals.map((v, i) => {
-        const h = v * 1.7;
-        const over = v > takt;
-        return (
-          <g key={i}>
-            <rect x={28 + i * 54} y={130 - h} width={38} height={h} rx="4" className={over ? colorBn : 'fill-blue-600'} />
-            <text x={47 + i * 54} y={124 - h} textAnchor="middle" className="fill-slate-800 font-mono text-[9px] font-bold dark:fill-slate-100">{v}s</text>
-            <text x={47 + i * 54} y={145} textAnchor="middle" className="fill-slate-500 font-mono text-[8.5px]">ST{i + 1}</text>
-          </g>
-        );
-      })}
-    </svg>
+  const renderBars = (vals: number[], colorBn: string, dur: string) => (
+    <div className="space-y-2">
+      <svg viewBox="0 0 320 155" className="h-auto w-full min-w-[240px]" role="img" aria-label="Grafik beban waktu stasiun kerja">
+        <IndustrialSvgDefs prefix="lb" />
+        <line x1="20" y1={130 - takt * 1.7} x2="305" y2={130 - takt * 1.7} className="stroke-emerald-600" strokeWidth="1.6" strokeDasharray="4 3" />
+        <rect x="240" y={114 - takt * 1.7} width="66" height="15" rx="4" className="fill-white/95 stroke-emerald-500 dark:fill-slate-900/95" strokeWidth="0.9" />
+        <text x="273" y={124.5 - takt * 1.7} textAnchor="middle" className="fill-emerald-700 font-mono text-[8px] font-bold dark:fill-emerald-300">Takt 54 dtk</text>
+        {vals.map((v, i) => {
+          const h = v * 1.7;
+          const over = v > takt;
+          return (
+            <g key={i}>
+              <rect x={28 + i * 54} y={130 - h} width={38} height={h} rx="4" className={over ? colorBn : 'fill-blue-600'} />
+              <text x={47 + i * 54} y={124 - h} textAnchor="middle" className="fill-slate-800 font-mono text-[9px] font-bold dark:fill-slate-100">{v}s</text>
+              <text x={47 + i * 54} y={145} textAnchor="middle" className="fill-slate-500 font-mono text-[8.5px]">ST{i + 1}</text>
+            </g>
+          );
+        })}
+      </svg>
+      {/* Mini animated product conveyor strip indicating flow smoothness */}
+      <svg viewBox="0 0 320 26" className="h-auto w-full" aria-hidden="true">
+        <rect x="8" y="8" width="304" height="12" rx="3" fill="url(#lb-belt-tex)" />
+        <line x1="16" y1="14" x2="304" y2="14" stroke="#86efac" strokeWidth="1.8" className="anim-flow" style={{ animationDuration: dur }} />
+      </svg>
+    </div>
   );
 
   return (
     <VisualFrame
       title="Perbandingan Line Balancing: Sebelum vs Sesudah Pembagian Ulang Kerja"
-      subtitle="Data sintetis 5 workstation menggunakan perhitungan Single Source of Truth (selaras dengan LAB-03)."
-      visualType="Before/After Balancing Chart"
+      subtitle="Data sintetis 5 workstation menggunakan perhitungan Single Source of Truth (selaras dengan LAB-03) lengkap dengan ritme aliran conveyor."
+      visualType="Before/After Balancing · Animated"
       relationshipNote="Memindahkan sebagian tugas ringan dari stasiun bottleneck (ST2) ke stasiun yang idle (ST5) meratakan beban kerja tanpa menambah mesin."
     >
       <BeforeAfterComparison
         beforeTitle={`Sebelum: Efficiency ${bRes.valid ? bRes.lineEfficiencyPct.toFixed(1) : '—'}% · Output ${bRes.valid ? bRes.estimatedOutputUnits : '—'} unit`}
         afterTitle={`Sesudah: Efficiency ${aRes.valid ? aRes.lineEfficiencyPct.toFixed(1) : '—'}% · Output ${aRes.valid ? aRes.estimatedOutputUnits : '—'} unit`}
-        beforeContent={renderBars(before, 'fill-red-600')}
-        afterContent={renderBars(after, 'fill-red-600')}
+        beforeContent={renderBars(before, 'fill-red-600', '1.8s')}
+        afterContent={renderBars(after, 'fill-red-600', '0.9s')}
         tradeOffNote="Pemindahan elemen kerja harus memperhatikan keamanan ergonomi, ketersediaan alat di stasiun tujuan, dan kebutuhan pelatihan ulang operator."
       />
     </VisualFrame>
@@ -137,7 +182,7 @@ export function LineBalancingVisual() {
 }
 
 /**
- * m03-l09 — OEE Dashboard Visual (A × P × Q = OEE)
+ * m03-l09 — Industrial SCADA / MES OEE Dashboard linked to Machine State & Units
  */
 export function OeeDashboardVisual() {
   const [downtime, setDowntime] = useState(65);
@@ -154,18 +199,21 @@ export function OeeDashboardVisual() {
     idealCycleTimeSec: 50,
   });
 
+  const oeeVal = res.oee ?? 0;
+  const machineHealth = oeeVal >= 75 ? { lbl: 'OPTIMAL', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' } : oeeVal >= 60 ? { lbl: 'PERLU PERHATIAN', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/50' } : { lbl: 'LOSS TINGGI', cls: 'bg-red-500/20 text-red-300 border-red-500/50' };
+
   const bars = [
-    { label: 'Availability', val: res.availability ?? 0, sub: 'Rugi Downtime', color: 'bg-blue-600' },
-    { label: 'Performance', val: Math.min(100, res.performance ?? 0), sub: 'Rugi Kecepatan/Minor Stop', color: 'bg-cyan-600' },
-    { label: 'Quality', val: res.quality ?? 0, sub: 'Rugi Reject/Rework', color: 'bg-amber-500' },
-    { label: 'OEE (A×P×Q)', val: res.oee ?? 0, sub: 'Efektivitas Total', color: 'bg-emerald-600' },
+    { label: 'Availability', val: res.availability ?? 0, sub: `Downtime ${downtime} mnt`, color: 'bg-blue-500' },
+    { label: 'Performance', val: Math.min(100, res.performance ?? 0), sub: 'Speed & Minor Stop', color: 'bg-cyan-500' },
+    { label: 'Quality', val: res.quality ?? 0, sub: `${good} OK · ${defect} NG`, color: 'bg-amber-400' },
+    { label: 'OEE (A×P×Q)', val: oeeVal, sub: 'Efektivitas Total', color: 'bg-emerald-500' },
   ];
 
   return (
     <VisualFrame
-      title="Visual Dashboard OEE: Availability × Performance × Quality"
-      subtitle="Geser downtime dan defect untuk mengamati dampak langsung ke komponen A, P, Q, dan skor OEE akhir."
-      visualType="Interactive KPI Dashboard"
+      title="Dashboard OEE Industri (Terkait Kondisi Mesin & Produk)"
+      subtitle="Geser downtime dan defect untuk mengamati dampak langsung ke komponen A, P, Q, OEE, dan status performa lini."
+      visualType="Industrial MES Dashboard"
       relationshipNote="OEE bersifat perkalian: satu komponen yang rendah menyeret turun skor keseluruhan secara signifikan."
       controls={
         <div className="flex flex-wrap gap-3 text-[11px] text-heading">
@@ -180,19 +228,27 @@ export function OeeDashboardVisual() {
         </div>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {bars.map((b) => (
-          <div key={b.label} className="rounded-xl border border-border-subtle bg-surface p-3.5">
-            <p className="font-mono text-[10px] font-bold uppercase text-muted">{b.label}</p>
-            <p className="mt-1 font-mono text-2xl font-bold text-heading tabular-nums">
-              {res.canCalculateOee ? `${b.val.toFixed(1)}%` : '—'}
-            </p>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
-              <div className={`h-full rounded-full transition-all ${b.color}`} style={{ width: `${Math.max(0, Math.min(100, b.val))}%` }} />
+      <div className="rounded-xl border border-slate-700 bg-[#0F172A] p-4 text-slate-100">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5 text-xs">
+          <span className="font-mono text-[10px] text-slate-400">MES MONITORING · DATA SINTETIS · TARGET 500 UNIT / 450 MNT</span>
+          <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold ${machineHealth.cls}`}>
+            KONDISI LINI: {machineHealth.lbl}
+          </span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {bars.map((b) => (
+            <div key={b.label} className="rounded-xl border border-slate-800 bg-slate-900/80 p-3.5">
+              <p className="font-mono text-[10px] font-bold uppercase text-slate-400">{b.label}</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-white tabular-nums">
+                {res.canCalculateOee ? `${b.val.toFixed(1)}%` : '—'}
+              </p>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                <div className={`h-full rounded-full transition-all ${b.color}`} style={{ width: `${Math.max(0, Math.min(100, b.val))}%` }} />
+              </div>
+              <p className="mt-1.5 text-[10.5px] text-slate-400">{b.sub}</p>
             </div>
-            <p className="mt-1.5 text-[10.5px] text-muted">{b.sub}</p>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </VisualFrame>
   );
@@ -264,9 +320,7 @@ export function FishboneParetoVisual() {
       <div className="space-y-4">
         <div className="overflow-x-auto rounded-lg border border-border-subtle bg-slate-50/80 p-2 dark:bg-slate-900/70">
           <svg viewBox="0 0 740 215" className="h-auto w-full min-w-[560px]" role="img" aria-label="Diagram Fishbone 6M">
-            {/* Spine */}
             <line x1="40" y1="108" x2="590" y2="108" className="stroke-slate-700 dark:stroke-slate-200" strokeWidth="3.5" />
-            {/* Head (Effect) */}
             <rect x="590" y="76" width="134" height="64" rx="8" className="fill-red-600" />
             <text x="657" y="102" textAnchor="middle" className="fill-white text-[10px] font-bold">MASALAH UTAMA</text>
             <text x="657" y="118" textAnchor="middle" className="fill-red-100 font-mono text-[8.5px]">Defect Gasket Tinggi*</text>

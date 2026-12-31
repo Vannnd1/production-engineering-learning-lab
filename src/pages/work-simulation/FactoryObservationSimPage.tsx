@@ -3,6 +3,8 @@ import { Eye } from 'lucide-react';
 import { ScenarioDecisionCard } from '../../components/work-simulation/ScenarioDecisionCard';
 import { WorkSimSubnav } from '../../components/work-simulation/WorkSimSubnav';
 import { OBSERVATION_SCENARIOS } from '../../data/workSimulation/observationData';
+import { INDUSTRIAL_ASSETS } from '../../data/visuals/industrialAssets';
+import { IndustrialSvgDefs } from '../../components/visuals/IndustrialSvgDefs';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import type { DecisionOption } from '../../types/workSimulation';
 import { useWorkSimulationState } from '../../utils/workSimulationStorage';
@@ -80,15 +82,22 @@ export function FactoryObservationSimPage() {
 
         <div className="mt-3 overflow-x-auto rounded-lg border border-border-subtle bg-[#0F172A] p-3">
           <svg
-            viewBox="0 0 760 140"
+            viewBox="0 0 760 165"
             className="h-auto w-full min-w-[600px]"
             role="img"
             aria-label="Denah ilustratif lini produksi untuk simulasi observasi pabrik"
           >
-            <rect x="0" y="0" width="760" height="140" fill="#0F172A" />
-            <line x1="170" y1="70" x2="210" y2="70" stroke="#64748B" strokeWidth="3" />
-            <line x1="360" y1="70" x2="400" y2="70" stroke="#64748B" strokeWidth="3" />
-            <line x1="550" y1="70" x2="590" y2="70" stroke="#64748B" strokeWidth="3" />
+            <IndustrialSvgDefs prefix="fobs" />
+            <rect x="0" y="0" width="760" height="165" fill="#0F172A" />
+            {/* Conveyor belt spine connecting zones */}
+            <rect x="30" y="66" width="700" height="22" rx="4" fill="url(#fobs-belt-tex)" stroke="#14532d" strokeWidth="1.4" />
+            <line x1="42" y1="77" x2="718" y2="77" stroke="#86efac" strokeWidth="2" className="anim-flow" />
+
+            {/* Yellow pedestrian safe walkway */}
+            <rect x="20" y="132" width="720" height="22" rx="3" fill="#facc15" fillOpacity="0.2" stroke="#eab308" strokeDasharray="6 4" strokeWidth="1.4" />
+            <text x="380" y="146" textAnchor="middle" fill="#fde047" fontSize="8.5" fontFamily="monospace" fontWeight="700">
+              JALUR AMAN PENGAMATAN PE INTERN (DI LUAR GARIS MESIN)
+            </text>
 
             {ZONES.map((z) => {
               const sc = OBSERVATION_SCENARIOS.find((s) => s.zoneId === z.id);
@@ -101,27 +110,29 @@ export function FactoryObservationSimPage() {
                 >
                   <rect
                     x={z.x}
-                    y={30}
+                    y={32}
                     width={150}
-                    height={80}
+                    height={84}
                     rx="10"
                     fill={isSelected ? '#1E3A8A' : '#132036'}
-                    stroke={isSelected ? '#06B6D4' : '#334155'}
+                    fillOpacity="0.92"
+                    stroke={isSelected ? '#06B6D4' : '#475569'}
                     strokeWidth={isSelected ? '2.5' : '1.5'}
                   />
+                  <rect x={z.x} y={32} width={150} height="8" rx="4" fill={isSelected ? '#06B6D4' : '#334155'} />
                   <text
                     x={z.x + 75}
-                    y={64}
+                    y={68}
                     textAnchor="middle"
                     fill="#F8FAFC"
-                    fontSize="11.5"
+                    fontSize="11"
                     fontWeight="700"
                   >
                     {z.label}
                   </text>
                   <text
                     x={z.x + 75}
-                    y={84}
+                    y={92}
                     textAnchor="middle"
                     fill={isSelected ? '#67E8F9' : '#94A3B8'}
                     fontSize="10"
@@ -133,9 +144,22 @@ export function FactoryObservationSimPage() {
               );
             })}
             <text x="20" y="18" fill="#94A3B8" fontSize="9.5" fontFamily="monospace">
-              JALUR AMAN PENGAMATAN PE INTERN (DI LUAR GARIS MESIN)
+              LAYOUT LINI PRODUKSI &amp; CONVEYOR PENGHUBUNG (ILUSTRATIF)
             </text>
           </svg>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-border-subtle bg-surface-muted/40 p-2.5 text-[11px]">
+          <img
+            src={INDUSTRIAL_ASSETS.industrialConveyor3d}
+            alt="Visual referensi fisik conveyor lini produksi"
+            loading="lazy"
+            decoding="async"
+            className="h-14 w-22 rounded border border-border-subtle bg-[#f4f6f9] object-contain"
+          />
+          <p className="min-w-0 flex-1 text-body">
+            <strong className="text-heading">Referensi Visual Mesin Nyata:</strong> Amati posisi sensor, tombol E-Stop kuning-merah, dan aliran produk di atas sabuk PVC seperti pada unit conveyor 3D (Modul 02.12).
+          </p>
         </div>
 
         {/* Scenario buttons */}

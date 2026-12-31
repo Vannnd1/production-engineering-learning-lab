@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useAdvancedLabState } from '../../utils/advancedLabStorage';
+import { INDUSTRIAL_ASSETS } from '../../data/visuals/industrialAssets';
+import { IndustrialSvgDefs } from '../../components/visuals/IndustrialSvgDefs';
 
 type PlcMode = 'normal' | 'sensor_fail' | 'estop';
 
@@ -248,15 +250,19 @@ export function ConveyorPlcSimPage() {
             role="img"
             aria-label="Simulasi conveyor, motor listrik, sensor proximity, sensor photoelectric, dan lampu indikator"
           >
+            <IndustrialSvgDefs prefix="lab6" />
             <rect x="0" y="0" width="760" height="220" fill="#0F172A" />
             <text x="16" y="22" fill="#94A3B8" fontSize="10" fontFamily="monospace">
               CONVEYOR &amp; PLC SIMULATOR (EDUKATIF · NON-FISIK)
             </text>
 
-            {/* Conveyor belt frame */}
-            <rect x="60" y="132" width="620" height="28" rx="14" fill="#1E293B" stroke="#475569" strokeWidth="2" />
-            <circle cx="80" cy="146" r="10" fill={motorRunning ? '#06B6D4' : '#334155'} />
-            <circle cx="660" cy="146" r="10" fill={motorRunning ? '#06B6D4' : '#334155'} />
+            {/* Conveyor belt frame with textured PVC belt & steel rollers */}
+            <rect x="60" y="132" width="620" height="28" rx="14" fill="url(#lab6-belt-tex)" stroke="#475569" strokeWidth="2" />
+            {motorRunning && (
+              <line x1="88" y1="146" x2="652" y2="146" stroke="#86efac" strokeWidth="2" className="anim-flow-fast" />
+            )}
+            <circle cx="80" cy="146" r="11" fill="url(#lab6-chrome)" stroke={motorRunning ? '#06B6D4' : '#334155'} strokeWidth="2.5" />
+            <circle cx="660" cy="146" r="11" fill="url(#lab6-chrome)" stroke={motorRunning ? '#06B6D4' : '#334155'} strokeWidth="2.5" />
 
             {/* Electric Motor */}
             <rect x="44" y="168" width="72" height="32" rx="6" fill={motorRunning ? '#166534' : '#1E293B'} stroke={motorRunning ? '#22C55E' : '#475569'} strokeWidth="1.5" />
@@ -373,6 +379,41 @@ export function ConveyorPlcSimPage() {
       </section>
 
       {/* Related Links */}
+      <section className="grid gap-4 sm:grid-cols-2">
+        <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-surface p-3.5 text-xs">
+          <img
+            src={INDUSTRIAL_ASSETS.industrialConveyor3d}
+            alt="Bentuk fisik 3D conveyor industri"
+            loading="lazy"
+            decoding="async"
+            className="h-20 w-28 shrink-0 rounded-lg border border-border-subtle bg-[#f4f6f9] object-contain"
+          />
+          <div>
+            <p className="font-mono text-[9.5px] font-semibold uppercase text-blue-700 dark:text-blue-400">
+              Wujud Fisik Conveyor
+            </p>
+            <p className="mt-0.5 font-semibold text-heading">Conveyor Sabuk PVC + Gearmotor + Sensor</p>
+            <p className="mt-0.5 text-[11px] text-muted">Menghubungkan simulasi di atas dengan posisi fisik roller, E-Stop, dan sensor bracket di pabrik.</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-surface p-3.5 text-xs">
+          <img
+            src={INDUSTRIAL_ASSETS.plcPanel3d}
+            alt="Bentuk fisik 3D panel PLC modular industri"
+            loading="lazy"
+            decoding="async"
+            className="h-20 w-28 shrink-0 rounded-lg border border-border-subtle bg-[#f4f6f9] object-contain"
+          />
+          <div>
+            <p className="font-mono text-[9.5px] font-semibold uppercase text-blue-700 dark:text-blue-400">
+              Wujud Fisik Panel PLC (Generik)
+            </p>
+            <p className="mt-0.5 font-semibold text-heading">DIN Rail: PSU · CPU · DI · DO · Analog</p>
+            <p className="mt-0.5 text-[11px] text-muted">Alamat I0.0–Q0.2 di atas dalam panel nyata terhubung lewat terminal block dan kabel berferrule.</p>
+          </div>
+        </div>
+      </section>
+
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-5 text-xs">
         <p className="text-body">
           Ingin memperdalam teori <strong>NO/NC</strong>, <strong>Interlock</strong>, dan{' '}

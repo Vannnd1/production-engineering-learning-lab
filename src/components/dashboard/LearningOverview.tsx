@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import type { LearningModule } from '../../types/learning';
-import { ModuleCard } from './ModuleCard';
+import { ModuleGrid } from '../learning/ModuleGrid';
 
 interface LearningOverviewProps {
   modules: LearningModule[];
@@ -33,11 +33,7 @@ export function LearningOverview({ modules }: LearningOverviewProps) {
         </Link>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
-        {modules.map((mod) => (
-          <ModuleCard key={mod.id} module={mod} viewMode="grid" />
-        ))}
-      </div>
+      <ModuleGrid modules={modules} viewMode="grid" />
     </section>
   );
 }

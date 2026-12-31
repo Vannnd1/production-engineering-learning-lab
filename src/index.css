@@ -169,6 +169,24 @@
   }
 }
 
+@keyframes gearSpinCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gearSpinCCW {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
 .anim-flow {
   stroke-dasharray: 7 5;
   animation: flowDash 1.1s linear infinite;
@@ -192,6 +210,18 @@
   animation: slowPulse 1.8s ease-in-out infinite;
 }
 
+.anim-spin-cw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gearSpinCW 2.4s linear infinite;
+}
+
+.anim-spin-ccw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gearSpinCCW 2.4s linear infinite;
+}
+
 .anim-glide {
   animation: itemGlide 3.2s linear infinite;
 }
@@ -205,6 +235,8 @@
   .anim-flow-reverse,
   .anim-belt,
   .anim-pulse-soft,
+  .anim-spin-cw,
+  .anim-spin-ccw,
   .anim-glide {
     animation: none !important;
   }

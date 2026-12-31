@@ -27,8 +27,8 @@ export function VisualFrame({
 }: VisualFrameProps) {
   return (
     <div className="space-y-3.5">
-      <div className="flex flex-col gap-2.5 border-b border-border-subtle pb-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-        <div className="min-w-0 sm:flex-1">
+      <div className="flex flex-col gap-2.5 border-b border-border-subtle pb-3">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             {conceptualBadge && (
               <span className="inline-flex items-center rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-blue-700 dark:border-blue-900/70 dark:bg-blue-950/50 dark:text-blue-300">

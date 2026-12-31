@@ -9,7 +9,7 @@ interface ModuleGridProps {
 export function ModuleGrid({ modules, viewMode }: ModuleGridProps) {
   if (viewMode === 'list') {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         {modules.map((mod) => (
           <ModuleCard key={mod.id} module={mod} viewMode="list" />
         ))}
@@ -18,10 +18,12 @@ export function ModuleGrid({ modules, viewMode }: ModuleGridProps) {
   }
 
   return (
-    <div className="grid gap-5 md:grid-cols-2">
-      {modules.map((mod) => (
-        <ModuleCard key={mod.id} module={mod} viewMode="grid" />
-      ))}
+    <div className="@container">
+      <div className="grid gap-4 md:grid-cols-2 @[1220px]:grid-cols-4">
+        {modules.map((mod) => (
+          <ModuleCard key={mod.id} module={mod} viewMode="grid" />
+        ))}
+      </div>
     </div>
   );
 }

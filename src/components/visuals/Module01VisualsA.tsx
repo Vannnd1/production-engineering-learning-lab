@@ -1,528 +1,309 @@
-import { FRIDGE_COMPONENT_SPECS } from '../../data/visuals/module01Specs';
+import { useState } from 'react';
 import {
-  ExplodedView,
-  InteractiveComponentDiagram,
+  Rotate3D,
+  SlidersHorizontal,
+} from 'lucide-react';
+import { FRIDGE_COMPONENT_SPECS } from '../../data/visuals/module01Specs';
+import { INDUSTRIAL_ASSETS } from '../../data/visuals/industrialAssets';
+import { IndustrialSvgDefs } from './IndustrialSvgDefs';
+import {
+  ComponentInfoPanel,
+  InteractiveVisualViewport,
   MachineAnimation,
   ProcessFlowDiagram,
+  RealisticHotspotViewer,
   VisualFrame,
+  type HotspotPin,
 } from './index';
 
+type FridgeViewId = 'front' | 'rear' | 'cutaway' | 'exploded' | 'schematic';
+
+const FRIDGE_VIEW_OPTIONS: { id: FridgeViewId; label: string; angleLabel: string }[] = [
+  { id: 'front', label: 'Tampak Depan', angleLabel: '0° Depan' },
+  { id: 'cutaway', label: 'Side Cutaway', angleLabel: '90° Potongan' },
+  { id: 'rear', label: 'Tampak Belakang', angleLabel: '180° Belakang' },
+  { id: 'exploded', label: 'Exploded 3D', angleLabel: 'Isometrik Terurai' },
+  { id: 'schematic', label: 'Skematik Aliran', angleLabel: 'Diagram Teknis' },
+];
+
+const FRIDGE_HOTSPOTS: Record<Exclude<FridgeViewId, 'schematic'>, HotspotPin[]> = {
+  front: [
+    { id: 'evaporator', label: 'Evaporator (dalam)', shortCode: 'E', xPct: 58, yPct: 24, tone: 'blue', labelAlign: 'right' },
+    { id: 'gasket', label: 'Door Gasket (balik pintu)', shortCode: 'G', xPct: 30, yPct: 40, tone: 'slate', labelAlign: 'left' },
+    { id: 'thermostat', label: 'Thermostat / Sensor', shortCode: 'T', xPct: 59, yPct: 47, tone: 'blue', labelAlign: 'right' },
+    { id: 'inner-liner', label: 'Inner Liner (interior)', shortCode: 'L', xPct: 44, yPct: 56, tone: 'blue', labelAlign: 'left' },
+    { id: 'insulation-foam', label: 'PU Foam (dalam dinding)', shortCode: 'P', xPct: 68, yPct: 68, tone: 'amber', labelAlign: 'right' },
+    { id: 'compressor', label: 'Compressor (ruang bawah)', shortCode: 'C', xPct: 52, yPct: 87, tone: 'slate', labelAlign: 'right' },
+  ],
+  rear: [
+    { id: 'insulation-foam', label: 'PU Foam (balik pelat)', shortCode: 'P', xPct: 72, yPct: 22, tone: 'amber', labelAlign: 'right' },
+    { id: 'condenser', label: 'Condenser Coil', shortCode: 'K', xPct: 50, yPct: 42, tone: 'amber', labelAlign: 'right' },
+    { id: 'piping', label: 'Refrigerant Piping', shortCode: 'R', xPct: 44, yPct: 75, tone: 'blue', labelAlign: 'top' },
+    { id: 'capillary', label: 'Capillary Tube', shortCode: 'X', xPct: 32, yPct: 79, tone: 'amber', labelAlign: 'left' },
+    { id: 'compressor', label: 'Compressor', shortCode: 'C', xPct: 44, yPct: 85, tone: 'slate', labelAlign: 'bottom' },
+    { id: 'fan', label: 'Condenser Fan', shortCode: 'F', xPct: 61, yPct: 85, tone: 'green', labelAlign: 'right' },
+  ],
+  cutaway: [
+    { id: 'insulation-foam', label: 'PU Foam Insulation', shortCode: 'P', xPct: 46, yPct: 12, tone: 'amber', labelAlign: 'top' },
+    { id: 'fan', label: 'Evaporator Fan', shortCode: 'F', xPct: 62, yPct: 19, tone: 'green', labelAlign: 'left' },
+    { id: 'evaporator', label: 'Evaporator Coil', shortCode: 'E', xPct: 65, yPct: 30, tone: 'blue', labelAlign: 'left' },
+    { id: 'thermostat', label: 'Thermostat', shortCode: 'T', xPct: 65, yPct: 45, tone: 'blue', labelAlign: 'left' },
+    { id: 'condenser', label: 'Condenser', shortCode: 'K', xPct: 78, yPct: 50, tone: 'amber', labelAlign: 'left' },
+    { id: 'gasket', label: 'Door Gasket', shortCode: 'G', xPct: 29, yPct: 50, tone: 'slate', labelAlign: 'left' },
+    { id: 'inner-liner', label: 'Inner Liner', shortCode: 'L', xPct: 46, yPct: 58, tone: 'blue', labelAlign: 'bottom' },
+    { id: 'piping', label: 'Piping', shortCode: 'R', xPct: 77, yPct: 74, tone: 'blue', labelAlign: 'left' },
+    { id: 'compressor', label: 'Compressor', shortCode: 'C', xPct: 66, yPct: 82, tone: 'slate', labelAlign: 'left' },
+    { id: 'capillary', label: 'Capillary', shortCode: 'X', xPct: 73, yPct: 87, tone: 'amber', labelAlign: 'bottom' },
+  ],
+  exploded: [
+    { id: 'gasket', label: 'Door Gasket', shortCode: 'G', xPct: 21, yPct: 42, tone: 'slate', labelAlign: 'top' },
+    { id: 'inner-liner', label: 'Inner Liner', shortCode: 'L', xPct: 32, yPct: 49, tone: 'blue', labelAlign: 'bottom' },
+    { id: 'insulation-foam', label: 'PU Foam', shortCode: 'P', xPct: 46, yPct: 45, tone: 'amber', labelAlign: 'top' },
+    { id: 'thermostat', label: 'Sensor', shortCode: 'T', xPct: 70, yPct: 14, tone: 'blue', labelAlign: 'left' },
+    { id: 'fan', label: 'Evap Fan', shortCode: 'F', xPct: 77, yPct: 18, tone: 'green', labelAlign: 'top' },
+    { id: 'evaporator', label: 'Evaporator', shortCode: 'E', xPct: 75, yPct: 31, tone: 'blue', labelAlign: 'left' },
+    { id: 'condenser', label: 'Condenser', shortCode: 'K', xPct: 88, yPct: 34, tone: 'amber', labelAlign: 'top' },
+    { id: 'capillary', label: 'Capillary', shortCode: 'X', xPct: 78, yPct: 59, tone: 'amber', labelAlign: 'left' },
+    { id: 'compressor', label: 'Compressor', shortCode: 'C', xPct: 84, yPct: 64, tone: 'slate', labelAlign: 'bottom' },
+    { id: 'piping', label: 'Piping', shortCode: 'R', xPct: 90, yPct: 52, tone: 'blue', labelAlign: 'left' },
+  ],
+};
+
 /**
- * m01-l02 — Refrigerator Components Explorer (5 Views + 10 Clickable Components)
+ * m01-l02 — Realistic Refrigerator Components Explorer (5 Views + 10 Interactive Hotspots + Zoom/Pan/Cutaway)
  */
 export function RefrigeratorExplorerVisual() {
-  const views = [
-    { id: 'front', label: 'Tampak Depan' },
-    { id: 'rear', label: 'Tampak Belakang' },
-    { id: 'side', label: 'Tampak Samping' },
-    { id: 'exploded', label: 'Exploded View' },
-    { id: 'section', label: 'Cross-Section' },
-  ];
+  const [viewId, setViewId] = useState<FridgeViewId>('cutaway');
+  const [selectedId, setSelectedId] = useState<string>('compressor');
 
-  const renderBadge = (
-    id: string,
-    x: number,
-    y: number,
-    label: string,
-    selectedId: string,
-    onSelect: (id: string) => void,
-    align: 'start' | 'middle' | 'end' = 'middle',
-  ) => {
-    const active = selectedId === id;
-    const width = Math.max(66, label.length * 6.2 + 16);
-    const rx = align === 'start' ? x : align === 'end' ? x - width : x - width / 2;
-    return (
-      <g
-        key={`${id}-${label}-${x}-${y}`}
-        onClick={() => onSelect(id)}
-        className="cursor-pointer"
-        role="button"
-        tabIndex={0}
-        aria-label={`Pilih komponen ${label}`}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onSelect(id);
-          }
-        }}
-      >
-        <rect
-          x={rx}
-          y={y - 11}
-          width={width}
-          height={20}
-          rx={10}
-          className={
-            active
-              ? 'fill-blue-600 stroke-blue-300'
-              : 'fill-white stroke-slate-400 hover:stroke-blue-500 dark:fill-slate-800 dark:stroke-slate-500'
-          }
-          strokeWidth={active ? 2 : 1.2}
-        />
-        <text
-          x={rx + width / 2}
-          y={y + 2.5}
-          textAnchor="middle"
-          className={`font-mono text-[9px] font-semibold ${
-            active ? 'fill-white' : 'fill-slate-800 dark:fill-slate-100'
-          }`}
-        >
-          {label}
-        </text>
-      </g>
-    );
-  };
+  const selected =
+    FRIDGE_COMPONENT_SPECS.find((c) => c.id === selectedId) ?? FRIDGE_COMPONENT_SPECS[0];
+
+  const turntableOrder: FridgeViewId[] = ['front', 'cutaway', 'rear', 'exploded'];
+  const currentTurntableIdx = Math.max(0, turntableOrder.indexOf(viewId));
+
+  const assetSrc =
+    viewId === 'front'
+      ? INDUSTRIAL_ASSETS.fridgeFront
+      : viewId === 'rear'
+        ? INDUSTRIAL_ASSETS.fridgeRear
+        : viewId === 'cutaway'
+          ? INDUSTRIAL_ASSETS.fridgeCutaway
+          : INDUSTRIAL_ASSETS.fridgeExploded;
+
+  const assetAspect =
+    viewId === 'exploded'
+      ? '16 / 9'
+      : viewId === 'rear'
+        ? '2 / 3'
+        : '3 / 4';
+
+  const assetBadge =
+    viewId === 'front'
+      ? '3D Studio · Tampak Depan'
+      : viewId === 'rear'
+        ? '3D Studio · Tampak Belakang'
+        : viewId === 'cutaway'
+          ? 'Technical Cutaway · Penampang Samping'
+          : 'Exploded 3D View · Susunan Komponen';
 
   return (
     <VisualFrame
-      title="Anatomi Komponen Kulkas — 5 Sudut Pandang Interaktif"
-      subtitle="Pilih sudut pandang lalu klik 10 komponen utama untuk mempelajari lokasi, fungsi, cara kerja, dan relevansi PE."
-      visualType="Interactive SVG · Exploded · Cross-Section"
-      relationshipNote="Siklus refrigerasi (Compressor → Condenser → Capillary → Evaporator → Compressor) bekerja di dalam struktur kedap panas yang dibentuk Outer Cabinet, Insulation Foam, Inner Liner, dan Door Gasket."
+      title="Anatomi Komponen Kulkas — 3D Studio, Cutaway & Exploded View Interaktif"
+      subtitle="Gunakan tab sudut pandang, slider putar 3D, zoom/pan, dan klik pin komponen untuk mengenali bentuk fisik serta letak 10 komponen utama kulkas."
+      visualType="3D Studio · Cutaway · Exploded · Interactive"
+      conceptualBadge="Visual 3D Edukatif"
+      relationshipNote="Siklus refrigerasi (Compressor → Condenser → Capillary → Evaporator → Compressor) bekerja di dalam struktur kedap panas yang dibentuk Outer Cabinet, PU Foam, Inner Liner, dan Door Gasket."
     >
-      <InteractiveComponentDiagram
-        components={FRIDGE_COMPONENT_SPECS}
-        renderGraphic={(selectedId, onSelect) => (
-          <ExplodedView
-            views={views}
-            initialViewId="section"
-            renderView={(viewId) => {
-              const hl = (id: string, base: string) =>
-                selectedId === id
-                  ? 'stroke-blue-600 dark:stroke-blue-400 stroke-[3]'
-                  : base;
+      <div className="space-y-3.5">
+        {/* Component Quick-Select Pills */}
+        <div className="flex flex-wrap gap-1.5">
+          {FRIDGE_COMPONENT_SPECS.map((comp) => {
+            const active = comp.id === selected.id;
+            return (
+              <button
+                key={comp.id}
+                type="button"
+                onClick={() => setSelectedId(comp.id)}
+                aria-pressed={active}
+                className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  active
+                    ? 'border-blue-600 bg-blue-600 text-white'
+                    : 'border-border-subtle bg-surface text-body hover:bg-surface-hover hover:text-heading'
+                }`}
+              >
+                {comp.shortLabel ?? comp.name}
+              </button>
+            );
+          })}
+        </div>
 
+        {/* View Switcher + Conceptual 3D Turntable Slider */}
+        <div className="flex flex-col gap-2.5 rounded-lg border border-border-subtle bg-surface-muted/40 p-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap gap-1" role="tablist" aria-label="Pilih sudut pandang kulkas">
+            {FRIDGE_VIEW_OPTIONS.map((v) => {
+              const active = v.id === viewId;
               return (
-                <svg
-                  viewBox="0 0 760 320"
-                  className="h-auto w-full min-w-[560px]"
-                  role="img"
-                  aria-label={`Diagram kulkas tampilan ${viewId}`}
+                <button
+                  key={v.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setViewId(v.id)}
+                  className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors ${
+                    active
+                      ? 'border-blue-600 bg-blue-600 text-white'
+                      : 'border-border-subtle bg-surface text-body hover:bg-surface-hover hover:text-heading'
+                  }`}
                 >
-                  {/* Background panel */}
-                  <rect x="0" y="0" width="760" height="320" rx="8" className="fill-transparent" />
-                  <text x="16" y="22" className="fill-slate-500 font-mono text-[9.5px] font-semibold uppercase dark:fill-slate-400">
-                    {viewId === 'front' && 'TAMPAK DEPAN (TERLIHAT DARI LUAR)'}
-                    {viewId === 'rear' && 'TAMPAK BELAKANG (SISTEM PENDINGIN & RUANG MESIN)'}
-                    {viewId === 'side' && 'TAMPAK SAMPING (POTONGAN KEDALAMAN)'}
-                    {viewId === 'exploded' && 'EXPLODED VIEW (SUSUNAN LAPISAN & SUB-UNIT)'}
-                    {viewId === 'section' && 'CROSS-SECTION KABINET & SISTEM PENDINGIN'}
+                  {v.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <label className="flex items-center gap-2 text-[10.5px] font-medium text-muted">
+            <Rotate3D className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
+            <span className="whitespace-nowrap font-mono">Putar Sudut:</span>
+            <input
+              type="range"
+              min={0}
+              max={turntableOrder.length - 1}
+              step={1}
+              value={viewId === 'schematic' ? 1 : currentTurntableIdx}
+              onChange={(e) => setViewId(turntableOrder[Number(e.target.value)])}
+              aria-label="Putar sudut pandang kulkas"
+              className="w-24 accent-blue-600"
+            />
+          </label>
+        </div>
+
+        {/* Main Realistic Interactive Viewport */}
+        {viewId !== 'schematic' ? (
+          <div className="mx-auto w-full" style={{ maxWidth: viewId === 'exploded' ? '100%' : '540px' }}>
+            <RealisticHotspotViewer
+              src={assetSrc}
+              alt={`Visual kulkas realistis tampilan ${viewId}`}
+              title={`Anatomi Kulkas — ${FRIDGE_VIEW_OPTIONS.find((v) => v.id === viewId)?.label}`}
+              assetBadge={assetBadge}
+              aspectRatio={assetAspect}
+              hotspots={FRIDGE_HOTSPOTS[viewId]}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              enable3dTilt
+              svgOverlay={
+                viewId === 'cutaway' ? (
+                  <svg viewBox="0 0 300 400" className="h-full w-full" aria-hidden="true">
+                    {/* Subtle animated refrigerant circulation arrows along rear condenser & compressor */}
+                    <path
+                      d="M234 298 V105"
+                      fill="none"
+                      stroke="rgba(245, 158, 11, 0.72)"
+                      strokeWidth="2.4"
+                      className="anim-flow-fast"
+                    />
+                    <path
+                      d="M234 316 Q216 330 202 325"
+                      fill="none"
+                      stroke="rgba(37, 99, 235, 0.75)"
+                      strokeWidth="2.2"
+                      className="anim-flow-fast"
+                    />
+                    {/* Gentle cold air arrows inside freezer */}
+                    <path
+                      d="M180 86 Q155 82 140 94"
+                      fill="none"
+                      stroke="rgba(6, 182, 212, 0.72)"
+                      strokeWidth="2"
+                      className="anim-flow"
+                    />
+                  </svg>
+                ) : undefined
+              }
+            />
+          </div>
+        ) : (
+          <InteractiveVisualViewport
+            title="Diagram Skematik Sirkuit Refrigerasi Kulkas"
+            hasLabelToggle={false}
+            surfaceClassName="bg-slate-50 dark:bg-slate-900"
+          >
+            {() => (
+              <div className="p-3">
+                <svg
+                  viewBox="0 0 760 280"
+                  className="h-auto w-full"
+                  role="img"
+                  aria-label="Diagram skematik sirkuit aliran refrigeran kulkas"
+                >
+                  <rect x="0" y="0" width="760" height="280" rx="8" className="fill-transparent" />
+                  <text x="20" y="24" className="fill-slate-500 font-mono text-[9.5px] font-semibold uppercase dark:fill-slate-400">
+                    ALIRAN TERTUTUP REFRIGERAN &amp; LAPISAN STRUKTUR KABINET
                   </text>
 
-                  {/* FRONT VIEW */}
-                  {viewId === 'front' && (
-                    <g>
-                      <rect x="290" y="34" width="180" height="252" rx="10" className="fill-slate-200 stroke-slate-500 dark:fill-slate-700 dark:stroke-slate-400" strokeWidth="2" />
-                      {/* Upper freezer door */}
-                      <rect x="296" y="40" width="168" height="84" rx="5" className="fill-white stroke-slate-400 dark:fill-slate-800 dark:stroke-slate-500" strokeWidth="1.5" />
-                      {/* Lower fridge door */}
-                      <rect x="296" y="130" width="168" height="148" rx="5" className="fill-white stroke-slate-400 dark:fill-slate-800 dark:stroke-slate-500" strokeWidth="1.5" />
-                      {/* Recessed handles */}
-                      <rect x="308" y="92" width="10" height="24" rx="3" className="fill-slate-400 dark:fill-slate-500" />
-                      <rect x="308" y="142" width="10" height="36" rx="3" className="fill-slate-400 dark:fill-slate-500" />
-                      {/* Gasket shadow line */}
-                      <rect
-                        x="293"
-                        y="37"
-                        width="174"
-                        height="244"
-                        rx="7"
-                        fill="none"
-                        className={hl('gasket', 'stroke-slate-700/40 stroke-[2] stroke-dasharray-[4_3]')}
-                        onClick={() => onSelect('gasket')}
-                        style={{ cursor: 'pointer' }}
-                      />
-                      {/* Feet */}
-                      <rect x="304" y="286" width="24" height="10" rx="2" className="fill-slate-600" />
-                      <rect x="432" y="286" width="24" height="10" rx="2" className="fill-slate-600" />
+                  {/* High pressure warm side */}
+                  <path d="M185 170 V78 H545 V120" fill="none" className="stroke-amber-500 anim-flow-fast" strokeWidth="3.5" />
+                  {/* Low pressure cold side */}
+                  <path d="M545 186 V238 H185 V208" fill="none" className="stroke-cyan-500 anim-flow-fast" strokeWidth="3.5" />
 
-                      {/* Callouts */}
-                      <line x1="296" y1="82" x2="210" y2="82" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('gasket', 206, 82, 'Door Gasket', selectedId, onSelect, 'end')}
-                      <line x1="380" y1="185" x2="210" y2="185" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('inner-liner', 206, 185, 'Inner Liner (di balik pintu)', selectedId, onSelect, 'end')}
-                      <line x1="464" y1="100" x2="532" y2="100" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('evaporator', 536, 100, 'Evaporator (dalam)', selectedId, onSelect, 'start')}
-                      <line x1="464" y1="158" x2="532" y2="158" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('thermostat', 536, 158, 'Thermostat', selectedId, onSelect, 'start')}
-                      <line x1="464" y1="220" x2="532" y2="220" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('insulation-foam', 536, 220, 'Insulation Foam', selectedId, onSelect, 'start')}
-                      <line x1="450" y1="274" x2="532" y2="274" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('compressor', 536, 274, 'Compressor (bawah)', selectedId, onSelect, 'start')}
-                    </g>
-                  )}
+                  {[
+                    { id: 'compressor', x: 100, y: 158, w: 170, h: 52, t: 'Compressor', s: 'Tekan gas panas ↑ P, ↑ T', cls: 'fill-slate-800 text-white' },
+                    { id: 'condenser', x: 295, y: 52, w: 170, h: 52, t: 'Condenser', s: 'Buang panas → mengembun', cls: 'fill-amber-100 stroke-amber-500 dark:fill-amber-950/60' },
+                    { id: 'capillary', x: 470, y: 120, w: 156, h: 66, t: 'Capillary Tube', s: 'Turunkan tekanan drastis', cls: 'fill-white stroke-slate-500 dark:fill-slate-800' },
+                    { id: 'evaporator', x: 295, y: 212, w: 170, h: 52, t: 'Evaporator + Fan', s: 'Serap panas ruang dalam', cls: 'fill-cyan-100 stroke-cyan-600 dark:fill-cyan-950/60' },
+                  ].map((n) => {
+                    const active = selectedId === n.id;
+                    return (
+                      <g key={n.id} onClick={() => setSelectedId(n.id)} className="cursor-pointer">
+                        <rect
+                          x={n.x}
+                          y={n.y}
+                          width={n.w}
+                          height={n.h}
+                          rx="8"
+                          className={`${n.cls} ${active ? 'stroke-blue-600 stroke-[3]' : 'stroke-[1.6]'}`}
+                        />
+                        <text
+                          x={n.x + n.w / 2}
+                          y={n.y + 22}
+                          textAnchor="middle"
+                          className={`text-[11px] font-bold ${n.id === 'compressor' ? 'fill-white' : 'fill-slate-900 dark:fill-slate-100'}`}
+                        >
+                          {n.t}
+                        </text>
+                        <text
+                          x={n.x + n.w / 2}
+                          y={n.y + 39}
+                          textAnchor="middle"
+                          className={`font-mono text-[8.5px] ${n.id === 'compressor' ? 'fill-slate-300' : 'fill-slate-600 dark:fill-slate-300'}`}
+                        >
+                          {n.s}
+                        </text>
+                      </g>
+                    );
+                  })}
 
-                  {/* REAR VIEW */}
-                  {viewId === 'rear' && (
-                    <g>
-                      <rect x="280" y="34" width="200" height="252" rx="8" className="fill-slate-200 stroke-slate-600 dark:fill-slate-700 dark:stroke-slate-400" strokeWidth="2" />
-                      {/* Condenser serpentine */}
-                      <path
-                        d="M312 58 H448 V78 H312 V98 H448 V118 H312 V138 H448 V158 H312 V178 H448 V198 H330"
-                        fill="none"
-                        className={`${hl('condenser', 'stroke-amber-500 stroke-[3.5]')} cursor-pointer`}
-                        onClick={() => onSelect('condenser')}
-                      />
-                      {/* Refrigerant piping down */}
-                      <path
-                        d="M330 198 V252 H360 M430 198 V252 H404"
-                        fill="none"
-                        className={`${hl('piping', 'stroke-blue-500 stroke-[3]')} cursor-pointer anim-flow`}
-                        onClick={() => onSelect('piping')}
-                      />
-                      {/* Capillary coil */}
-                      <circle
-                        cx="434"
-                        cy="226"
-                        r="14"
-                        fill="none"
-                        className={`${hl('capillary', 'stroke-amber-600 stroke-[2.5]')} cursor-pointer`}
-                        onClick={() => onSelect('capillary')}
-                      />
-                      {/* Machine bay */}
-                      <rect x="292" y="232" width="176" height="46" rx="4" className="fill-slate-900/15 stroke-slate-500 dark:fill-slate-950/60" strokeWidth="1.2" />
-                      {/* Compressor */}
-                      <rect
-                        x="348"
-                        y="238"
-                        width="64"
-                        height="36"
-                        rx="12"
-                        className={`fill-slate-800 ${hl('compressor', 'stroke-slate-600 stroke-[2]')} cursor-pointer`}
-                        onClick={() => onSelect('compressor')}
-                      />
-                      <text x="380" y="260" textAnchor="middle" className="fill-white font-mono text-[8.5px]">COMP</text>
-                      {/* Rear fan */}
-                      <circle
-                        cx="318"
-                        cy="256"
-                        r="14"
-                        className={`fill-emerald-100 ${hl('fan', 'stroke-emerald-600 stroke-[1.8]')} cursor-pointer dark:fill-emerald-950/70`}
-                        onClick={() => onSelect('fan')}
-                      />
-                      <path d="M312 250 L324 262 M324 250 L312 262" className="stroke-emerald-700 dark:stroke-emerald-300" strokeWidth="2" />
-
-                      {/* Callouts */}
-                      <line x1="312" y1="108" x2="215" y2="108" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('condenser', 210, 108, 'Condenser Coil', selectedId, onSelect, 'end')}
-                      <line x1="330" y1="210" x2="215" y2="210" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('piping', 210, 210, 'Refrigerant Piping', selectedId, onSelect, 'end')}
-                      <line x1="304" y1="256" x2="215" y2="256" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('fan', 210, 256, 'Condenser Fan', selectedId, onSelect, 'end')}
-                      <line x1="448" y1="226" x2="532" y2="210" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('capillary', 536, 210, 'Capillary Tube', selectedId, onSelect, 'start')}
-                      <line x1="412" y1="258" x2="532" y2="258" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('compressor', 536, 258, 'Compressor', selectedId, onSelect, 'start')}
-                      <line x1="480" y1="88" x2="532" y2="88" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('insulation-foam', 536, 88, 'Insulation Foam', selectedId, onSelect, 'start')}
-                    </g>
-                  )}
-
-                  {/* SIDE VIEW */}
-                  {viewId === 'side' && (
-                    <g>
-                      {/* Door */}
-                      <rect x="242" y="42" width="26" height="232" rx="4" className="fill-slate-300 stroke-slate-600 dark:fill-slate-600 dark:stroke-slate-300" strokeWidth="1.6" />
-                      {/* Gasket */}
-                      <rect
-                        x="268"
-                        y="46"
-                        width="8"
-                        height="224"
-                        rx="2"
-                        className={`fill-slate-700 ${hl('gasket', 'stroke-slate-900 stroke-[1]')} cursor-pointer`}
-                        onClick={() => onSelect('gasket')}
-                      />
-                      {/* Outer Cabinet */}
-                      <rect x="278" y="38" width="184" height="242" rx="6" className="fill-slate-200 stroke-slate-600 dark:fill-slate-700 dark:stroke-slate-300" strokeWidth="2" />
-                      {/* Insulation Foam */}
-                      <rect
-                        x="286"
-                        y="46"
-                        width="168"
-                        height="186"
-                        rx="4"
-                        className={`fill-amber-200/80 dark:fill-amber-900/50 ${hl('insulation-foam', 'stroke-amber-500 stroke-[1.2]')} cursor-pointer`}
-                        onClick={() => onSelect('insulation-foam')}
-                      />
-                      {/* Inner Liner */}
-                      <rect
-                        x="294"
-                        y="64"
-                        width="132"
-                        height="150"
-                        rx="4"
-                        className={`fill-white dark:fill-slate-900 ${hl('inner-liner', 'stroke-blue-500 stroke-[1.8]')} cursor-pointer`}
-                        onClick={() => onSelect('inner-liner')}
-                      />
-                      {/* Divider */}
-                      <line x1="294" y1="126" x2="426" y2="126" className="stroke-amber-500" strokeWidth="8" />
-                      {/* Evaporator */}
-                      <rect
-                        x="390"
-                        y="76"
-                        width="24"
-                        height="38"
-                        rx="3"
-                        className={`fill-blue-100 dark:fill-blue-950 ${hl('evaporator', 'stroke-blue-600 stroke-[1.6]')} cursor-pointer`}
-                        onClick={() => onSelect('evaporator')}
-                      />
-                      {/* Fan */}
-                      <circle
-                        cx="374"
-                        cy="94"
-                        r="11"
-                        className={`fill-emerald-100 dark:fill-emerald-950 ${hl('fan', 'stroke-emerald-600 stroke-[1.5]')} cursor-pointer`}
-                        onClick={() => onSelect('fan')}
-                      />
-                      {/* Thermostat */}
-                      <rect
-                        x="322"
-                        y="144"
-                        width="24"
-                        height="16"
-                        rx="3"
-                        className={`fill-blue-600/20 ${hl('thermostat', 'stroke-blue-600 stroke-[1.5]')} cursor-pointer`}
-                        onClick={() => onSelect('thermostat')}
-                      />
-                      {/* Compressor Bay */}
-                      <rect x="404" y="236" width="52" height="38" rx="4" className="fill-slate-900/15" />
-                      <rect
-                        x="412"
-                        y="242"
-                        width="38"
-                        height="28"
-                        rx="8"
-                        className={`fill-slate-800 ${hl('compressor', 'stroke-slate-500 stroke-[1.5]')} cursor-pointer`}
-                        onClick={() => onSelect('compressor')}
-                      />
-                      {/* Rear condenser */}
-                      <line
-                        x1="468"
-                        y1="60"
-                        x2="468"
-                        y2="218"
-                        className={`${hl('condenser', 'stroke-amber-500 stroke-[3.5]')} cursor-pointer`}
-                        onClick={() => onSelect('condenser')}
-                      />
-                      {/* Labels */}
-                      {renderBadge('gasket', 210, 126, 'Door Gasket', selectedId, onSelect, 'end')}
-                      <line x1="210" y1="126" x2="268" y2="126" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('thermostat', 210, 168, 'Thermostat', selectedId, onSelect, 'end')}
-                      <line x1="210" y1="168" x2="322" y2="152" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('inner-liner', 210, 212, 'Inner Liner', selectedId, onSelect, 'end')}
-                      <line x1="210" y1="212" x2="294" y2="196" className="stroke-slate-400" strokeDasharray="3 2" />
-
-                      {renderBadge('fan', 526, 74, 'Fan Sirkulasi', selectedId, onSelect, 'start')}
-                      <line x1="385" y1="90" x2="522" y2="74" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('evaporator', 526, 112, 'Evaporator', selectedId, onSelect, 'start')}
-                      <line x1="414" y1="100" x2="522" y2="112" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('condenser', 526, 152, 'Condenser', selectedId, onSelect, 'start')}
-                      <line x1="470" y1="152" x2="522" y2="152" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('insulation-foam', 526, 198, 'PU Foam', selectedId, onSelect, 'start')}
-                      <line x1="446" y1="198" x2="522" y2="198" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('compressor', 526, 256, 'Compressor', selectedId, onSelect, 'start')}
-                      <line x1="450" y1="256" x2="522" y2="256" className="stroke-slate-400" strokeDasharray="3 2" />
-                    </g>
-                  )}
-
-                  {/* EXPLODED VIEW */}
-                  {viewId === 'exploded' && (
-                    <g>
-                      {[
-                        { x: 46, w: 60, h: 174, y: 66, label: 'Door', sub: '+ Gasket', id: 'gasket', cls: 'fill-slate-300 dark:fill-slate-600' },
-                        { x: 148, w: 72, h: 170, y: 68, label: 'Inner Liner', sub: 'HIPS / ABS', id: 'inner-liner', cls: 'fill-blue-100 dark:fill-blue-950' },
-                        { x: 262, w: 74, h: 178, y: 64, label: 'PU Foam', sub: 'Insulasi', id: 'insulation-foam', cls: 'fill-amber-200/80 dark:fill-amber-900/55' },
-                        { x: 378, w: 80, h: 188, y: 58, label: 'Outer Kabinet', sub: 'Sheet Metal', id: 'insulation-foam', cls: 'fill-slate-200 dark:fill-slate-700' },
-                        { x: 500, w: 88, h: 120, y: 64, label: 'Evap & Fan', sub: '+ Sensor', id: 'evaporator', cls: 'fill-cyan-100 dark:fill-cyan-950' },
-                        { x: 630, w: 94, h: 120, y: 64, label: 'Condenser', sub: '+ Piping', id: 'condenser', cls: 'fill-amber-100 dark:fill-amber-950' },
-                      ].map((box, idx) => (
-                        <g key={`${box.label}-${idx}`} onClick={() => onSelect(box.id)} className="cursor-pointer">
-                          <rect
-                            x={box.x}
-                            y={box.y}
-                            width={box.w}
-                            height={box.h}
-                            rx="6"
-                            className={`${box.cls} ${hl(box.id, 'stroke-slate-500 stroke-[1.4]')}`}
-                          />
-                          <text x={box.x + box.w / 2} y={box.y + box.h / 2 - 4} textAnchor="middle" className="fill-slate-900 text-[10px] font-semibold dark:fill-slate-100">
-                            {box.label}
-                          </text>
-                          <text x={box.x + box.w / 2} y={box.y + box.h / 2 + 10} textAnchor="middle" className="fill-slate-600 font-mono text-[8.5px] dark:fill-slate-300">
-                            {box.sub}
-                          </text>
-                          {idx < 5 && (
-                            <line
-                              x1={box.x + box.w + 4}
-                              y1={150}
-                              x2={box.x + box.w + 38}
-                              y2={150}
-                              className="stroke-blue-500 anim-flow"
-                              strokeWidth="1.5"
-                            />
-                          )}
-                        </g>
-                      ))}
-                      {/* Bottom machine bay unit */}
-                      <rect
-                        x="500"
-                        y="206"
-                        width="112"
-                        height="44"
-                        rx="8"
-                        className={`fill-slate-800 ${hl('compressor', 'stroke-slate-500 stroke-[1.5]')} cursor-pointer`}
-                        onClick={() => onSelect('compressor')}
-                      />
-                      <text x="556" y="232" textAnchor="middle" className="fill-white text-[10px] font-semibold">Compressor</text>
-
-                      <rect
-                        x="630"
-                        y="206"
-                        width="94"
-                        height="44"
-                        rx="8"
-                        className={`fill-white dark:fill-slate-800 ${hl('capillary', 'stroke-amber-500 stroke-[1.5]')} cursor-pointer`}
-                        onClick={() => onSelect('capillary')}
-                      />
-                      <text x="677" y="232" textAnchor="middle" className="fill-slate-900 text-[10px] font-semibold dark:fill-slate-100">Capillary</text>
-
-                      <text x="380" y="294" textAnchor="middle" className="fill-slate-500 font-mono text-[9px] dark:fill-slate-400">
-                        Klik blok mana saja atau gunakan tombol komponen di atas untuk inspeksi detail 7 poin.
-                      </text>
-                    </g>
-                  )}
-
-                  {/* CROSS-SECTION VIEW */}
-                  {viewId === 'section' && (
-                    <g>
-                      {/* Outer cabinet */}
-                      <rect x="278" y="34" width="190" height="252" rx="10" className="fill-slate-300 stroke-slate-600 dark:fill-slate-600 dark:stroke-slate-300" strokeWidth="2" />
-                      {/* PU Foam */}
-                      <rect
-                        x="287"
-                        y="43"
-                        width="172"
-                        height="200"
-                        rx="6"
-                        className={`fill-amber-200/80 dark:fill-amber-900/55 ${hl('insulation-foam', 'stroke-amber-500 stroke-[1.4]')} cursor-pointer`}
-                        onClick={() => onSelect('insulation-foam')}
-                      />
-                      {/* Inner liner */}
-                      <rect
-                        x="306"
-                        y="59"
-                        width="134"
-                        height="168"
-                        rx="4"
-                        className={`fill-white dark:fill-slate-900 ${hl('inner-liner', 'stroke-blue-600 stroke-[1.8]')} cursor-pointer`}
-                        onClick={() => onSelect('inner-liner')}
-                      />
-                      {/* Freezer divider */}
-                      <line x1="306" y1="118" x2="440" y2="118" className="stroke-slate-500" strokeWidth="3" />
-                      {/* Evaporator coils */}
-                      <path
-                        d="M324 74h86M324 88h86M324 102h86"
-                        className={`${hl('evaporator', 'stroke-blue-600 dark:stroke-blue-400 stroke-[3]')} cursor-pointer`}
-                        strokeLinecap="round"
-                        onClick={() => onSelect('evaporator')}
-                      />
-                      {/* Fan */}
-                      <circle
-                        cx="422"
-                        cy="88"
-                        r="11"
-                        className={`fill-emerald-100 dark:fill-emerald-950 ${hl('fan', 'stroke-emerald-600 stroke-[1.8]')} cursor-pointer`}
-                        onClick={() => onSelect('fan')}
-                      />
-                      {/* Shelves */}
-                      <line x1="312" y1="162" x2="434" y2="162" className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="2" />
-                      <line x1="312" y1="196" x2="434" y2="196" className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="2" />
-                      {/* Thermostat */}
-                      <rect
-                        x="398"
-                        y="128"
-                        width="32"
-                        height="18"
-                        rx="3"
-                        className={`fill-blue-600/20 ${hl('thermostat', 'stroke-blue-600 stroke-[1.6]')} cursor-pointer`}
-                        onClick={() => onSelect('thermostat')}
-                      />
-                      {/* Door + Gasket */}
-                      <rect x="252" y="42" width="16" height="202" rx="3" className="fill-slate-400 stroke-slate-600" strokeWidth="1.4" />
-                      <rect
-                        x="268"
-                        y="46"
-                        width="7"
-                        height="194"
-                        rx="2"
-                        className={`fill-slate-800 ${hl('gasket', 'stroke-slate-900 stroke-[1]')} cursor-pointer`}
-                        onClick={() => onSelect('gasket')}
-                      />
-                      {/* Compressor */}
-                      <rect
-                        x="332"
-                        y="252"
-                        width="56"
-                        height="26"
-                        rx="8"
-                        className={`fill-slate-800 ${hl('compressor', 'stroke-slate-500 stroke-[1.6]')} cursor-pointer`}
-                        onClick={() => onSelect('compressor')}
-                      />
-                      {/* Condenser pipe right */}
-                      <path
-                        d="M468 62 h14 v16 h-14 v16 h14 v16 h-14 v16 h14 v16 h-14 v16 h14 v16 h-14"
-                        fill="none"
-                        className={`${hl('condenser', 'stroke-amber-500 stroke-[2.5]')} cursor-pointer`}
-                        onClick={() => onSelect('condenser')}
-                      />
-                      {/* Piping + Capillary */}
-                      <path
-                        d="M468 174 V264 H388"
-                        fill="none"
-                        className={`${hl('piping', 'stroke-blue-500 stroke-[2.5]')} anim-flow cursor-pointer`}
-                        onClick={() => onSelect('piping')}
-                      />
-                      <circle
-                        cx="434"
-                        cy="264"
-                        r="8"
-                        fill="none"
-                        className={`${hl('capillary', 'stroke-amber-600 stroke-[2.2]')} cursor-pointer`}
-                        onClick={() => onSelect('capillary')}
-                      />
-
-                      {/* Left badges */}
-                      <line x1="208" y1="68" x2="270" y2="68" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('gasket', 204, 68, 'Door Gasket', selectedId, onSelect, 'end')}
-                      <line x1="208" y1="128" x2="294" y2="128" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('insulation-foam', 204, 128, 'Insulation Foam', selectedId, onSelect, 'end')}
-                      <line x1="208" y1="190" x2="306" y2="190" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('inner-liner', 204, 190, 'Inner Liner', selectedId, onSelect, 'end')}
-                      <line x1="208" y1="264" x2="332" y2="264" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('compressor', 204, 264, 'Compressor', selectedId, onSelect, 'end')}
-
-                      {/* Right badges */}
-                      <line x1="410" y1="74" x2="536" y2="56" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('evaporator', 540, 56, 'Evaporator', selectedId, onSelect, 'start')}
-                      <line x1="433" y1="88" x2="536" y2="94" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('fan', 540, 94, 'Fan Sirkulasi', selectedId, onSelect, 'start')}
-                      <line x1="430" y1="137" x2="536" y2="134" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('thermostat', 540, 134, 'Thermostat', selectedId, onSelect, 'start')}
-                      <line x1="482" y1="146" x2="536" y2="176" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('condenser', 540, 176, 'Condenser', selectedId, onSelect, 'start')}
-                      <line x1="468" y1="220" x2="536" y2="220" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('piping', 540, 220, 'Piping', selectedId, onSelect, 'start')}
-                      <line x1="442" y1="264" x2="536" y2="264" className="stroke-slate-400" strokeDasharray="3 2" />
-                      {renderBadge('capillary', 540, 264, 'Capillary Tube', selectedId, onSelect, 'start')}
-                    </g>
-                  )}
+                  {/* Quick insulation structure strip */}
+                  <g onClick={() => setSelectedId('insulation-foam')} className="cursor-pointer">
+                    <rect x="646" y="64" width="96" height="156" rx="8" className="fill-amber-200/75 stroke-amber-500 dark:fill-amber-900/50" strokeWidth="1.5" />
+                    <text x="694" y="132" textAnchor="middle" className="fill-amber-950 font-mono text-[8.5px] font-bold dark:fill-amber-100">DINDING</text>
+                    <text x="694" y="146" textAnchor="middle" className="fill-amber-950 font-mono text-[8.5px] font-bold dark:fill-amber-100">INSULASI</text>
+                    <text x="694" y="160" textAnchor="middle" className="fill-amber-900 text-[8px] dark:fill-amber-200">Steel·PU·Liner</text>
+                  </g>
                 </svg>
-              );
-            }}
-          />
+              </div>
+            )}
+          </InteractiveVisualViewport>
         )}
-      />
+
+        <p className="flex items-center gap-1.5 text-[11px] text-muted">
+          <SlidersHorizontal className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+          <span>Tip: Gunakan tombol <strong>+ / −</strong> atau pinch untuk memperbesar detail pipa/kompresor, <strong>Label ON/OFF</strong> untuk mengamati bentuk fisik murni, dan klik <strong>Layar Penuh</strong> untuk inspeksi besar.</span>
+        </p>
+
+        {/* 7-Point Detail + Close-up Reference Cutaway + Official Manufacturer Link */}
+        <ComponentInfoPanel component={selected} />
+      </div>
     </VisualFrame>
   );
 }
@@ -592,7 +373,7 @@ export function InnerLinerThermoformingVisual() {
 }
 
 /**
- * m01-l04 — 6-Step Animated Vacuum Forming Machine
+ * m01-l04 — Realistic 3D Industrial Vacuum Forming Machine + 6-Step Cutaway Animation
  */
 const VF6_STEPS = [
   { label: '1. Sheet Masuk', description: 'Lembaran plastik datar dimasukkan ke clamping frame dan dijepit rapat agar kedap udara.' },
@@ -603,123 +384,314 @@ const VF6_STEPS = [
   { label: '6. Demold Liner', description: 'Clamping frame dibuka, inner liner hasil bentuk dilepas dari mold, lalu masuk proses trimming pinggiran.' },
 ];
 
+const VF_HOTSPOTS: HotspotPin[] = [
+  { id: 'heater', label: 'Heating System', shortCode: '1', xPct: 48, yPct: 24, tone: 'amber', labelAlign: 'top' },
+  { id: 'clamp', label: 'Clamping Frame', shortCode: '2', xPct: 33, yPct: 40, tone: 'slate', labelAlign: 'left' },
+  { id: 'sheet', label: 'Plastic Sheet', shortCode: '3', xPct: 50, yPct: 41, tone: 'blue', labelAlign: 'right' },
+  { id: 'mold', label: 'Aluminum Mold', shortCode: '4', xPct: 48, yPct: 56, tone: 'slate', labelAlign: 'right' },
+  { id: 'vacuum', label: 'Vacuum Pump & Line', shortCode: '5', xPct: 46, yPct: 79, tone: 'blue', labelAlign: 'bottom' },
+  { id: 'frame', label: 'Machine Frame', shortCode: '6', xPct: 26, yPct: 68, tone: 'slate', labelAlign: 'left' },
+  { id: 'panel', label: 'Control Panel / HMI', shortCode: '7', xPct: 81, yPct: 54, tone: 'green', labelAlign: 'right' },
+];
+
+const VF_PART_INFO: Record<string, { title: string; desc: string }> = {
+  heater: { title: 'Heating System (Ceramic / Quartz Infrared)', desc: 'Bank pemanas di bagian atas yang dapat maju-mundur untuk melunakkan lembaran plastik secara merata tanpa membakar permukaan.' },
+  clamp: { title: 'Clamping Frame', desc: 'Rangka penjepit pneumatik aluminium yang mengunci keempat sisi lembaran plastik agar kedap udara saat vakum bekerja.' },
+  sheet: { title: 'Plastic Sheet (HIPS / ABS)', desc: 'Lembaran termoplastik yang melunak saat dipanaskan lalu ditarik mengikuti geometri cetakan inner liner.' },
+  mold: { title: 'Mold (Cetakan Aluminium / Resin)', desc: 'Cetakan presisi dengan lubang ventilasi mikro (vacuum holes) tempat udara diisap agar kontur sudut tercetak tajam.' },
+  vacuum: { title: 'Vacuum Pump & Manifold', desc: 'Pompa vakum, tangki penyimpan vakum, dan pipa fleksibel di bawah dek untuk menghasilkan perbedaan tekanan isap cepat.' },
+  frame: { title: 'Machine Frame (Rangka Baja Las)', desc: 'Struktur penopang kaku yang menahan berat platen lift, heater bank, dan tekanan gaya vakum saat produksi berulang.' },
+  panel: { title: 'Control Panel & HMI', desc: 'Konsol operator untuk memantau zona suhu pemanas, timer siklus vakum/pendinginan, dan tombol Emergency Stop.' },
+};
+
 export function VacuumFormingAnimatedVisual() {
+  const [selectedPart, setSelectedPart] = useState('heater');
+  const [viewMode, setViewMode] = useState<'3d' | 'animation'>('3d');
+
   return (
     <VisualFrame
-      title="Simulasi 6 Tahap Mesin Vacuum Forming"
-      subtitle="Menunjukkan posisi heating element, clamping frame, plastic sheet, mold, sistem vakum, dan formed inner liner."
-      visualType="Interactive Machine Animation"
-      relationshipNote="Koordinasi antara panas heater, gerakan mold, dan kecepatan isap vakum menentukan apakah sudut inner liner tetap tebal merata atau menipis/retak."
+      title="Mesin Vacuum Forming Industri — Visual 3D-Shaded & Animasi 6 Tahap"
+      subtitle="Eksplorasi 7 bagian fisik mesin thermoforming industri (frame, heater, sheet, clamping frame, mold, vacuum line, control panel) lalu jalankan animasi prosesnya."
+      visualType="3D-Shaded Machine · Animated Cutaway"
+      conceptualBadge="Ilustrasi Teknis 3D-Shaded"
+      relationshipNote="Koordinasi antara panas heater, gerakan lift mold, dan kecepatan isap vakum menentukan apakah sudut inner liner tetap tebal merata atau menipis/retak."
+      controls={
+        <div className="flex gap-1">
+          <button
+            type="button"
+            onClick={() => setViewMode('3d')}
+            aria-pressed={viewMode === '3d'}
+            className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-medium ${
+              viewMode === '3d' ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'
+            }`}
+          >
+            Anatomi Mesin
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('animation')}
+            aria-pressed={viewMode === 'animation'}
+            className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-medium ${
+              viewMode === 'animation' ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'
+            }`}
+          >
+            Animasi 6 Tahap
+          </button>
+        </div>
+      }
     >
-      <MachineAnimation
-        steps={VF6_STEPS}
-        renderStage={(step) => {
-          const moldY = step >= 2 && step <= 4 ? 104 : 138;
-          const sheetPath =
-            step === 0
-              ? 'M140 84 L500 84'
-              : step === 1
-                ? 'M140 84 Q320 108 500 84'
-                : step === 2
-                  ? 'M140 84 L196 108 Q320 122 444 108 L500 84'
-                  : step === 3 || step === 4
-                    ? 'M140 84 L182 84 L204 166 L436 166 L458 84 L500 84'
-                    : 'M186 58 L208 134 L432 134 L454 58';
-
-          return (
-            <svg
-              viewBox="0 0 640 245"
-              className="h-auto w-full min-w-[520px]"
-              role="img"
-              aria-label={`Mesin vacuum forming tahap ${VF6_STEPS[step].label}`}
+      <div className="space-y-4">
+        {viewMode === '3d' && (
+          <div className="space-y-3">
+            <InteractiveVisualViewport
+              title="Anatomi Mesin Vacuum Forming Industri"
+              enable3dTilt
+              surfaceClassName="bg-[#f4f6f9] dark:bg-slate-900"
             >
-              {/* Machine frame */}
-              <rect x="96" y="14" width="448" height="214" rx="8" fill="none" className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.5" strokeDasharray="5 3" />
+              {({ showLabels }) => (
+                <svg viewBox="0 0 760 320" className="h-auto w-full p-1 sm:p-2" role="img" aria-label="Ilustrasi 3D-shaded mesin vacuum forming industri dengan 7 bagian berlabel">
+                  <IndustrialSvgDefs prefix="vf3d" />
+                  <ellipse cx="340" cy="292" rx="260" ry="14" className="fill-slate-900/14 dark:fill-black/40" />
 
-              {/* Heating Element */}
-              <rect
-                x="148"
-                y="24"
-                width="344"
-                height="20"
-                rx="4"
-                className={
-                  step === 1
-                    ? 'fill-amber-400/50 stroke-amber-500 anim-pulse-soft'
-                    : 'fill-slate-200 stroke-slate-400 dark:fill-slate-800 dark:stroke-slate-600'
-                }
-                strokeWidth="1.5"
-              />
-              <text x="320" y="38" textAnchor="middle" className="fill-slate-800 font-mono text-[9px] font-semibold dark:fill-slate-100">
-                {step === 1 ? 'HEATING ELEMENT (AKTIF)' : 'HEATING ELEMENT'}
-              </text>
+                  {/* Welded steel machine cabinet frame */}
+                  <g filter="url(#vf3d-shadow)">
+                    <rect x="116" y="196" width="420" height="90" rx="4" fill="url(#vf3d-machine-blue)" stroke="#10253a" strokeWidth="2" />
+                    {/* Vent louvers */}
+                    {[144, 158, 172, 186].map((y) => (
+                      <line key={y} x1="138" y1={y + 62} x2="214" y2={y + 62} stroke="#0f172a" strokeWidth="2" opacity="0.5" />
+                    ))}
+                    {/* Structural vertical columns */}
+                    <rect x="122" y="28" width="22" height="168" fill="url(#vf3d-steel)" stroke="#334155" strokeWidth="1.5" />
+                    <rect x="508" y="28" width="22" height="168" fill="url(#vf3d-steel)" stroke="#334155" strokeWidth="1.5" />
+                    <rect x="114" y="20" width="424" height="16" rx="2" fill="url(#vf3d-cast-dark)" stroke="#0f172a" strokeWidth="1.4" />
+                  </g>
 
-              {step === 1 &&
-                [195, 255, 320, 385, 445].map((x) => (
-                  <path key={x} d={`M${x} 48 q-5 7 0 14 t0 14`} fill="none" className="stroke-amber-500 anim-pulse-soft" strokeWidth="2" />
-                ))}
+                  {/* Overhead ceramic infrared heating bank */}
+                  <g onClick={() => setSelectedPart('heater')} className="cursor-pointer">
+                    <rect x="158" y="42" width="336" height="32" rx="4" fill="url(#vf3d-cast-dark)" stroke={selectedPart === 'heater' ? '#2563eb' : '#0f172a'} strokeWidth={selectedPart === 'heater' ? 3 : 1.5} />
+                    {[176, 224, 272, 320, 368, 416].map((x) => (
+                      <rect key={x} x={x} y="62" width="38" height="10" rx="2" fill="#fb923c" stroke="#c2410c" strokeWidth="0.9" className="anim-pulse-soft" />
+                    ))}
+                  </g>
 
-              {/* Clamping Frame */}
-              <rect x="114" y="76" width="26" height="16" rx="3" className="fill-slate-700 dark:fill-slate-300" />
-              <rect x="500" y="76" width="26" height="16" rx="3" className="fill-slate-700 dark:fill-slate-300" />
-              <text x="108" y="88" textAnchor="end" className="fill-slate-600 font-mono text-[8px] dark:fill-slate-300">Clamp</text>
-              <text x="532" y="88" className="fill-slate-600 font-mono text-[8px] dark:fill-slate-300">Clamp</text>
+                  {/* Brushed aluminum clamping frame + sagging plastic sheet */}
+                  <g onClick={() => setSelectedPart('clamp')} className="cursor-pointer">
+                    <rect x="148" y="108" width="356" height="14" rx="2" fill="url(#vf3d-steel)" stroke={selectedPart === 'clamp' ? '#2563eb' : '#334155'} strokeWidth={selectedPart === 'clamp' ? 2.5 : 1.4} />
+                    <rect x="140" y="96" width="14" height="34" rx="2" fill="url(#vf3d-brass)" />
+                    <rect x="498" y="96" width="14" height="34" rx="2" fill="url(#vf3d-brass)" />
+                  </g>
+                  <g onClick={() => setSelectedPart('sheet')} className="cursor-pointer">
+                    <path d="M164 114 Q326 138 488 114" fill="none" stroke={selectedPart === 'sheet' ? '#2563eb' : '#e0f2fe'} strokeWidth="8" strokeLinecap="round" />
+                    <path d="M164 114 Q326 138 488 114" fill="none" stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="6 3" />
+                  </g>
 
-              {/* Plastic Sheet */}
-              <path
-                d={sheetPath}
-                fill="none"
-                strokeLinejoin="round"
-                className={`transition-all duration-500 ${
-                  step === 1
-                    ? 'stroke-amber-500'
-                    : step === 4
-                      ? 'stroke-blue-600'
-                      : step === 5
-                        ? 'stroke-emerald-600'
-                        : 'stroke-cyan-500'
-                }`}
-                strokeWidth="5.5"
-              />
-              <text x="320" y={step === 5 ? 124 : 74} textAnchor="middle" className="fill-slate-700 font-mono text-[8.5px] font-semibold dark:fill-slate-200">
-                {step === 5 ? 'FORMED INNER LINER (DILEPAS ↑)' : 'PLASTIC SHEET'}
-              </text>
+                  {/* Aluminum Mold on hydraulic platen + chrome guide rods */}
+                  <g onClick={() => setSelectedPart('mold')} className="cursor-pointer">
+                    <rect x="198" y="160" width="12" height="36" fill="url(#vf3d-chrome)" />
+                    <rect x="442" y="160" width="12" height="36" fill="url(#vf3d-chrome)" />
+                    <path d="M214 148 H234 L250 182 H402 L418 148 H438 V192 H214 Z" fill="url(#vf3d-steel-v)" stroke={selectedPart === 'mold' ? '#2563eb' : '#334155'} strokeWidth={selectedPart === 'mold' ? 3 : 1.6} />
+                    {[270, 300, 326, 352, 382].map((x) => (
+                      <circle key={x} cx={x} cy="186" r="2.2" fill="#0f172a" />
+                    ))}
+                  </g>
 
-              {/* Mold Block */}
-              <g className="transition-transform duration-500" style={{ transform: `translateY(${moldY - 104}px)` }}>
-                <path
-                  d="M172 108 L190 108 L212 172 L428 172 L450 108 L468 108 L468 190 L172 190 Z"
-                  className="fill-slate-300/80 stroke-slate-600 dark:fill-slate-700 dark:stroke-slate-300"
-                  strokeWidth="1.6"
+                  {/* Rotary vacuum pump + tank + manifold visible through cutaway bay */}
+                  <g onClick={() => setSelectedPart('vacuum')} className="cursor-pointer">
+                    <rect x="242" y="212" width="184" height="58" rx="4" fill="#0f172a" stroke={selectedPart === 'vacuum' ? '#2563eb' : '#475569'} strokeWidth={selectedPart === 'vacuum' ? 2.5 : 1.4} />
+                    <rect x="260" y="226" width="66" height="32" rx="14" fill="url(#vf3d-steel)" />
+                    <rect x="348" y="224" width="62" height="36" rx="4" fill="url(#vf3d-cast-dark)" stroke="#94a3b8" strokeWidth="1" />
+                    <path d="M326 226 V196" stroke="#38bdf8" strokeWidth="4.5" className="anim-flow-fast" />
+                    <circle cx="404" cy="242" r="10" fill="#f8fafc" stroke="#334155" strokeWidth="1.5" />
+                    <line x1="404" y1="242" x2="399" y2="236" stroke="#dc2626" strokeWidth="1.8" />
+                  </g>
+
+                  {/* Freestanding HMI operator pedestal */}
+                  <g onClick={() => setSelectedPart('panel')} className="cursor-pointer" filter="url(#vf3d-shadow)">
+                    <rect x="614" y="186" width="18" height="100" fill="url(#vf3d-cast-dark)" />
+                    <rect x="592" y="280" width="62" height="10" rx="2" fill="#1e293b" />
+                    <rect x="574" y="106" width="98" height="84" rx="6" fill="url(#vf3d-steel)" stroke={selectedPart === 'panel' ? '#2563eb' : '#334155'} strokeWidth={selectedPart === 'panel' ? 3 : 1.8} />
+                    <rect x="584" y="116" width="78" height="44" rx="3" fill="#0f172a" />
+                    <rect x="590" y="122" width="32" height="12" rx="2" fill="#0ea5e9" opacity="0.7" />
+                    <rect x="626" y="122" width="30" height="12" rx="2" fill="#22c55e" opacity="0.7" />
+                    <circle cx="596" cy="174" r="5" fill="#22c55e" />
+                    <circle cx="614" cy="174" r="5" fill="#f59e0b" />
+                    <circle cx="648" cy="174" r="7" fill="#dc2626" stroke="#facc15" strokeWidth="2" />
+                  </g>
+
+                  {/* Interactive pins */}
+                  {showLabels &&
+                    VF_HOTSPOTS.map((p, i) => {
+                      const active = selectedPart === p.id;
+                      const posMap: Record<string, [number, number, string, 'start' | 'end']> = {
+                        heater: [326, 56, '1. Heating System', 'start'],
+                        clamp: [148, 114, '2. Clamping Frame', 'end'],
+                        sheet: [326, 126, '3. Plastic Sheet', 'start'],
+                        mold: [326, 174, '4. Aluminum Mold', 'start'],
+                        vacuum: [290, 244, '5. Vacuum Pump & Gauge', 'end'],
+                        frame: [122, 242, '6. Machine Frame', 'end'],
+                        panel: [622, 136, '7. Control Panel / HMI', 'end'],
+                      };
+                      const [px, py, lbl, align] = posMap[p.id] ?? [300, 150, p.label, 'start'];
+                      const pillW = lbl.length * 5.2 + 10;
+                      const pillX = align === 'start' ? px + 13 : px - 13 - pillW;
+                      return (
+                        <g key={p.id} onClick={() => setSelectedPart(p.id)} className="cursor-pointer">
+                          <circle cx={px} cy={py} r="10" className={active ? 'fill-blue-600 stroke-white' : 'fill-slate-800 stroke-white'} strokeWidth="2" />
+                          <text x={px} y={py + 3.5} textAnchor="middle" fill="#ffffff" fontSize="9" fontFamily="monospace" fontWeight="700">{i + 1}</text>
+                          <rect x={pillX} y={py - 8} width={pillW} height="16" rx="4" className="fill-white/95 stroke-slate-300 dark:fill-slate-900/95 dark:stroke-slate-600" strokeWidth="0.9" />
+                          <text x={align === 'start' ? px + 18 : px - 18} y={py + 3} textAnchor={align} className="fill-slate-900 font-mono text-[8px] font-bold dark:fill-slate-100">{lbl}</text>
+                        </g>
+                      );
+                    })}
+                </svg>
+              )}
+            </InteractiveVisualViewport>
+
+            <div className="flex flex-wrap gap-1.5">
+              {Object.entries(VF_PART_INFO).map(([id, info], idx) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSelectedPart(id)}
+                  aria-pressed={selectedPart === id}
+                  className={`rounded-md border px-2 py-1 text-[10.5px] font-medium ${selectedPart === id ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'}`}
+                >
+                  {idx + 1}. {info.title.split(' (')[0]}
+                </button>
+              ))}
+            </div>
+
+            <div className="rounded-lg border border-blue-200 bg-blue-50/50 px-3.5 py-2.5 text-xs dark:border-blue-900/60 dark:bg-blue-950/25">
+              <strong className="text-heading">{VF_PART_INFO[selectedPart]?.title}:</strong>{' '}
+              <span className="text-body">{VF_PART_INFO[selectedPart]?.desc}</span>
+            </div>
+          </div>
+        )}
+
+        <MachineAnimation
+          steps={VF6_STEPS}
+          renderStage={(step) => {
+            const moldY = step >= 2 && step <= 4 ? 104 : 138;
+            const sheetPath =
+              step === 0
+                ? 'M140 84 L500 84'
+                : step === 1
+                  ? 'M140 84 Q320 108 500 84'
+                  : step === 2
+                    ? 'M140 84 L196 108 Q320 122 444 108 L500 84'
+                    : step === 3 || step === 4
+                      ? 'M140 84 L182 84 L204 166 L436 166 L458 84 L500 84'
+                      : 'M186 58 L208 134 L432 134 L454 58';
+
+            return (
+              <svg
+                viewBox="0 0 640 245"
+                className="h-auto w-full min-w-[520px]"
+                role="img"
+                aria-label={`Mesin vacuum forming tahap ${VF6_STEPS[step].label}`}
+              >
+                <defs>
+                  <linearGradient id="vfMetal" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#94a3b8" />
+                    <stop offset="50%" stopColor="#64748b" />
+                    <stop offset="100%" stopColor="#475569" />
+                  </linearGradient>
+                  <linearGradient id="vfHeat" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#fb923c" />
+                    <stop offset="100%" stopColor="#ea580c" />
+                  </linearGradient>
+                </defs>
+                {/* Structural machine frame */}
+                <rect x="86" y="14" width="468" height="216" rx="8" fill="none" className="stroke-slate-400 dark:stroke-slate-600" strokeWidth="4" />
+                <rect x="86" y="14" width="14" height="216" fill="url(#vfMetal)" />
+                <rect x="540" y="14" width="14" height="216" fill="url(#vfMetal)" />
+
+                {/* Heating Bank */}
+                <rect
+                  x="146"
+                  y="24"
+                  width="348"
+                  height="22"
+                  rx="4"
+                  fill={step === 1 ? 'url(#vfHeat)' : '#cbd5e1'}
+                  className={step === 1 ? 'stroke-amber-600 anim-pulse-soft' : 'stroke-slate-500'}
+                  strokeWidth="1.5"
                 />
-                <text x="320" y="184" textAnchor="middle" className="fill-slate-800 font-mono text-[9px] font-semibold dark:fill-slate-100">
-                  MOLD (CETAKAN)
+                <text x="320" y="39" textAnchor="middle" className={`font-mono text-[9px] font-bold ${step === 1 ? 'fill-white' : 'fill-slate-800'}`}>
+                  {step === 1 ? 'CERAMIC HEATER BANK (AKTIF)' : 'HEATING ELEMENT BANK'}
                 </text>
-              </g>
 
-              {/* Vacuum Pump & Ports */}
-              <rect x="242" y="198" width="156" height="22" rx="4" className={step === 3 ? 'fill-blue-600 stroke-blue-300' : 'fill-slate-700 stroke-slate-500'} strokeWidth="1.2" />
-              <text x="320" y="213" textAnchor="middle" className="fill-white font-mono text-[8.5px] font-semibold">
-                {step === 3 ? 'VACUUM SYSTEM (HISAP!)' : 'VACUUM SYSTEM'}
-              </text>
-              {step === 3 &&
-                [256, 320, 384].map((x) => (
-                  <line key={x} x1={x} y1="168" x2={x} y2="198" className="stroke-blue-600 anim-flow-fast" strokeWidth="2.4" />
-                ))}
-              {step === 4 && (
-                <text x="320" y="148" textAnchor="middle" className="fill-blue-700 font-mono text-[9.5px] font-semibold dark:fill-blue-300">
-                  ❄ Udara Pendingin → Bentuk Mengunci Kaku
+                {step === 1 &&
+                  [195, 255, 320, 385, 445].map((x) => (
+                    <path key={x} d={`M${x} 48 q-5 7 0 14 t0 14`} fill="none" className="stroke-orange-500 anim-pulse-soft" strokeWidth="2.2" />
+                  ))}
+
+                {/* Clamping Frame */}
+                <rect x="114" y="75" width="28" height="18" rx="3" fill="url(#vfMetal)" />
+                <rect x="498" y="75" width="28" height="18" rx="3" fill="url(#vfMetal)" />
+                <text x="108" y="87" textAnchor="end" className="fill-slate-600 font-mono text-[8px] font-semibold dark:fill-slate-300">Clamp</text>
+                <text x="532" y="87" className="fill-slate-600 font-mono text-[8px] font-semibold dark:fill-slate-300">Clamp</text>
+
+                {/* Plastic Sheet */}
+                <path
+                  d={sheetPath}
+                  fill="none"
+                  strokeLinejoin="round"
+                  className={`transition-all duration-500 ${
+                    step === 1
+                      ? 'stroke-orange-500'
+                      : step === 4
+                        ? 'stroke-blue-600'
+                        : step === 5
+                          ? 'stroke-emerald-600'
+                          : 'stroke-cyan-500'
+                  }`}
+                  strokeWidth="6"
+                />
+                <text x="320" y={step === 5 ? 124 : 73} textAnchor="middle" className="fill-slate-800 font-mono text-[8.5px] font-bold dark:fill-slate-100">
+                  {step === 5 ? 'FORMED INNER LINER (DEMOLD ↑)' : 'THERMOPLASTIC SHEET'}
                 </text>
-              )}
-              {step === 5 && (
-                <text x="320" y="196" textAnchor="middle" className="fill-emerald-700 font-mono text-[9px] font-semibold dark:fill-emerald-300">
-                  ✓ Siap Trimming &amp; Inspeksi
+
+                {/* Aluminum Mold on Platen */}
+                <g className="transition-transform duration-500" style={{ transform: `translateY(${moldY - 104}px)` }}>
+                  <path
+                    d="M172 108 L190 108 L212 172 L428 172 L450 108 L468 108 L468 190 L172 190 Z"
+                    fill="url(#vfMetal)"
+                    className="stroke-slate-700"
+                    strokeWidth="1.5"
+                  />
+                  {[240, 280, 320, 360, 400].map((x) => (
+                    <line key={x} x1={x} y1={172} x2={x} y2={190} stroke="#0f172a" strokeWidth="1.6" strokeDasharray="2 2" />
+                  ))}
+                  <text x="320" y="184" textAnchor="middle" className="fill-white font-mono text-[9px] font-bold">
+                    ALUMINUM MOLD + VACUUM PORTS
+                  </text>
+                </g>
+
+                {/* Vacuum Pump & Ports */}
+                <rect x="236" y="198" width="168" height="24" rx="4" className={step === 3 ? 'fill-blue-600 stroke-blue-300' : 'fill-slate-700 stroke-slate-500'} strokeWidth="1.4" />
+                <text x="320" y="214" textAnchor="middle" className="fill-white font-mono text-[8.5px] font-bold">
+                  {step === 3 ? 'VACUUM PUMP (HISAP UDARA ↓)' : 'VACUUM SYSTEM & MANIFOLD'}
                 </text>
-              )}
-            </svg>
-          );
-        }}
-      />
+                {step === 3 &&
+                  [256, 320, 384].map((x) => (
+                    <line key={x} x1={x} y1="168" x2={x} y2="198" className="stroke-cyan-500 anim-flow-fast" strokeWidth="2.6" />
+                  ))}
+                {step === 4 && (
+                  <text x="320" y="148" textAnchor="middle" className="fill-blue-700 font-mono text-[9.5px] font-bold dark:fill-blue-300">
+                    ❄ Kipas Pendingin → Bentuk Mengunci Kaku
+                  </text>
+                )}
+                {step === 5 && (
+                  <text x="320" y="195" textAnchor="middle" className="fill-emerald-700 font-mono text-[9px] font-bold dark:fill-emerald-300">
+                    ✓ Siap Trimming &amp; Inspeksi Ketebalan Sudut
+                  </text>
+                )}
+              </svg>
+            );
+          }}
+        />
+      </div>
     </VisualFrame>
   );
 }
@@ -742,13 +714,11 @@ export function LinerAssemblyVisual() {
               <path d="M0,0 L7,3.5 L0,7 z" className="fill-blue-600" />
             </marker>
           </defs>
-          {/* Formed Liner */}
           <rect x="20" y="34" width="136" height="148" rx="8" className="fill-white stroke-blue-500 dark:fill-slate-900" strokeWidth="2" />
           <text x="88" y="96" textAnchor="middle" className="fill-slate-900 text-[11px] font-semibold dark:fill-slate-100">Inner Liner</text>
           <text x="88" y="114" textAnchor="middle" className="fill-slate-500 font-mono text-[8.5px]">Hasil Vacuum Form</text>
           <text x="88" y="128" textAnchor="middle" className="fill-slate-500 font-mono text-[8.5px]">Sudah Trimmed</text>
 
-          {/* Sub-parts */}
           {[
             { y: 34, t: 'Mullion / Pembatas', s: 'Memisahkan freezer & chiller' },
             { y: 90, t: 'Bracket & Dudukan', s: 'Tumpuan rak, evap, & sensor' },
@@ -763,7 +733,6 @@ export function LinerAssemblyVisual() {
             </g>
           ))}
 
-          {/* Sub-assembly */}
           <rect x="412" y="34" width="150" height="148" rx="8" className="fill-white stroke-slate-600 dark:fill-slate-900 dark:stroke-slate-300" strokeWidth="2" />
           <line x1="412" y1="92" x2="562" y2="92" className="stroke-blue-600" strokeWidth="4" />
           <rect x="424" y="102" width="126" height="6" rx="2" className="fill-amber-400" />
@@ -775,7 +744,6 @@ export function LinerAssemblyVisual() {
 
           <line x1="562" y1="108" x2="594" y2="108" className="stroke-emerald-600" strokeWidth="2" markerEnd="url(#la-arr)" />
 
-          {/* Pre-check */}
           <rect x="598" y="54" width="122" height="108" rx="8" className="fill-emerald-50 stroke-emerald-600 dark:fill-emerald-950/50 dark:stroke-emerald-400" strokeWidth="1.6" />
           <text x="659" y="92" textAnchor="middle" className="fill-emerald-800 text-[11px] font-semibold dark:fill-emerald-300">Pre-Check QC</text>
           <text x="659" y="110" textAnchor="middle" className="fill-emerald-700 text-[9px] dark:fill-emerald-400">Alignment &amp; Seal</text>

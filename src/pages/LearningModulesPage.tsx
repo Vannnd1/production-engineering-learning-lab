@@ -61,12 +61,12 @@ export function LearningModulesPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-heading">
+        <h2 className="text-xl font-bold tracking-tight text-heading sm:text-2xl">
           Modul Belajar
         </h2>
-        <p className="mt-1.5 max-w-2xl text-sm text-body">
+        <p className="mt-1 text-sm text-body">
           Kurikulum terstruktur yang mencakup manufaktur kulkas, otomasi industri,
           metrik kinerja, dan perawatan mesin. Pilih modul untuk melihat tujuan
           pembelajaran dan daftar materi.
@@ -74,8 +74,8 @@ export function LearningModulesPage() {
       </div>
 
       {/* Filter & search toolbar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-surface p-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="relative flex-1 lg:max-w-sm">
+      <div className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-surface p-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative flex-1 lg:max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"

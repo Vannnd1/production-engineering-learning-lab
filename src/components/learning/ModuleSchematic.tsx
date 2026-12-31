@@ -11,7 +11,7 @@ interface ModuleSchematicProps {
 export function ModuleSchematic({ variant, className = '' }: ModuleSchematicProps) {
   return (
     <div
-      className={`engineering-grid relative flex h-36 w-full items-center justify-center overflow-hidden border-b border-border-subtle bg-slate-50/80 dark:bg-slate-900/80 ${className}`}
+      className={`engineering-grid relative flex h-32 w-full items-center justify-center overflow-hidden border-b border-border-subtle bg-slate-50/80 dark:bg-slate-900/80 ${className}`}
       aria-hidden="true"
     >
       {variant === 'manufacturing' && (

@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 import type { ImpScenarioId } from '../../types/improvementSim';
 import type { SimulationOutcome } from '../../utils/improvementSimEngine';
+import { IndustrialSvgDefs } from './IndustrialSvgDefs';
 import { BeforeAfterComparison, VisualFrame } from './index';
 
 interface ImprovementScenarioVisualProps {
@@ -41,29 +42,34 @@ export function ImprovementScenarioVisual({
       const minV = Math.min(...vals);
       const bnIdx = vals.indexOf(maxV);
       return (
-        <svg viewBox="0 0 340 120" className="h-auto w-full min-w-[260px]" role="img" aria-label={`Conveyor ${tag}`}>
-          <rect x="8" y="68" width="324" height="16" rx="8" className="fill-slate-300 stroke-slate-500 dark:fill-slate-700" strokeWidth="1.2" />
-          <line x1="20" y1="76" x2="320" y2="76" className="stroke-slate-500 anim-flow" strokeWidth="1.6" />
+        <svg viewBox="0 0 340 126" className="h-auto w-full min-w-[260px]" role="img" aria-label={`Conveyor ${tag}`}>
+          <IndustrialSvgDefs prefix={`imp-bn-${tag}`} />
+          {/* Textured dark green industrial PVC belt + aluminum side rail */}
+          <rect x="8" y="68" width="324" height="16" rx="4" fill={`url(#imp-bn-${tag}-belt-tex)`} stroke="#14532d" strokeWidth="1.2" />
+          <rect x="8" y="84" width="324" height="6" fill={`url(#imp-bn-${tag}-steel)`} />
+          <line x1="20" y1="76" x2="320" y2="76" stroke="#86efac" strokeWidth="1.6" className="anim-flow" />
           {vals.map((v, i) => {
             const x = 16 + i * 64;
+            const isOverTakt = v > 54;
             const isBn = i === bnIdx;
             const hasPile = i === bnIdx - 1 && maxV - minV >= 8;
             return (
               <g key={i}>
-                <rect x={x} y="24" width="52" height="38" rx="6" className={isBn ? 'fill-red-100 stroke-red-600 dark:fill-red-950/60' : 'fill-white stroke-blue-500 dark:fill-slate-800'} strokeWidth={isBn ? 2.2 : 1.2} />
-                <text x={x + 26} y="40" textAnchor="middle" className="fill-slate-800 font-mono text-[8px] font-bold dark:fill-slate-100">ST{i + 1}</text>
-                <text x={x + 26} y="53" textAnchor="middle" className={`font-mono text-[9px] font-bold ${isBn ? 'fill-red-600 dark:fill-red-400' : 'fill-blue-700 dark:fill-blue-300'}`}>{v}s</text>
+                <rect x={x} y="24" width="52" height="38" rx="6" className={isOverTakt ? 'fill-red-50 stroke-red-600 dark:fill-red-950/60' : isBn ? 'fill-amber-50 stroke-amber-500 dark:fill-amber-950/50' : 'fill-white stroke-blue-500 dark:fill-slate-800'} strokeWidth={isOverTakt || isBn ? 2.2 : 1.2} />
+                <rect x={x} y="24" width="52" height="7" rx="3" fill={isOverTakt ? '#dc2626' : isBn ? '#f59e0b' : '#2563eb'} />
+                <text x={x + 26} y="43" textAnchor="middle" className="fill-slate-800 font-mono text-[8px] font-bold dark:fill-slate-100">ST{i + 1}</text>
+                <text x={x + 26} y="55" textAnchor="middle" className={`font-mono text-[9px] font-bold ${isOverTakt ? 'fill-red-600 dark:fill-red-400' : isBn ? 'fill-amber-700 dark:fill-amber-300' : 'fill-blue-700 dark:fill-blue-300'}`}>{v}s</text>
                 {hasPile && (
                   <g>
-                    <rect x={x + 53} y="52" width="7" height="14" rx="1" className="fill-amber-400 stroke-amber-700" strokeWidth="0.8" />
-                    <rect x={x + 53} y="36" width="7" height="14" rx="1" className="fill-amber-400 stroke-amber-700" strokeWidth="0.8" />
+                    <rect x={x + 53} y="52" width="7" height="14" rx="1" fill="#fbbf24" stroke="#92400e" strokeWidth="0.8" />
+                    <rect x={x + 53} y="36" width="7" height="14" rx="1" fill="#fbbf24" stroke="#92400e" strokeWidth="0.8" />
                     <text x={x + 56} y="16" textAnchor="middle" className="fill-amber-700 font-mono text-[7px] font-bold dark:fill-amber-300">WIP!</text>
                   </g>
                 )}
               </g>
             );
           })}
-          <text x="170" y="106" textAnchor="middle" className="fill-slate-600 font-mono text-[8px] dark:fill-slate-300">
+          <text x="170" y="112" textAnchor="middle" className="fill-slate-600 font-mono text-[8px] dark:fill-slate-300">
             Bottleneck: ST{bnIdx + 1} ({maxV} dtk) · Selisih max-min: {maxV - minV} dtk
           </text>
         </svg>
@@ -193,7 +199,7 @@ export function ImprovementScenarioVisual({
             <ResponsiveContainer width="100%" height="85%">
               <ComposedChart data={paretoData} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="cat" tick={{ fontSize: 9.5 }} />
+                <XAxis dataKey="cat" interval={0} tick={{ fontSize: 9 }} />
                 <YAxis yAxisId="l" tick={{ fontSize: 9.5 }} />
                 <YAxis yAxisId="r" orientation="right" domain={[0, 100]} unit="%" tick={{ fontSize: 9.5 }} />
                 <Tooltip />

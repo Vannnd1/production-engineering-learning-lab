@@ -1,66 +1,49 @@
 import { useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { MACHINE_ANATOMY_SPECS } from '../../data/visuals/module02Specs';
+import { INDUSTRIAL_ASSETS, MANUFACTURER_REFS } from '../../data/visuals/industrialAssets';
+import { IndustrialSvgDefs } from './IndustrialSvgDefs';
 import {
   InteractiveComponentDiagram,
+  InteractiveVisualViewport,
+  RealisticHotspotViewer,
   VisualFrame,
+  type HotspotPin,
 } from './index';
 
 /**
- * m02-l01 — 5-Block Industrial Machine Anatomy
+ * m02-l01 — 5-Block Industrial Machine Anatomy (Realistic Industrial Conveyor Context)
  */
 export function MachineAnatomyVisual() {
   return (
     <VisualFrame
-      title="Anatomi 5 Blok Mesin Industri"
-      subtitle="Setiap mesin manufaktur (press, forming, conveyor, maupun foaming) tersusun dari lima fungsi utama yang saling bergantung."
-      visualType="Interactive Component Diagram"
+      title="Anatomi 5 Blok Mesin Industri (Contoh Nyata: Stasiun Conveyor Otomatis)"
+      subtitle="Setiap mesin manufaktur tersusun dari lima fungsi utama yang saling bergantung. Klik pin atau tombol untuk mempelajari tiap blok."
+      visualType="3D Machine · Interactive Anatomy"
+      conceptualBadge="Visual 3D & Edukasi"
       relationshipNote="Safety & Interlock memiliki prioritas tertinggi memutus sistem Drive saat kondisi bahaya terdeteksi oleh sensor pengaman."
     >
       <InteractiveComponentDiagram
         components={MACHINE_ANATOMY_SPECS}
-        renderGraphic={(selectedId, onSelect) => {
-          const blocks = [
-            { id: 'frame', x: 18, y: 158, w: 684, h: 46, label: '1. RANGKA & STRUKTUR (FRAME / BASE)' },
-            { id: 'safety', x: 18, y: 20, w: 684, h: 36, label: '5. PENGAMAN (GUARD · INTERLOCK · LIGHT CURTAIN · E-STOP)' },
-            { id: 'control', x: 26, y: 74, w: 196, h: 68, label: '4. KENDALI (PLC/HMI/SENSOR)' },
-            { id: 'drive', x: 262, y: 74, w: 196, h: 68, label: '2. PENGGERAK (MOTOR/FLUIDA)' },
-            { id: 'tooling', x: 498, y: 74, w: 196, h: 68, label: '3. TOOLING (DIE/MOLD/JIG)' },
-          ];
-          return (
-            <svg viewBox="0 0 720 220" className="h-auto w-full min-w-[540px]" role="img" aria-label="Anatomi 5 blok mesin industri">
-              {blocks.map((b) => {
-                const active = selectedId === b.id;
-                const fill =
-                  b.id === 'safety'
-                    ? 'fill-red-100 dark:fill-red-950/60'
-                    : b.id === 'frame'
-                      ? 'fill-slate-300 dark:fill-slate-700'
-                      : b.id === 'tooling'
-                        ? 'fill-amber-100 dark:fill-amber-950/60'
-                        : 'fill-blue-100 dark:fill-blue-950/60';
-                return (
-                  <g key={b.id} onClick={() => onSelect(b.id)} className="cursor-pointer">
-                    <rect
-                      x={b.x}
-                      y={b.y}
-                      width={b.w}
-                      height={b.h}
-                      rx="8"
-                      className={`${fill} ${active ? 'stroke-blue-600 stroke-[3]' : 'stroke-slate-500 stroke-[1.4]'}`}
-                    />
-                    <text x={b.x + b.w / 2} y={b.y + b.h / 2 + 4} textAnchor="middle" className="fill-slate-900 font-mono text-[10px] font-bold dark:fill-slate-100">
-                      {b.label}
-                    </text>
-                  </g>
-                );
-              })}
-              {/* Flow arrows */}
-              <line x1="222" y1="108" x2="262" y2="108" className="stroke-blue-600 anim-flow" strokeWidth="2.5" />
-              <line x1="458" y1="108" x2="498" y2="108" className="stroke-amber-600 anim-flow" strokeWidth="2.5" />
-              <line x1="360" y1="56" x2="360" y2="74" className="stroke-red-600" strokeWidth="2" strokeDasharray="3 2" />
-            </svg>
-          );
-        }}
+        renderGraphic={(selectedId, onSelect) => (
+          <RealisticHotspotViewer
+            src={INDUSTRIAL_ASSETS.industrialConveyor3d}
+            alt="Anatomi 5 blok mesin pada conveyor industri realistis"
+            title="Anatomi 5 Blok Mesin Industri"
+            assetBadge="3D Industrial Illustration"
+            aspectRatio="16 / 9"
+            selectedId={selectedId}
+            onSelect={onSelect}
+            enable3dTilt
+            hotspots={[
+              { id: 'frame', label: '1. Frame & Struktur', shortCode: '1', xPct: 33, yPct: 76, tone: 'slate', labelAlign: 'bottom' },
+              { id: 'drive', label: '2. Drive (Gearmotor)', shortCode: '2', xPct: 80, yPct: 43, tone: 'blue', labelAlign: 'left' },
+              { id: 'tooling', label: '3. Area Kerja', shortCode: '3', xPct: 31, yPct: 35, tone: 'amber', labelAlign: 'top' },
+              { id: 'control', label: '4. Control & Sensor', shortCode: '4', xPct: 56, yPct: 38, tone: 'blue', labelAlign: 'top' },
+              { id: 'safety', label: '5. E-Stop (Safety)', shortCode: '5', xPct: 39, yPct: 52, tone: 'red', labelAlign: 'left' },
+            ]}
+          />
+        )}
       />
     </VisualFrame>
   );
@@ -157,22 +140,26 @@ export function MachineClassificationVisual() {
 }
 
 /**
- * m02-l03 — Full Mechanical Power Transmission (Motor, Shaft, Gear, Belt, Pulley, Chain, Bearing)
+ * m02-l03 — Full Mechanical Power Transmission (3D-Shaded Baseplate Cutaway + Animated Drive)
  */
 export function PowerTransmissionFullVisual() {
   const [ratio, setRatio] = useState<'1:1' | '1:4' | '1:10'>('1:4');
   const [running, setRunning] = useState(true);
   const info = {
-    '1:1': { speed: 'Cepat (100%)', torque: '1× (Ringan)', dur: '0.6s' },
-    '1:4': { speed: 'Sedang (25%)', torque: '4× (Sedang)', dur: '1.2s' },
-    '1:10': { speed: 'Lambat (10%)', torque: '10× (Kuat)', dur: '2.2s' },
+    '1:1': { speed: 'Cepat (100%)', torque: '1× (Ringan)', dur: '0.6s', pinionR: 20, gearR: 20, spinDur: '1.0s', outDur: '1.0s' },
+    '1:4': { speed: 'Sedang (25%)', torque: '4× (Sedang)', dur: '1.2s', pinionR: 14, gearR: 26, spinDur: '1.0s', outDur: '4.0s' },
+    '1:10': { speed: 'Lambat (10%)', torque: '10× (Kuat)', dur: '2.2s', pinionR: 11, gearR: 29, spinDur: '1.0s', outDur: '6.5s' },
   }[ratio];
+  // Exact center-to-center meshing: pinionR + gearR === 40 always!
+  const pinionCx = 259 - info.gearR;
+  const drivenCx = 259 + info.pinionR;
 
   return (
     <VisualFrame
-      title="Transmisi Daya Mekanis — Motor hingga Beban"
-      subtitle="Memperlihatkan peran motor, shaft, bearing, gear, belt & pulley, dan chain (rantai) dalam menyalurkan putaran dan torsi."
-      visualType="Interactive Diagram · Motion Flow"
+      title="Transmisi Daya Mekanis — Motor, Coupling, Gearbox, Belt & Chain"
+      subtitle="Visual cutaway mekanis di atas baseplate baja: lihat bagaimana putaran motor ditransmisikan dan torsi diperbesar ke beban."
+      visualType="Interactive 3D-Shaded Cutaway · Motion"
+      conceptualBadge="Visual Cutaway Edukatif"
       relationshipNote="Menaikkan rasio reduksi menurunkan RPM namun memperbesar torsi keluaran; keausan belt/chain atau bearing macet langsung memicu rugi daya dan panas."
       controls={
         <div className="flex flex-wrap gap-1.5">
@@ -201,119 +188,221 @@ export function PowerTransmissionFullVisual() {
         </div>
       }
     >
-      <div className="overflow-x-auto rounded-lg border border-border-subtle bg-slate-50/80 p-2 dark:bg-slate-900/70">
-        <svg viewBox="0 0 780 185" className="h-auto w-full min-w-[600px]" role="img" aria-label="Diagram transmisi daya mekanis lengkap">
-          {/* Motor */}
-          <rect x="16" y="54" width="96" height="64" rx="8" className="fill-slate-800 stroke-slate-600" strokeWidth="1.6" />
-          <text x="64" y="83" textAnchor="middle" className="fill-white text-[10px] font-semibold">Motor</text>
-          <text x="64" y="98" textAnchor="middle" className="fill-cyan-300 font-mono text-[8px]">1450 RPM*</text>
+      <InteractiveVisualViewport
+        title="Rangkaian Transmisi Daya Mekanis"
+        hasLabelToggle={false}
+        surfaceClassName="bg-[#f4f6f9] dark:bg-slate-900"
+      >
+        {() => (
+          <svg viewBox="0 0 800 220" className="h-auto w-full p-1 sm:p-2" role="img" aria-label="Diagram transmisi daya mekanis 3D-shaded">
+            <IndustrialSvgDefs prefix="pt" />
+            {/* Steel Baseplate */}
+            <rect x="16" y="148" width="768" height="22" rx="4" fill="url(#pt-cast-dark)" stroke="#0f172a" strokeWidth="1.6" />
+            {[46, 200, 380, 560, 740].map((x) => (
+              <rect key={x} x={x} y="144" width="10" height="6" rx="1" fill="url(#pt-brass)" />
+            ))}
 
-          {/* Shaft 1 + Bearing */}
-          <line x1="112" y1="86" x2="178" y2="86" className={running ? 'stroke-blue-600' : 'stroke-slate-400'} strokeWidth="7" />
-          <rect x="134" y="70" width="22" height="32" rx="3" className="fill-slate-300 stroke-slate-600 dark:fill-slate-600" strokeWidth="1.2" />
-          <text x="145" y="122" textAnchor="middle" className="fill-slate-600 font-mono text-[8px] dark:fill-slate-300">Bearing</text>
-          <text x="145" y="60" textAnchor="middle" className="fill-slate-600 font-mono text-[8px] dark:fill-slate-300">Shaft</text>
+            {/* 1. Finned AC Electric Motor */}
+            <g filter="url(#pt-shadow)">
+              <rect x="26" y="72" width="92" height="68" rx="8" fill="url(#pt-machine-blue)" stroke="#10253a" strokeWidth="1.6" />
+              {[84, 94, 104, 114, 124].map((y) => (
+                <line key={y} x1="34" y1={y} x2="108" y2={y} stroke="#4f83b0" strokeWidth="1.8" />
+              ))}
+              <rect x="52" y="54" width="38" height="18" rx="3" fill="url(#pt-machine-blue)" stroke="#10253a" />
+              <rect x="38" y="138" width="66" height="10" fill="#18324a" />
+              <text x="72" y="190" textAnchor="middle" className="fill-slate-800 font-mono text-[9px] font-bold dark:fill-slate-100">AC Motor</text>
+              <text x="72" y="202" textAnchor="middle" className="fill-slate-500 font-mono text-[7.5px]">1450 RPM*</text>
+            </g>
 
-          {/* Gear Pair */}
-          <rect x="178" y="48" width="118" height="76" rx="8" className="fill-white stroke-blue-600 dark:fill-slate-800" strokeWidth="1.8" />
-          <circle cx="212" cy="86" r="16" className={`fill-blue-100 stroke-blue-600 dark:fill-blue-950 ${running ? 'anim-pulse-soft' : ''}`} strokeWidth="2.5" strokeDasharray="4 2" />
-          <circle cx="256" cy="86" r="24" className={`fill-blue-100 stroke-blue-600 dark:fill-blue-950 ${running ? 'anim-pulse-soft' : ''}`} strokeWidth="2.5" strokeDasharray="5 2" />
-          <text x="237" y="140" textAnchor="middle" className="fill-blue-700 font-mono text-[8.5px] font-semibold dark:fill-blue-300">Gear ({ratio})</text>
+            {/* Shaft + Pillow Block Bearing + Coupling */}
+            <rect x="118" y="101" width="78" height="10" fill="url(#pt-chrome)" stroke="#475569" strokeWidth="0.9" />
+            <rect x="132" y="92" width="14" height="28" rx="2" fill="url(#pt-brass)" stroke="#78350f" />
+            <rect x="162" y="88" width="18" height="60" rx="3" fill="url(#pt-steel)" stroke="#334155" strokeWidth="1.2" />
+            <circle cx="171" cy="106" r="8" fill="#1e293b" stroke="#cbd5e1" strokeWidth="2" />
+            <text x="171" y="190" textAnchor="middle" className="fill-slate-800 font-mono text-[8.5px] font-bold dark:fill-slate-100">Bearing</text>
+            <text x="171" y="202" textAnchor="middle" className="fill-slate-500 font-mono text-[7.5px]">&amp; Coupling</text>
 
-          {/* Pulley + Belt */}
-          <line x1="296" y1="86" x2="340" y2="86" className={running ? 'stroke-blue-600' : 'stroke-slate-400'} strokeWidth="6" />
-          <circle cx="358" cy="86" r="18" className="fill-slate-200 stroke-slate-600 dark:fill-slate-700" strokeWidth="2" />
-          <circle cx="468" cy="86" r="22" className="fill-slate-200 stroke-slate-600 dark:fill-slate-700" strokeWidth="2" />
-          <path
-            d="M358 68 L468 64 M358 104 L468 108"
-            className={`${running ? 'stroke-amber-500 anim-flow' : 'stroke-slate-400'}`}
-            strokeWidth="3.5"
-            style={running ? { animationDuration: info.dur } : undefined}
-          />
-          <text x="413" y="54" textAnchor="middle" className="fill-amber-700 font-mono text-[8.5px] font-semibold dark:fill-amber-300">Belt &amp; Pulley</text>
+            {/* 2. Cutaway Helical Gearbox — TRUE Rotating Meshing Gears */}
+            <g filter="url(#pt-shadow)">
+              <rect x="196" y="48" width="126" height="100" rx="8" fill="url(#pt-steel)" stroke="#334155" strokeWidth="1.8" />
+              <rect x="206" y="58" width="106" height="80" rx="4" fill="#1e293b" stroke="#64748b" strokeWidth="1.2" />
+              {/* Pinion gear (rotates CW) */}
+              <g
+                className={running ? 'anim-spin-cw' : ''}
+                style={running ? { animationDuration: info.spinDur } : undefined}
+              >
+                <circle cx={pinionCx} cy="106" r={info.pinionR} fill="url(#pt-copper)" stroke="#fde68a" strokeWidth="4" strokeDasharray="5 3" />
+                <line x1={pinionCx - info.pinionR + 4} y1="106" x2={pinionCx + info.pinionR - 4} y2="106" stroke="#7c2d12" strokeWidth="2" />
+                <line x1={pinionCx} y1={106 - info.pinionR + 4} x2={pinionCx} y2={106 + info.pinionR - 4} stroke="#7c2d12" strokeWidth="2" />
+                <circle cx={pinionCx} cy="106" r="4" fill="#e2e8f0" />
+              </g>
+              {/* Driven gear (rotates CCW in exact mesh!) */}
+              <g
+                className={running ? 'anim-spin-ccw' : ''}
+                style={running ? { animationDuration: info.outDur } : undefined}
+              >
+                <circle cx={drivenCx} cy="106" r={info.gearR} fill="url(#pt-steel-v)" stroke="#cbd5e1" strokeWidth="4.5" strokeDasharray="6 3" />
+                <line x1={drivenCx - info.gearR + 5} y1="106" x2={drivenCx + info.gearR - 5} y2="106" stroke="#334155" strokeWidth="2.2" />
+                <line x1={drivenCx} y1={106 - info.gearR + 5} x2={drivenCx} y2={106 + info.gearR - 5} stroke="#334155" strokeWidth="2.2" />
+                <circle cx={drivenCx} cy="106" r="5" fill="#334155" />
+              </g>
+              <text x="259" y="190" textAnchor="middle" className="fill-blue-700 font-mono text-[9px] font-bold dark:fill-blue-400">Gearbox ({ratio})</text>
+              <text x="259" y="202" textAnchor="middle" className="fill-slate-500 font-mono text-[7.5px]">Cutaway Gigi</text>
+            </g>
 
-          {/* Chain & Sprocket */}
-          <line x1="490" y1="86" x2="532" y2="86" className={running ? 'stroke-blue-600' : 'stroke-slate-400'} strokeWidth="6" />
-          <circle cx="548" cy="86" r="16" className="fill-slate-300 stroke-slate-700 dark:fill-slate-600" strokeWidth="2" strokeDasharray="3 2" />
-          <circle cx="628" cy="86" r="16" className="fill-slate-300 stroke-slate-700 dark:fill-slate-600" strokeWidth="2" strokeDasharray="3 2" />
-          <path
-            d="M548 70 L628 70 M548 102 L628 102"
-            className={`${running ? 'stroke-slate-700 dark:stroke-slate-200 anim-flow' : 'stroke-slate-400'}`}
-            strokeWidth="3"
-            strokeDasharray="4 4"
-            style={running ? { animationDuration: info.dur } : undefined}
-          />
-          <text x="588" y="54" textAnchor="middle" className="fill-slate-700 font-mono text-[8.5px] font-semibold dark:fill-slate-300">Chain / Rantai</text>
+            {/* Secondary shaft */}
+            <rect x="322" y="101" width="46" height="10" fill="url(#pt-chrome)" stroke="#475569" strokeWidth="0.9" />
 
-          {/* Load */}
-          <rect x="660" y="54" width="104" height="64" rx="8" className="fill-emerald-50 stroke-emerald-600 dark:fill-emerald-950/50 dark:stroke-emerald-400" strokeWidth="1.8" />
-          <text x="712" y="81" textAnchor="middle" className="fill-emerald-900 text-[10px] font-semibold dark:fill-emerald-200">Beban</text>
-          <text x="712" y="96" textAnchor="middle" className="fill-emerald-700 font-mono text-[8px] dark:fill-emerald-300">{running ? info.speed : '0 RPM'}</text>
+            {/* 3. Grooved V-Belt & Pulleys */}
+            <circle cx="384" cy="106" r="20" fill="url(#pt-steel)" stroke="#334155" strokeWidth="2.5" />
+            <circle cx="384" cy="106" r="7" fill="#1e293b" />
+            <circle cx="496" cy="106" r="25" fill="url(#pt-steel)" stroke="#334155" strokeWidth="2.5" />
+            <circle cx="496" cy="106" r="8" fill="#1e293b" />
+            <path
+              d="M384 86 L496 81 M384 126 L496 131"
+              stroke={running ? '#0f172a' : '#64748b'}
+              strokeWidth="5"
+            />
+            <path
+              d="M384 86 L496 81 M384 126 L496 131"
+              stroke={running ? '#f59e0b' : '#94a3b8'}
+              strokeWidth="2"
+              strokeDasharray="6 6"
+              className={running ? 'anim-flow' : ''}
+              style={running ? { animationDuration: info.dur } : undefined}
+            />
+            <text x="440" y="190" textAnchor="middle" className="fill-amber-700 font-mono text-[9px] font-bold dark:fill-amber-400">V-Belt &amp; Pulley</text>
+            <text x="440" y="202" textAnchor="middle" className="fill-slate-500 font-mono text-[7.5px]">Redam Getaran</text>
 
-          <text x="390" y="168" textAnchor="middle" className="fill-slate-600 font-mono text-[9px] dark:fill-slate-300">
-            Torsi Keluaran (Konsep): {running ? info.torque : '—'} · *Angka RPM motor hanya contoh edukasi 4-pole 50Hz.
-          </text>
-        </svg>
-      </div>
+            {/* 4. Roller Chain & Sprockets */}
+            <rect x="521" y="101" width="32" height="10" fill="url(#pt-chrome)" stroke="#475569" strokeWidth="0.9" />
+            <circle cx="566" cy="106" r="18" fill="url(#pt-cast-dark)" stroke="#cbd5e1" strokeWidth="3.5" strokeDasharray="4 4" />
+            <circle cx="648" cy="106" r="18" fill="url(#pt-cast-dark)" stroke="#cbd5e1" strokeWidth="3.5" strokeDasharray="4 4" />
+            <path
+              d="M566 88 L648 88 M566 124 L648 124"
+              stroke={running ? '#334155' : '#64748b'}
+              strokeWidth="4.5"
+              strokeDasharray="6 6"
+              className={running ? 'anim-flow' : ''}
+              style={running ? { animationDuration: info.dur } : undefined}
+            />
+            <text x="607" y="190" textAnchor="middle" className="fill-slate-800 font-mono text-[9px] font-bold dark:fill-slate-100">Roller Chain</text>
+            <text x="607" y="202" textAnchor="middle" className="fill-slate-500 font-mono text-[7.5px]">Transmisi Positif</text>
+
+            {/* 5. Driven Load Roller */}
+            <g filter="url(#pt-shadow)">
+              <rect x="666" y="101" width="22" height="10" fill="url(#pt-chrome)" stroke="#475569" strokeWidth="0.9" />
+              <rect x="688" y="68" width="84" height="76" rx="14" fill="url(#pt-belt-tex)" stroke="#14532d" strokeWidth="2" />
+              <text x="730" y="102" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="700">BEBAN</text>
+              <text x="730" y="118" textAnchor="middle" fill="#bbf7d0" fontSize="8" fontFamily="monospace">{running ? info.speed : '0 RPM'}</text>
+              <text x="730" y="190" textAnchor="middle" className="fill-emerald-700 font-mono text-[9px] font-bold dark:fill-emerald-400">Output Roller</text>
+              <text x="730" y="202" textAnchor="middle" className="fill-slate-500 font-mono text-[7.5px]">Torsi: {running ? info.torque : '—'}</text>
+            </g>
+          </svg>
+        )}
+      </InteractiveVisualViewport>
     </VisualFrame>
   );
 }
 
 /**
- * m02-l04 — Electric Motor Cutaway & Energy Control Flow
+ * m02-l04 — REALISTIC 3D Electric Motor Cutaway + Interactive Hotspots + Energy Chain
  */
+const MOTOR_PART_DETAILS: Record<string, { name: string; desc: string }> = {
+  housing: { name: 'Motor Housing (Frame Bersirip)', desc: 'Rangka besi cor/aluminium dengan sirip pendingin (cooling fins) untuk membuang panas stator ke udara sekitar.' },
+  fan: { name: 'Cooling Fan & Cowl', desc: 'Kipas radial di poros belakang meniup udara sepanjang sirip housing agar temperatur lilitan stator tetap aman.' },
+  terminal: { name: 'Terminal Box', desc: 'Kotak sambungan daya 3-fase (baut kuningan U-V-W) dilengkapi cable gland agar terlindung dari debu dan air.' },
+  shaft: { name: 'Output Shaft & Keyway', desc: 'Poros baja presisi dengan alur pasak (keyway) yang meneruskan torsi putar ke kopling, pulley, atau gearbox.' },
+  bearing: { name: 'Ball Bearings (Depan & Belakang)', desc: 'Menopang poros rotor agar berputar konsentris dengan gesekan minimal; sumber umum getaran/bunyi jika aus.' },
+  stator: { name: 'Stator (Inti Laminasi & Lilitan Tembaga)', desc: 'Kumparan tembaga diam yang dialiri listrik AC 3-fase untuk menghasilkan medan magnet putar (rotating magnetic field).' },
+  rotor: { name: 'Rotor (Squirrel-Cage)', desc: 'Inti baja laminasi dengan batang konduktor miring (skewed bars) yang terinduksi arus sehingga ikut berputar menghasilkan torsi.' },
+};
+
+const MOTOR_HOTSPOTS: HotspotPin[] = [
+  { id: 'fan', label: 'Cooling Fan', shortCode: '1', xPct: 22, yPct: 45, tone: 'green', labelAlign: 'top' },
+  { id: 'bearing', label: 'Rear Bearing', shortCode: '2', xPct: 33, yPct: 46, tone: 'slate', labelAlign: 'bottom' },
+  { id: 'stator', label: 'Stator Windings', shortCode: '3', xPct: 42, yPct: 28, tone: 'amber', labelAlign: 'left' },
+  { id: 'terminal', label: 'Terminal Box', shortCode: '4', xPct: 57, yPct: 18, tone: 'blue', labelAlign: 'right' },
+  { id: 'rotor', label: 'Squirrel-Cage Rotor', shortCode: '5', xPct: 51, yPct: 49, tone: 'blue', labelAlign: 'top' },
+  { id: 'bearing', label: 'Front Bearing', shortCode: '6', xPct: 68, yPct: 55, tone: 'slate', labelAlign: 'top' },
+  { id: 'shaft', label: 'Output Shaft', shortCode: '7', xPct: 84, yPct: 59, tone: 'slate', labelAlign: 'bottom' },
+  { id: 'housing', label: 'Finned Housing', shortCode: '8', xPct: 44, yPct: 76, tone: 'slate', labelAlign: 'bottom' },
+];
+
 export function ElectricMotorVisual() {
+  const [selectedId, setSelectedId] = useState('stator');
+  const active = MOTOR_PART_DETAILS[selectedId] ?? MOTOR_PART_DETAILS.stator;
+
   return (
     <VisualFrame
-      title="Struktur Motor Listrik AC Induksi & Alur Energi Kendali"
-      subtitle="Ilustrasi cutaway bagian utama motor serta jalur daya dari sumber listrik menuju poros penggerak."
-      visualType="Cutaway Illustration · Energy Flow"
+      title="Cutaway 3D Motor Listrik AC Induksi & Alur Kendali Energi"
+      subtitle="Eksplorasi struktur fisik internal motor 3-fase industri: housing bersirip, cooling fan, terminal box, bearing, stator tembaga, rotor sangkar tupai, dan shaft."
+      visualType="3D Technical Cutaway · Interactive"
+      conceptualBadge="Visual 3D Cutaway"
       relationshipNote="Overload relay dan VFD melindungi motor dari arus lebih serta memungkinkan pengaturan kecepatan konveyor secara halus."
     >
-      <div className="space-y-3">
-        <div className="overflow-x-auto rounded-lg border border-border-subtle bg-slate-50/80 p-3 dark:bg-slate-900/70">
-          <svg viewBox="0 0 740 210" className="h-auto w-full min-w-[560px]" role="img" aria-label="Diagram cutaway motor listrik dan alur energi">
-            {/* Control chain top strip */}
+      <div className="space-y-3.5">
+        <div className="flex flex-wrap gap-1.5">
+          {Object.entries(MOTOR_PART_DETAILS).map(([id, item]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSelectedId(id)}
+              aria-pressed={selectedId === id}
+              className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                selectedId === id ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
+              }`}
+            >
+              {item.name.split(' (')[0]}
+            </button>
+          ))}
+        </div>
+
+        <RealisticHotspotViewer
+          src={INDUSTRIAL_ASSETS.electricMotorCutaway}
+          alt="Cutaway 3D motor listrik induksi 3-fase industri"
+          title="Cutaway Motor Listrik AC Induksi 3-Fase"
+          assetBadge="Technical Cutaway · 3D Studio"
+          aspectRatio="16 / 9"
+          hotspots={MOTOR_HOTSPOTS}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          enable3dTilt
+        />
+
+        <div className="flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50/50 p-3.5 text-xs dark:border-blue-900/60 dark:bg-blue-950/25 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold text-heading">{active.name}</p>
+            <p className="mt-0.5 leading-relaxed text-body">{active.desc}</p>
+          </div>
+          <a
+            href={MANUFACTURER_REFS.abbMotor.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border-subtle bg-surface px-2.5 py-1.5 font-mono text-[10px] font-semibold text-blue-700 hover:bg-surface-hover dark:text-blue-400"
+          >
+            Ref. ABB Library <ExternalLink className="h-3 w-3" />
+          </a>
+        </div>
+
+        {/* Electrical Control Chain Strip */}
+        <div className="overflow-x-auto rounded-lg border border-border-subtle bg-slate-50/80 p-2.5 dark:bg-slate-900/70">
+          <svg viewBox="0 0 740 66" className="h-auto w-full min-w-[560px]" role="img" aria-label="Rantai kendali daya motor listrik">
             {[
-              { x: 20, w: 96, t: 'Sumber AC', s: '3-Fase / 1-Fase', cls: 'fill-slate-800 text-white' },
-              { x: 142, w: 96, t: 'Breaker', s: 'Proteksi hubung singkat', cls: 'fill-red-100 stroke-red-500' },
-              { x: 264, w: 102, t: 'Contactor', s: 'Sakelar daya', cls: 'fill-blue-100 stroke-blue-600' },
-              { x: 392, w: 102, t: 'Overload', s: 'Proteksi panas/arus', cls: 'fill-amber-100 stroke-amber-500' },
-              { x: 520, w: 102, t: 'VFD / Inverter', s: 'Atur frekuensi/RPM', cls: 'fill-blue-600 text-white' },
+              { x: 10, w: 104, t: 'Sumber AC', s: '3-Fase 380V*', fill: 'fill-slate-800', dark: true },
+              { x: 138, w: 104, t: 'MCB / Breaker', s: 'Proteksi short', fill: 'fill-red-100 stroke-red-500 dark:fill-red-950/50', dark: false },
+              { x: 266, w: 104, t: 'Contactor', s: 'Sakelar daya', fill: 'fill-blue-100 stroke-blue-600 dark:fill-blue-950/50', dark: false },
+              { x: 394, w: 104, t: 'Overload', s: 'Proteksi panas', fill: 'fill-amber-100 stroke-amber-500 dark:fill-amber-950/50', dark: false },
+              { x: 522, w: 104, t: 'VFD / Inverter', s: 'Atur RPM/Hz', fill: 'fill-blue-600', dark: true },
+              { x: 650, w: 80, t: 'Motor', s: 'Putar Shaft', fill: 'fill-emerald-600', dark: true },
             ].map((b, idx) => (
               <g key={b.t}>
-                <rect x={b.x} y="14" width={b.w} height="44" rx="6" className={idx === 0 || idx === 4 ? b.cls : `${b.cls} dark:fill-slate-800`} strokeWidth="1.4" />
-                <text x={b.x + b.w / 2} y="34" textAnchor="middle" className={`text-[9.5px] font-semibold ${idx === 0 || idx === 4 ? 'fill-white' : 'fill-slate-900 dark:fill-slate-100'}`}>{b.t}</text>
-                <text x={b.x + b.w / 2} y="48" textAnchor="middle" className={`font-mono text-[7.5px] ${idx === 0 || idx === 4 ? 'fill-blue-100' : 'fill-slate-500 dark:fill-slate-300'}`}>{b.s}</text>
-                {idx < 4 && <line x1={b.x + b.w} y1="36" x2={b.x + b.w + 26} y2="36" className="stroke-blue-600 anim-flow" strokeWidth="2.2" />}
+                <rect x={b.x} y="10" width={b.w} height="46" rx="6" className={b.fill} strokeWidth="1.4" />
+                <text x={b.x + b.w / 2} y="30" textAnchor="middle" className={`text-[9.5px] font-bold ${b.dark ? 'fill-white' : 'fill-slate-900 dark:fill-slate-100'}`}>{b.t}</text>
+                <text x={b.x + b.w / 2} y="45" textAnchor="middle" className={`font-mono text-[7.5px] ${b.dark ? 'fill-blue-100' : 'fill-slate-600 dark:fill-slate-300'}`}>{b.s}</text>
+                {idx < 5 && <line x1={b.x + b.w} y1="33" x2={b.x + b.w + 24} y2="33" className="stroke-blue-600 anim-flow" strokeWidth="2.4" />}
               </g>
             ))}
-            <path d="M622 36 H676 V92 H520" fill="none" className="stroke-blue-600 anim-flow" strokeWidth="2.2" />
-
-            {/* Motor Cutaway Body */}
-            <rect x="220" y="96" width="230" height="94" rx="10" className="fill-slate-300 stroke-slate-600 dark:fill-slate-700 dark:stroke-slate-300" strokeWidth="2" />
-            {/* Terminal box */}
-            <rect x="302" y="76" width="66" height="22" rx="3" className="fill-blue-600 stroke-blue-300" strokeWidth="1.4" />
-            <text x="335" y="91" textAnchor="middle" className="fill-white font-mono text-[7.5px]">TERMINAL</text>
-            {/* Cooling Fan */}
-            <rect x="228" y="108" width="20" height="70" rx="3" className="fill-emerald-200 stroke-emerald-600 dark:fill-emerald-900" strokeWidth="1.4" />
-            {/* Stator windings */}
-            <rect x="264" y="104" width="164" height="16" rx="2" className="fill-amber-400/75 stroke-amber-600" strokeWidth="1.2" />
-            <rect x="264" y="166" width="164" height="16" rx="2" className="fill-amber-400/75 stroke-amber-600" strokeWidth="1.2" />
-            {/* Rotor */}
-            <rect x="282" y="124" width="128" height="38" rx="4" className="fill-blue-200 stroke-blue-600 dark:fill-blue-900" strokeWidth="1.5" />
-            {/* Shaft */}
-            <rect x="248" y="138" width="272" height="10" rx="2" className="fill-slate-700 dark:fill-slate-200" />
-            {/* Bearings */}
-            <rect x="256" y="130" width="14" height="26" rx="2" className="fill-slate-500" />
-            <rect x="424" y="130" width="14" height="26" rx="2" className="fill-slate-500" />
-
-            {/* Labels */}
-            <text x="198" y="146" textAnchor="end" className="fill-emerald-700 font-mono text-[8.5px] font-semibold dark:fill-emerald-300">Cooling Fan →</text>
-            <text x="346" y="116" textAnchor="middle" className="fill-amber-950 font-mono text-[8px] font-bold">STATOR (KUMPARAN)</text>
-            <text x="346" y="147" textAnchor="middle" className="fill-slate-900 font-mono text-[8.5px] font-bold dark:fill-white">ROTOR</text>
-            <text x="530" y="146" className="fill-slate-800 font-mono text-[9px] font-semibold dark:fill-slate-100">← Output Shaft (Putar)</text>
-            <text x="346" y="204" textAnchor="middle" className="fill-slate-500 font-mono text-[8.5px]">Bearing depan &amp; belakang menopang poros rotor agar berputar rendah gesekan</text>
           </svg>
         </div>
       </div>
@@ -322,16 +411,17 @@ export function ElectricMotorVisual() {
 }
 
 /**
- * m02-l05 — Pneumatic System (Compressor -> FRL -> Valve -> Cylinder)
+ * m02-l05 — Realistic 3D-Shaded Industrial Pneumatic System + Animated Air Flow + Festo/SMC Refs
  */
 export function PneumaticFullVisual() {
   const [extended, setExtended] = useState(false);
 
   return (
     <VisualFrame
-      title="Sistem Pneumatik — Compressor → FRL → Valve → Cylinder"
-      subtitle="Simulasi aliran udara bertekanan saat katup 5/2 berpindah posisi untuk menggerakkan silinder maju dan mundur."
-      visualType="Interactive Fluid Flow Animation"
+      title="Sistem Pneumatik Industri — Compressor, Receiver, FRL, Valve & Cylinder"
+      subtitle="Visual cutaway fisik dengan aliran udara bertekanan animasi saat katup 5/2 berpindah posisi untuk menggerakkan silinder maju/mundur."
+      visualType="3D-Shaded Cutaway · Animated Flow"
+      conceptualBadge="Visual Teknis Edukatif"
       relationshipNote="Udara lembap/kotor dari kompresor merusak spool valve dan seal silinder bila unit FRL tidak terawat."
       controls={
         <div className="flex flex-wrap gap-1.5">
@@ -354,89 +444,180 @@ export function PneumaticFullVisual() {
         </div>
       }
     >
-      <div className="overflow-x-auto rounded-lg border border-border-subtle bg-slate-50/80 p-2 dark:bg-slate-900/70">
-        <svg viewBox="0 0 760 190" className="h-auto w-full min-w-[580px]" role="img" aria-label={`Sistem pneumatik ${extended ? 'extend' : 'retract'}`}>
-          {/* Compressor */}
-          <rect x="14" y="72" width="102" height="62" rx="8" className="fill-slate-800 stroke-slate-600" strokeWidth="1.6" />
-          <text x="65" y="99" textAnchor="middle" className="fill-white text-[10px] font-semibold">Air Compressor</text>
-          <text x="65" y="114" textAnchor="middle" className="fill-cyan-300 font-mono text-[8px]">Udara Bertekanan</text>
+      <div className="space-y-3">
+        <InteractiveVisualViewport
+          title="Sistem Pneumatik Industri"
+          hasLabelToggle={false}
+          enable3dTilt
+          surfaceClassName="bg-[#f4f6f9] dark:bg-slate-900"
+        >
+          {() => (
+            <svg viewBox="0 0 800 245" className="h-auto w-full p-1 sm:p-2" role="img" aria-label={`Sistem pneumatik industri ${extended ? 'extend' : 'retract'}`}>
+              <IndustrialSvgDefs prefix="pn" />
+              {/* Ground shadow */}
+              <ellipse cx="400" cy="212" rx="355" ry="12" className="fill-slate-900/12 dark:fill-black/40" />
 
-          {/* Animated supply line */}
-          <line x1="116" y1="103" x2="154" y2="103" className="stroke-blue-500 anim-flow-fast" strokeWidth="3.5" />
+              {/* 1. Air Compressor on Horizontal Blue Steel Air Receiver Tank */}
+              <g filter="url(#pn-shadow)">
+                <rect x="20" y="138" width="132" height="54" rx="27" fill="url(#pn-machine-blue)" stroke="#10253a" strokeWidth="1.8" />
+                <rect x="44" y="190" width="12" height="14" fill="#1e293b" />
+                <rect x="116" y="190" width="12" height="14" fill="#1e293b" />
+                {/* Pump motor block mounted atop tank */}
+                <rect x="44" y="96" width="84" height="42" rx="5" fill="url(#pn-cast-dark)" stroke="#0f172a" strokeWidth="1.5" />
+                <rect x="52" y="102" width="32" height="28" rx="3" fill="url(#pn-steel)" />
+                <circle cx="106" cy="116" r="12" fill="url(#pn-steel)" stroke="#334155" strokeWidth="1.5" />
+                {/* Safety valve + Tank pressure gauge */}
+                <circle cx="136" cy="126" r="10" fill="#ffffff" stroke="#334155" strokeWidth="1.8" />
+                <line x1="136" y1="126" x2="142" y2="120" stroke="#dc2626" strokeWidth="1.6" />
+                <text x="86" y="169" textAnchor="middle" fill="#e0f2fe" fontSize="8.5" fontFamily="monospace" fontWeight="700">AIR RECEIVER</text>
+                <text x="86" y="218" textAnchor="middle" className="fill-slate-800 font-mono text-[8.5px] font-bold dark:fill-slate-100">1. Compressor &amp; Tangki</text>
+              </g>
 
-          {/* FRL Unit */}
-          <rect x="154" y="72" width="102" height="62" rx="8" className="fill-white stroke-blue-600 dark:fill-slate-800" strokeWidth="1.8" />
-          <text x="205" y="99" textAnchor="middle" className="fill-slate-900 text-[10px] font-semibold dark:fill-slate-100">FRL Unit</text>
-          <text x="205" y="114" textAnchor="middle" className="fill-slate-500 font-mono text-[8px]">Filter · Reg · Lube</text>
+              {/* Blue PU supply tube to FRL */}
+              <path d="M152 152 H194" stroke="#0284c7" strokeWidth="6" />
+              <path d="M152 152 H194" stroke="#7dd3fc" strokeWidth="2.4" className="anim-flow-fast" />
 
-          <line x1="256" y1="103" x2="294" y2="103" className="stroke-blue-500 anim-flow-fast" strokeWidth="3.5" />
+              {/* 2. FRL Unit (Filter, Regulator w/ Gauge, Lubricator) */}
+              <g filter="url(#pn-shadow)">
+                {/* Header manifold */}
+                <rect x="194" y="108" width="112" height="22" rx="3" fill="url(#pn-cast-dark)" stroke="#0f172a" strokeWidth="1.4" />
+                {/* Regulator knob */}
+                <rect x="240" y="88" width="20" height="20" rx="2" fill="#0f172a" />
+                {/* Pressure gauge */}
+                <circle cx="250" cy="70" r="15" fill="#f8fafc" stroke="#334155" strokeWidth="2" />
+                <line x1="250" y1="70" x2={extended ? 259 : 261} y2="62" stroke="#0284c7" strokeWidth="2" />
+                <text x="250" y="79" textAnchor="middle" fontSize="6.5" fontFamily="monospace" fill="#334155">6 bar*</text>
+                {/* Filter polycarbonate bowl */}
+                <rect x="202" y="130" width="32" height="52" rx="8" fill="#bae6fd" fillOpacity="0.6" stroke="#0369a1" strokeWidth="1.5" />
+                <rect x="206" y="168" width="24" height="10" rx="2" fill="#0284c7" fillOpacity="0.45" />
+                <text x="218" y="152" textAnchor="middle" fontSize="7" fontFamily="monospace" fontWeight="700" fill="#0c4a6e">F</text>
+                {/* Lubricator polycarbonate bowl */}
+                <rect x="266" y="130" width="32" height="52" rx="8" fill="#fef08a" fillOpacity="0.6" stroke="#a16207" strokeWidth="1.5" />
+                <text x="282" y="152" textAnchor="middle" fontSize="7" fontFamily="monospace" fontWeight="700" fill="#713f12">L</text>
+                <text x="250" y="218" textAnchor="middle" className="fill-slate-800 font-mono text-[8.5px] font-bold dark:fill-slate-100">2. FRL + Gauge</text>
+              </g>
 
-          {/* 5/2 Directional Valve */}
-          <rect x="294" y="72" width="128" height="62" rx="8" className={extended ? 'fill-blue-50 stroke-blue-600 dark:fill-blue-950/60' : 'fill-white stroke-slate-500 dark:fill-slate-800'} strokeWidth="1.8" />
-          <text x="358" y="97" textAnchor="middle" className="fill-slate-900 text-[10px] font-semibold dark:fill-slate-100">Katup 5/2</text>
-          <text x="358" y="113" textAnchor="middle" className="fill-blue-700 font-mono text-[8px] dark:fill-blue-300">
-            {extended ? 'Coil ON → Port A' : 'Coil OFF → Port B'}
-          </text>
+              {/* Supply tube FRL -> 5/2 Valve */}
+              <path d="M306 119 H354" stroke="#0284c7" strokeWidth="6" />
+              <path d="M306 119 H354" stroke="#7dd3fc" strokeWidth="2.4" className="anim-flow-fast" />
 
-          {/* Port A (left chamber) */}
-          <path d="M336 72 V44 H478 V68" fill="none" className={extended ? 'stroke-blue-500 anim-flow-fast' : 'stroke-slate-300 dark:stroke-slate-700'} strokeWidth={extended ? 3.5 : 2} />
-          {/* Port B (right chamber) */}
-          <path d="M380 72 V24 H608 V68" fill="none" className={!extended ? 'stroke-blue-500 anim-flow-fast' : 'stroke-slate-300 dark:stroke-slate-700'} strokeWidth={!extended ? 3.5 : 2} />
+              {/* 3. 5/2 Solenoid Directional Valve */}
+              <g filter="url(#pn-shadow)">
+                {/* Black solenoid coils */}
+                <rect x="354" y="102" width="24" height="34" rx="3" fill={extended ? '#2563eb' : '#1e293b'} stroke="#0f172a" strokeWidth="1.2" />
+                <rect x="454" y="102" width="24" height="34" rx="3" fill={!extended ? '#2563eb' : '#1e293b'} stroke="#0f172a" strokeWidth="1.2" />
+                {/* Anodized aluminum valve body */}
+                <rect x="378" y="98" width="76" height="42" rx="4" fill="url(#pn-steel)" stroke="#334155" strokeWidth="1.5" />
+                {/* Brass exhaust mufflers underneath */}
+                <rect x="388" y="140" width="12" height="18" rx="3" fill="url(#pn-brass)" />
+                <rect x="432" y="140" width="12" height="18" rx="3" fill="url(#pn-brass)" />
+                <text x="416" y="122" textAnchor="middle" fontSize="8" fontFamily="monospace" fontWeight="700" fill="#0f172a">5/2</text>
+                <text x="416" y="218" textAnchor="middle" className="fill-slate-800 font-mono text-[8.5px] font-bold dark:fill-slate-100">3. Solenoid Valve</text>
+              </g>
 
-          {/* Cylinder */}
-          <rect x="462" y="68" width="166" height="68" rx="6" className="fill-white stroke-slate-600 dark:fill-slate-800 dark:stroke-slate-300" strokeWidth="2" />
-          <rect
-            x={extended ? 464 : 512}
-            y="70"
-            width="112"
-            height="64"
-            className="fill-blue-500/25 transition-all duration-300"
-          />
-          <rect
-            x={extended ? 576 : 494}
-            y="72"
-            width="18"
-            height="60"
-            rx="2"
-            className="fill-slate-700 transition-all duration-300 dark:fill-slate-200"
-          />
-          <rect
-            x={extended ? 594 : 512}
-            y="94"
-            width="124"
-            height="16"
-            rx="2"
-            className="fill-slate-400 transition-all duration-300 dark:fill-slate-500"
-          />
-          <rect x="722" y="76" width="22" height="52" rx="3" className={extended ? 'fill-emerald-400/50 stroke-emerald-600' : 'fill-slate-200 stroke-slate-400 dark:fill-slate-700'} strokeWidth="1.4" />
+              {/* Blue PU Tubes: Port A (cap end) & Port B (rod end) */}
+              <path d="M396 98 V56 H542 V92" fill="none" stroke={extended ? '#0284c7' : '#94a3b8'} strokeWidth={extended ? 5.5 : 3.2} />
+              {extended && <path d="M396 98 V56 H542 V92" fill="none" stroke="#bae6fd" strokeWidth="2.2" className="anim-flow-fast" />}
 
-          <text x="380" y="168" textAnchor="middle" className="fill-slate-600 font-mono text-[9.5px] dark:fill-slate-300">
-            {extended ? 'PORT A BERTEKANAN → SILINDER BERGERAK MAJU (EXTEND) | PORT B EXHAUST' : 'PORT B BERTEKANAN → SILINDER BERGERAK MUNDUR (RETRACT) | PORT A EXHAUST'}
-          </text>
-        </svg>
+              <path d="M436 98 V34 H682 V92" fill="none" stroke={!extended ? '#0284c7' : '#94a3b8'} strokeWidth={!extended ? 5.5 : 3.2} />
+              {!extended && <path d="M436 98 V34 H682 V92" fill="none" stroke="#bae6fd" strokeWidth="2.2" className="anim-flow-fast" />}
+
+              {/* 4. ISO Tie-Rod Double-Acting Pneumatic Cylinder (Cutaway) */}
+              <g filter="url(#pn-shadow)">
+                {/* End caps (right cap splits around rod gland bushing so rod visibly passes through!) */}
+                <rect x="520" y="92" width="18" height="72" rx="3" fill="url(#pn-steel)" stroke="#334155" strokeWidth="1.5" />
+                <rect x="688" y="92" width="18" height="72" rx="3" fill="url(#pn-steel)" stroke="#334155" strokeWidth="1.5" />
+                <rect x="686" y="114" width="22" height="28" rx="3" fill="url(#pn-brass)" stroke="#78350f" strokeWidth="1.1" />
+                {/* Barrel cutaway */}
+                <rect x="538" y="98" width="150" height="60" fill="#e2e8f0" stroke="#475569" strokeWidth="1.8" />
+                {/* Pressurized air chamber */}
+                <rect
+                  x={extended ? 539 : 574}
+                  y="99"
+                  width="112"
+                  height="58"
+                  fill="url(#pn-air)"
+                  className="transition-all duration-300"
+                />
+                {/* Piston head with O-ring seals */}
+                <rect x={extended ? 651 : 558} y="99" width="20" height="58" rx="2" fill="url(#pn-cast-dark)" className="transition-all duration-300" />
+                <rect x={extended ? 653 : 560} y="99" width="4" height="58" fill="#0f172a" className="transition-all duration-300" />
+                <rect x={extended ? 665 : 572} y="99" width="4" height="58" fill="#0f172a" className="transition-all duration-300" />
+                {/* Chrome piston rod gliding visibly through brass gland collar */}
+                <rect x={extended ? 671 : 578} y="120" width="108" height="16" rx="2" fill="url(#pn-chrome)" stroke="#475569" strokeWidth="1" className="transition-all duration-300" />
+                {/* Tie rods */}
+                <line x1="520" y1="96" x2="706" y2="96" stroke="#334155" strokeWidth="2.5" />
+                <line x1="520" y1="160" x2="706" y2="160" stroke="#334155" strokeWidth="2.5" />
+                {/* Push-in brass/blue fittings */}
+                <rect x="536" y="88" width="12" height="10" rx="2" fill="#0284c7" />
+                <rect x="676" y="88" width="12" height="10" rx="2" fill="#0284c7" />
+                <text x="614" y="218" textAnchor="middle" className="fill-slate-800 font-mono text-[8.5px] font-bold dark:fill-slate-100">4. ISO Pneumatic Cylinder (Cutaway)</text>
+              </g>
+
+              <text x="400" y="238" textAnchor="middle" className="fill-blue-700 font-mono text-[9px] font-bold dark:fill-blue-400">
+                {extended ? 'PORT A BERTEKANAN → PISTON MAJU (EXTEND) | PORT B EXHAUST KE MUFFLER' : 'PORT B BERTEKANAN → PISTON MUNDUR (RETRACT) | PORT A EXHAUST KE MUFFLER'}
+              </text>
+            </svg>
+          )}
+        </InteractiveVisualViewport>
+
+        {/* Official Festo & SMC physical reference cards */}
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {[MANUFACTURER_REFS.festoPneumatic, MANUFACTURER_REFS.smcPneumatic].map((ref) => (
+            <a
+              key={ref.org}
+              href={ref.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start justify-between gap-2 rounded-lg border border-border-subtle bg-surface-muted/40 px-3 py-2 text-[11px] hover:border-blue-400 hover:bg-surface-hover"
+            >
+              <div>
+                <p className="font-mono text-[9.5px] font-semibold uppercase text-blue-700 dark:text-blue-400">
+                  Foto &amp; Katalog Fisik Resmi · {ref.org}
+                </p>
+                <p className="font-semibold text-heading">{ref.label}</p>
+              </div>
+              <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
+            </a>
+          ))}
+        </div>
       </div>
     </VisualFrame>
   );
 }
 
 /**
- * m02-l06 — Hydraulic System (Tank, Pump, Directional Valve, Cylinder, Return Line + Relief)
+ * m02-l06 — REALISTIC 3D Hydraulic Power Unit (HPU) & Cylinder + Animated Oil Flow + Bosch Rexroth Ref
  */
+const HYD_PART_INFO: Record<string, { name: string; desc: string }> = {
+  tank: { name: 'Hydraulic Oil Reservoir Tank', desc: 'Menyimpan oli hidrolik, membantu pendinginan panas, dan dilengkapi sight glass untuk mengecek level/kejernihan oli.' },
+  motor: { name: 'Electric Drive Motor', desc: 'Motor induksi AC bersirip memutar poros pompa hidrolik pada RPM tetap atau terkendali VFD.' },
+  pump: { name: 'Hydraulic Pump', desc: 'Mengisap oli dari tangki dan menciptakan aliran bertekanan tinggi menuju katup pengarah.' },
+  relief: { name: 'Relief Valve & Pressure Gauge', desc: 'Pengukur tekanan dial dan katup pengaman yang mem-bypass oli kembali ke tangki saat tekanan melampaui batas aman.' },
+  return: { name: 'Return Filter & Return Line', desc: 'Menyaring partikel kotoran halus sebelum oli kembali masuk ke tangki reservoir.' },
+  valve: { name: '4/3 Directional Control Valve', desc: 'Katup solenoid ganda yang mengarahkan aliran oli ke port belakang (extend) atau depan (retract) silinder.' },
+  hose: { name: 'High-Pressure Braided Hose', desc: 'Selang hidrolik berpenguat kawat baja fleksibel untuk menahan tekanan oli tinggi dan getaran.' },
+  cylinder: { name: 'Heavy-Duty Hydraulic Cylinder', desc: 'Mengubah energi tekanan oli (Hukum Pascal) menjadi gaya dorong linear besar pada batang piston krom.' },
+};
+
 export function HydraulicFullVisual() {
   const [state, setState] = useState<'extend' | 'retract' | 'overload'>('extend');
+  const [selectedId, setSelectedId] = useState('cylinder');
   const isOverload = state === 'overload';
+  const active = HYD_PART_INFO[selectedId] ?? HYD_PART_INFO.cylinder;
 
   return (
     <VisualFrame
-      title="Sistem Hidrolik — Tangki, Pompa, Katup Arah, Silinder & Return Line"
-      subtitle="Aliran oli bertekanan tinggi untuk gaya tekan besar (mis. mesin press), lengkap dengan jalur balik dan relief valve."
-      visualType="Interactive Hydraulic Flow"
+      title="Sistem Hidrolik 3D — Tangki, Pompa, Motor, Valve, Selang, Silinder & Aliran Oli"
+      subtitle="Eksplorasi fisik Hydraulic Power Unit (HPU) 3D dan uji mode Extend, Retract, maupun Overload (Relief Valve terbuka)."
+      visualType="3D Studio · Oil Flow Animation"
+      conceptualBadge="Visual 3D & Simulasi Edukatif"
       relationshipNote="Oli bersifat hampir tidak dapat dimampatkan (Hukum Pascal), sehingga relief valve wajib menjaga sistem dari lonjakan tekanan berlebih."
       controls={
         <div className="flex flex-wrap gap-1.5">
           {([
-            ['extend', 'Aliran Normal (Extend)'],
-            ['retract', 'Balik (Retract)'],
+            ['extend', 'Extend (Maju)'],
+            ['retract', 'Retract (Mundur)'],
             ['overload', 'Overload (Relief)'],
           ] as const).map(([id, lbl]) => (
             <button
@@ -458,57 +639,75 @@ export function HydraulicFullVisual() {
         </div>
       }
     >
-      <div className="overflow-x-auto rounded-lg border border-border-subtle bg-slate-50/80 p-2 dark:bg-slate-900/70">
-        <svg viewBox="0 0 760 205" className="h-auto w-full min-w-[580px]" role="img" aria-label={`Sistem hidrolik mode ${state}`}>
-          {/* Tank */}
-          <rect x="20" y="96" width="96" height="68" rx="6" className="fill-slate-800 stroke-slate-600" strokeWidth="1.6" />
-          <rect x="24" y="124" width="88" height="36" rx="3" className="fill-amber-500/60" />
-          <text x="68" y="116" textAnchor="middle" className="fill-white text-[9.5px] font-semibold">Hydraulic Tank</text>
-          <text x="68" y="146" textAnchor="middle" className="fill-slate-950 font-mono text-[8px] font-bold">OLI HIDROLIK</text>
+      <div className="space-y-3">
+        <RealisticHotspotViewer
+          src={INDUSTRIAL_ASSETS.hydraulicSystem3d}
+          alt="Sistem hidrolik industri 3D: tangki, motor, pompa, pressure gauge, katup solenoid, selang, dan silinder hidrolik"
+          title="Hydraulic Power Unit (HPU) & Cylinder 3D"
+          assetBadge="3D Industrial Illustration"
+          aspectRatio="16 / 9"
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          enable3dTilt
+          hotspots={[
+            { id: 'tank', label: 'Hydraulic Tank + Sight Glass', shortCode: '1', xPct: 26, yPct: 68, tone: 'amber', labelAlign: 'bottom' },
+            { id: 'motor', label: 'Electric Motor', shortCode: '2', xPct: 23, yPct: 27, tone: 'blue', labelAlign: 'left' },
+            { id: 'pump', label: 'Pump', shortCode: '3', xPct: 35, yPct: 33, tone: 'blue', labelAlign: 'bottom' },
+            { id: 'relief', label: 'Gauge & Relief', shortCode: '4', xPct: 42, yPct: 21, tone: isOverload ? 'red' : 'amber', labelAlign: 'top' },
+            { id: 'return', label: 'Return Line', shortCode: '5', xPct: 26, yPct: 46, tone: 'green', labelAlign: 'left' },
+            { id: 'valve', label: '4/3 Control Valve', shortCode: '6', xPct: 55, yPct: 66, tone: 'blue', labelAlign: 'bottom' },
+            { id: 'hose', label: 'Braided Hose', shortCode: '7', xPct: 49, yPct: 48, tone: 'slate', labelAlign: 'left' },
+            { id: 'cylinder', label: 'Cylinder & Load', shortCode: '8', xPct: 73, yPct: 50, tone: 'blue', labelAlign: 'top' },
+          ]}
+          svgOverlay={
+            <svg viewBox="0 0 1000 562" className="h-full w-full" aria-hidden="true">
+              {/* Animated oil pulse overlay highlighting active flow direction */}
+              <path
+                d="M420 198 Q490 210 518 340"
+                fill="none"
+                stroke={isOverload ? 'rgba(220,38,38,0.85)' : 'rgba(245,158,11,0.82)'}
+                strokeWidth="5"
+                className="anim-flow-fast"
+              />
+              {!isOverload && (
+                <path
+                  d={state === 'extend' ? 'M600 356 Q690 365 628 242' : 'M600 385 Q720 400 726 276'}
+                  fill="none"
+                  stroke="rgba(245,158,11,0.88)"
+                  strokeWidth="4.5"
+                  className="anim-flow-fast"
+                />
+              )}
+              <path
+                d="M492 388 L398 418 L394 316 L286 254"
+                fill="none"
+                stroke={isOverload ? 'rgba(220,38,38,0.88)' : 'rgba(16,185,129,0.72)'}
+                strokeWidth="4"
+                className="anim-flow-fast"
+              />
+            </svg>
+          }
+        />
 
-          {/* Tank -> Pump */}
-          <line x1="116" y1="126" x2="152" y2="96" className="stroke-amber-500 anim-flow-fast" strokeWidth="3.5" />
-
-          {/* Pump */}
-          <circle cx="176" cy="88" r="24" className="fill-blue-600 stroke-blue-300" strokeWidth="2" />
-          <text x="176" y="91" textAnchor="middle" className="fill-white font-mono text-[8.5px] font-bold">PUMP</text>
-
-          {/* Pump -> Directional Valve */}
-          <line x1="200" y1="88" x2="292" y2="88" className={isOverload ? 'stroke-red-500 anim-flow-fast' : 'stroke-amber-500 anim-flow-fast'} strokeWidth="4" />
-
-          {/* Relief Valve Branch */}
-          <line x1="246" y1="88" x2="246" y2="148" className={isOverload ? 'stroke-red-500 anim-flow-fast' : 'stroke-slate-300 dark:stroke-slate-700'} strokeWidth={isOverload ? 3.5 : 1.6} />
-          <rect x="210" y="132" width="74" height="30" rx="5" className={isOverload ? 'fill-red-100 stroke-red-600 dark:fill-red-950/60' : 'fill-white stroke-slate-400 dark:fill-slate-800'} strokeWidth="1.5" />
-          <text x="247" y="150" textAnchor="middle" className={`font-mono text-[8px] font-bold ${isOverload ? 'fill-red-700 dark:fill-red-300' : 'fill-slate-600 dark:fill-slate-300'}`}>
-            {isOverload ? 'RELIEF OPEN' : 'Relief Valve'}
-          </text>
-          <path d="M210 148 H116" fill="none" className={isOverload ? 'stroke-red-500 anim-flow-fast' : 'stroke-slate-300 dark:stroke-slate-700'} strokeWidth={isOverload ? 3 : 1.6} />
-
-          {/* Directional Valve */}
-          <rect x="292" y="58" width="132" height="60" rx="7" className="fill-white stroke-blue-600 dark:fill-slate-800" strokeWidth="1.8" />
-          <text x="358" y="84" textAnchor="middle" className="fill-slate-900 text-[10px] font-semibold dark:fill-slate-100">Directional Valve</text>
-          <text x="358" y="100" textAnchor="middle" className="fill-blue-700 font-mono text-[8px] dark:fill-blue-300">
-            {state === 'extend' ? 'A: Tekan | B: Balik' : state === 'retract' ? 'B: Tekan | A: Balik' : 'Bypass → Tangki'}
-          </text>
-
-          {/* Return line from valve to tank */}
-          <path d="M358 118 V178 H68 V164" fill="none" className="stroke-emerald-600 anim-flow" strokeWidth="2.5" />
-          <text x="220" y="192" textAnchor="middle" className="fill-emerald-700 font-mono text-[8.5px] font-semibold dark:fill-emerald-300">
-            RETURN LINE (KEMBALI KE TANGKI)
-          </text>
-
-          {/* Lines to Cylinder */}
-          <path d="M424 72 H496" className={state === 'extend' ? 'stroke-amber-500 anim-flow-fast' : 'stroke-emerald-600 anim-flow-reverse'} strokeWidth="3.5" />
-          <path d="M424 104 H622 V92" fill="none" className={state === 'retract' ? 'stroke-amber-500 anim-flow-fast' : 'stroke-emerald-600 anim-flow-reverse'} strokeWidth="3.2" />
-
-          {/* Hydraulic Cylinder */}
-          <rect x="496" y="48" width="144" height="68" rx="6" className="fill-white stroke-slate-600 dark:fill-slate-800 dark:stroke-slate-300" strokeWidth="2" />
-          <rect x="498" y="50" width={state === 'retract' ? 38 : 88} height="64" className="fill-amber-500/35 transition-all duration-300" />
-          <rect x={state === 'retract' ? 536 : 586} y="52" width="18" height="60" className="fill-slate-700 transition-all duration-300 dark:fill-slate-200" />
-          <rect x={state === 'retract' ? 554 : 604} y="74" width="120" height="16" className="fill-slate-400 transition-all duration-300 dark:fill-slate-500" />
-          <rect x="684" y="56" width="52" height="52" rx="4" className={isOverload ? 'fill-red-100 stroke-red-600' : 'fill-slate-200 stroke-slate-500 dark:fill-slate-700'} strokeWidth="1.6" />
-          <text x="710" y="86" textAnchor="middle" className="fill-slate-900 font-mono text-[8.5px] font-bold dark:fill-slate-100">BEBAN</text>
-        </svg>
+        <div className="flex flex-col gap-2.5 rounded-xl border border-amber-200 bg-amber-50/45 p-3.5 text-xs dark:border-amber-900/60 dark:bg-amber-950/25 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold text-heading">
+              {active.name} ·{' '}
+              <span className={`font-mono ${isOverload ? 'text-red-600 dark:text-red-400' : 'text-blue-700 dark:text-blue-400'}`}>
+                {state === 'extend' ? 'MODE: Oli → Ruang Belakang (Extend)' : state === 'retract' ? 'MODE: Oli → Ruang Depan (Retract)' : 'MODE: Overload! Relief Bypass → Tangki'}
+              </span>
+            </p>
+            <p className="mt-0.5 leading-relaxed text-body">{active.desc}</p>
+          </div>
+          <a
+            href={MANUFACTURER_REFS.boschHydraulic.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border-subtle bg-surface px-2.5 py-1.5 font-mono text-[10px] font-semibold text-blue-700 hover:bg-surface-hover dark:text-blue-400"
+          >
+            Ref. Bosch Rexroth <ExternalLink className="h-3 w-3" />
+          </a>
+        </div>
       </div>
     </VisualFrame>
   );

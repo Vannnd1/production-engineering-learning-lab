@@ -1,60 +1,79 @@
 import { useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { calculateMaintenanceKpis } from '../../utils/calculations';
+import { INDUSTRIAL_ASSETS } from '../../data/visuals/industrialAssets';
+import { IndustrialSvgDefs } from './IndustrialSvgDefs';
 import { WorkOrderLifecycleDiagram } from '../diagrams/MaintenanceDiagrams';
-import { ProcessFlowDiagram, VisualFrame } from './index';
+import {
+  InteractiveVisualViewport,
+  ProcessFlowDiagram,
+  RealisticHotspotViewer,
+  VisualFrame,
+} from './index';
 
 /**
- * m04-l07 — Preventive Maintenance Machine Inspection Map
+ * m04-l07 — REALISTIC 3D Preventive Maintenance Inspection Map (Conveyor + Motor Reference)
  */
 const PM_POINTS = [
-  { id: 'belt', x: 168, y: 92, label: 'Belt & Tension', check: 'Cek retak, selip, dan ketegangan sabuk secara berkala.' },
-  { id: 'bearing', x: 266, y: 122, label: 'Bearing & Suhu', check: 'Amati suara abnormal, getaran, serta pelumasan terjadwal.' },
-  { id: 'frl', x: 376, y: 58, label: 'FRL & Tekanan', check: 'Buang kondensat air filter & pastikan tekanan gauge stabil.' },
-  { id: 'sensor', x: 484, y: 84, label: 'Sensor & Kabel', check: 'Bersihkan lensa/ujung sensor & pastikan bracket tidak kendur.' },
-  { id: 'guard', x: 582, y: 112, label: 'Guard & Interlock', check: 'Uji fungsi pintu pelindung & tombol E-Stop oleh personel berwenang.' },
+  { id: 'roller', xPct: 27, yPct: 58, label: 'Roller & Bearing', shortCode: '1', freq: 'Mingguan', check: 'Amati suara abnormal, getaran, suhu bearing, serta kondisi pelumasan terjadwal.' },
+  { id: 'belt', xPct: 34, yPct: 39, label: 'Belt & Tension', shortCode: '2', freq: 'Harian / Mingguan', check: 'Periksa retak, aus, mis-tracking, dan ketegangan sabuk PVC conveyor.' },
+  { id: 'estop', xPct: 38, yPct: 47, label: 'E-Stop & Guard', shortCode: '3', freq: 'Harian', check: 'Uji fungsi tombol Emergency Stop dan pengunci pintu safety guard oleh personel berwenang.' },
+  { id: 'sensor', xPct: 56, yPct: 40, label: 'Sensor & Bracket', shortCode: '4', freq: 'Mingguan', check: 'Bersihkan lensa photoelectric, cek jarak proximity, dan pastikan baut bracket tidak kendur.' },
+  { id: 'motor', xPct: 80, yPct: 43, label: 'Gearmotor & Gearbox', shortCode: '5', freq: 'Bulanan', check: 'Periksa suhu housing motor, kisi kipas pendingin, serta indikasi rembesan oli gearbox.' },
 ];
 
 export function PreventiveMaintenanceMapVisual() {
-  const [activeId, setActiveId] = useState('belt');
+  const [activeId, setActiveId] = useState('roller');
   const active = PM_POINTS.find((p) => p.id === activeId) ?? PM_POINTS[0];
 
   return (
     <VisualFrame
-      title="Peta Titik Inspeksi Preventive Maintenance (PM) pada Mesin Industri"
-      subtitle="Klik setiap titik pemeriksaan untuk memahami aspek TBM/CBM yang dipantau secara berkala."
-      visualType="Interactive Inspection Map"
+      title="Peta Titik Inspeksi Preventive Maintenance (PM) pada Mesin Nyata"
+      subtitle="Klik setiap titik pemeriksaan pada model 3D conveyor industri untuk mempelajari jadwal & aspek inspeksi TBM/CBM."
+      visualType="3D Inspection Map · Interactive"
+      conceptualBadge="Visual 3D Edukatif"
       relationshipNote="Temuan awal pada checklist PM langsung diubah menjadi Work Order Corrective Maintenance sebelum memicu henti total."
     >
       <div className="space-y-3">
-        <div className="overflow-x-auto rounded-lg border border-border-subtle bg-slate-50/80 p-2 dark:bg-slate-900/70">
-          <svg viewBox="0 0 700 185" className="h-auto w-full min-w-[520px]" role="img" aria-label="Peta titik inspeksi preventive maintenance pada mesin">
-            {/* Simplified generic conveyor/machine silhouette */}
-            <rect x="76" y="70" width="548" height="72" rx="10" className="fill-slate-200 stroke-slate-500 dark:fill-slate-700 dark:stroke-slate-400" strokeWidth="1.8" />
-            <rect x="96" y="142" width="32" height="24" className="fill-slate-500" />
-            <rect x="572" y="142" width="32" height="24" className="fill-slate-500" />
-            <rect x="348" y="34" width="56" height="36" rx="4" className="fill-blue-100 stroke-blue-500 dark:fill-blue-950" strokeWidth="1.4" />
+        <RealisticHotspotViewer
+          src={INDUSTRIAL_ASSETS.industrialConveyor3d}
+          alt="Peta titik inspeksi preventive maintenance pada conveyor industri 3D"
+          title="Titik Inspeksi PM — Conveyor Industri"
+          assetBadge="PM Inspection Map · 3D"
+          aspectRatio="16 / 9"
+          selectedId={activeId}
+          onSelect={setActiveId}
+          enable3dTilt
+          hotspots={PM_POINTS.map((p, idx) => ({
+            id: p.id,
+            label: p.label,
+            shortCode: p.shortCode,
+            xPct: p.xPct,
+            yPct: p.yPct,
+            tone: idx === 2 ? 'red' : idx === 4 ? 'amber' : 'green',
+            labelAlign: idx === 0 ? 'left' : idx === 1 ? 'top' : idx === 2 ? 'left' : idx === 3 ? 'top' : 'right',
+          }))}
+        />
 
-            {PM_POINTS.map((p, idx) => {
-              const sel = p.id === activeId;
-              return (
-                <g key={p.id} onClick={() => setActiveId(p.id)} className="cursor-pointer">
-                  <circle cx={p.x} cy={p.y} r={sel ? 16 : 13} className={sel ? 'fill-emerald-600 stroke-white stroke-[3]' : 'fill-blue-600 stroke-white stroke-[2]'} />
-                  <text x={p.x} y={p.y + 4} textAnchor="middle" className="fill-white font-mono text-[10px] font-bold">
-                    {idx + 1}
-                  </text>
-                  <text x={p.x} y={p.y + 28} textAnchor="middle" className="fill-slate-800 font-mono text-[8.5px] font-semibold dark:fill-slate-100">
-                    {p.label}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
-
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 px-3.5 py-2.5 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/25">
-          <strong className="text-heading">Titik {PM_POINTS.indexOf(active) + 1} — {active.label}:</strong>{' '}
-          <span className="text-body">{active.check}</span>
+        <div className="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/25 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <span className="inline-block rounded bg-emerald-600 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-white">
+              Interval: {active.freq}
+            </span>
+            <p className="mt-1 font-semibold text-heading">
+              Titik {active.shortCode} — {active.label}
+            </p>
+            <p className="mt-0.5 text-body">{active.check}</p>
+          </div>
+          {active.id === 'motor' && (
+            <img
+              src={INDUSTRIAL_ASSETS.electricMotorCutaway}
+              alt="Referensi cutaway internal motor listrik untuk inspeksi PM"
+              loading="lazy"
+              decoding="async"
+              className="h-16 w-24 shrink-0 rounded-md border border-border-subtle bg-[#f4f6f9] object-contain"
+            />
+          )}
         </div>
       </div>
     </VisualFrame>
@@ -62,64 +81,149 @@ export function PreventiveMaintenanceMapVisual() {
 }
 
 /**
- * m04-l08 — Corrective & Breakdown Maintenance Flow
+ * m04-l08 — Corrective & Breakdown Maintenance Flow (Conceptual Diagnosis & Repair Scene)
  */
 export function CorrectiveMaintenanceFlowVisual() {
   return (
     <VisualFrame
-      title="Alur Corrective & Breakdown Maintenance"
-      subtitle="Problem Detected → Work Order → Diagnosis → Repair → Verification → Close."
-      visualType="Process Flow Diagram"
+      title="Alur Corrective & Breakdown Maintenance (Diagnosis → Perbaikan → Verifikasi)"
+      subtitle="Problem Detected → Work Order → Diagnosis (LOTO) → Repair → Verification → Close."
+      visualType="Industrial Process Flow · Diagnosis"
       relationshipNote="Tahap Verification memastikan mesin benar-benar aman dan stabil sebelum Work Order ditutup (Close)."
     >
-      <ProcessFlowDiagram
-        steps={[
-          { id: 'det', code: '01', title: 'Problem Detected', shortDesc: 'Gejala / henti', detail: 'Operator atau sensor mendeteksi gangguan, menghentikan mesin secara aman, dan melapor ke leader.', tone: 'red' },
-          { id: 'wo', code: '02', title: 'Work Order', shortDesc: 'Catat Asset & gejala', detail: 'Permintaan kerja resmi dibuka lengkap dengan ID mesin, jam kejadian, dan prioritas.', tone: 'blue' },
-          { id: 'diag', code: '03', title: 'Diagnosis', shortDesc: 'Cek fakta & LOTO', detail: 'Teknisi berwenang menerapkan pengamanan energi bila perlu lalu mencari penyebab kerusakan.', tone: 'amber' },
-          { id: 'rep', code: '04', title: 'Repair', shortDesc: 'Ganti/setel part', detail: 'Perbaikan dilakukan teknisi berwenang menggunakan suku cadang yang sesuai spesifikasi.', tone: 'amber' },
-          { id: 'ver', code: '05', title: 'Verification', shortDesc: 'Uji jalan aman', detail: 'Guard ditutup kembali, dilakukan uji operasi dan pemeriksaan kualitas sampel awal bersama QC.', tone: 'blue' },
-          { id: 'cls', code: '06', title: 'Close', shortDesc: 'Dokumentasi log', detail: 'Riwayat kerusakan, part diganti, durasi henti, dan catatan pencegahan disimpan ke histori.', tone: 'green' },
-        ]}
-      />
+      <div className="space-y-4">
+        {/* Conceptual Technician Diagnosis Strip */}
+        <div className="grid gap-3 rounded-xl border border-border-subtle bg-slate-50/80 p-3.5 text-xs dark:bg-slate-900/60 sm:grid-cols-[auto_1fr] sm:items-center">
+          <div className="flex items-center justify-center gap-2 rounded-lg border border-border-subtle bg-[#f4f6f9] p-2 dark:bg-slate-950">
+            <img
+              src={INDUSTRIAL_ASSETS.plcPanel3d}
+              alt="Panel kontrol PLC sebagai objek diagnosis teknisi berwenang"
+              loading="lazy"
+              decoding="async"
+              className="h-20 w-24 rounded object-contain"
+            />
+          </div>
+          <div className="space-y-1">
+            <p className="font-mono text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">
+              Gambaran Konseptual Aktivitas Teknisi Berwenang
+            </p>
+            <p className="font-semibold text-heading">Diagnosis Aman Berbasis Fakta &amp; Panel Terisolasi</p>
+            <p className="leading-relaxed text-body">
+              Teknisi mengenakan APD lengkap (helm, kacamata keselamatan, sarung tangan sesuai bahaya) memeriksa LED status input/output PLC, terminal kabel, dan kode alarm sebelum mengganti atau menyetel komponen. Intern PE mengamati kronologi dari luar garis aman.
+            </p>
+          </div>
+        </div>
+
+        <ProcessFlowDiagram
+          steps={[
+            { id: 'det', code: '01', title: 'Problem Detected', shortDesc: 'Gejala / henti', detail: 'Operator atau sensor mendeteksi gangguan, menghentikan mesin secara aman, dan melapor ke leader.', tone: 'red' },
+            { id: 'wo', code: '02', title: 'Work Order', shortDesc: 'Catat Asset & gejala', detail: 'Permintaan kerja resmi dibuka lengkap dengan ID mesin, jam kejadian, dan prioritas.', tone: 'blue' },
+            { id: 'diag', code: '03', title: 'Diagnosis', shortDesc: 'Cek fakta & LOTO', detail: 'Teknisi berwenang menerapkan pengamanan energi bila perlu lalu mencari penyebab kerusakan.', tone: 'amber' },
+            { id: 'rep', code: '04', title: 'Repair', shortDesc: 'Ganti/setel part', detail: 'Perbaikan dilakukan teknisi berwenang menggunakan suku cadang yang sesuai spesifikasi.', tone: 'amber' },
+            { id: 'ver', code: '05', title: 'Verification', shortDesc: 'Uji jalan aman', detail: 'Guard ditutup kembali, dilakukan uji operasi dan pemeriksaan kualitas sampel awal bersama QC.', tone: 'blue' },
+            { id: 'cls', code: '06', title: 'Close', shortDesc: 'Dokumentasi log', detail: 'Riwayat kerusakan, part diganti, durasi henti, dan catatan pencegahan disimpan ke histori.', tone: 'green' },
+          ]}
+        />
+      </div>
     </VisualFrame>
   );
 }
 
 /**
- * m04-l09 — Maintenance Schedule Calendar + Work Order Lifecycle
+ * m04-l09 — Industrial CMMS Work Order Management Interface + Weekly Maintenance Calendar
  */
 export function MaintenanceScheduleWoVisual() {
-  const calendar = [
-    { day: 'Sen', items: [{ id: 'WO-101', t: 'PM Conveyor A', cls: 'bg-emerald-600' }] },
-    { day: 'Sel', items: [{ id: 'WO-102', t: 'CM Sensor Pintu', cls: 'bg-amber-500' }] },
-    { day: 'Rab', items: [{ id: 'WO-103', t: 'OVERDUE: Seal Press', cls: 'bg-red-600' }] },
-    { day: 'Kam', items: [{ id: 'WO-104', t: 'PM Compressor', cls: 'bg-emerald-600' }] },
-    { day: 'Jum', items: [{ id: 'WO-105', t: 'PM Jig Foaming', cls: 'bg-emerald-600' }] },
+  const [filter, setFilter] = useState<'all' | 'PM' | 'CM' | 'overdue'>('all');
+  const woRows = [
+    { id: 'WO-101', day: 'Sen', asset: 'CONV-LINE-A', type: 'PM', task: 'Inspeksi belt & tension', status: 'Scheduled', cls: 'bg-emerald-600' },
+    { id: 'WO-102', day: 'Sel', asset: 'DOOR-JIG-02', type: 'CM', task: 'Cek bracket sensor pintu', status: 'In Progress', cls: 'bg-amber-500' },
+    { id: 'WO-103', day: 'Rab', asset: 'PRESS-01', type: 'CM', task: 'Ganti seal hidrolik bocor', status: 'OVERDUE', cls: 'bg-red-600' },
+    { id: 'WO-104', day: 'Kam', asset: 'AIR-COMP-01', type: 'PM', task: 'Drain kondensat FRL & cek gauge', status: 'Scheduled', cls: 'bg-emerald-600' },
+    { id: 'WO-105', day: 'Jum', asset: 'FOAM-JIG-01', type: 'PM', task: 'Verifikasi clamp & pembersihan nozzle', status: 'Planned', cls: 'bg-emerald-600' },
   ];
+
+  const visible = woRows.filter((r) =>
+    filter === 'all' ? true : filter === 'overdue' ? r.status === 'OVERDUE' : r.type === filter,
+  );
 
   return (
     <VisualFrame
-      title="Kalender Maintenance Mingguan & Siklus Hidup Work Order (Sintetis)"
-      subtitle="Menghubungkan perencanaan jadwal mingguan dengan pemantauan status dan aging backlog Work Order."
-      visualType="Schedule Calendar · Lifecycle Diagram"
+      title="Antarmuka Kalender Maintenance & Manajemen Work Order (CMMS Demo)"
+      subtitle="Contoh tampilan pengelolaan jadwal perawatan mingguan dan tabel Work Order yang menyerupai sistem industri."
+      visualType="CMMS Calendar · Work Order UI"
+      conceptualBadge="Data Sintetis · Demo CMMS"
       relationshipNote="WO berstatus Overdue atau Waiting Part harus disorot pada koordinasi mingguan agar tidak berubah menjadi breakdown mendadak."
+      controls={
+        <div className="flex flex-wrap gap-1">
+          {([
+            ['all', 'Semua'],
+            ['PM', 'PM'],
+            ['CM', 'CM'],
+            ['overdue', 'Overdue'],
+          ] as const).map(([id, lbl]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setFilter(id)}
+              aria-pressed={filter === id}
+              className={`rounded border px-2 py-1 font-mono text-[10px] font-medium ${filter === id ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'}`}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+      }
     >
       <div className="space-y-4">
+        {/* Industrial Calendar Strip */}
         <div className="grid gap-2 sm:grid-cols-5">
-          {calendar.map((c) => (
-            <div key={c.day} className="rounded-lg border border-border-subtle bg-surface-muted/40 p-2.5">
-              <p className="font-mono text-[10px] font-bold uppercase text-muted">{c.day}</p>
-              {c.items.map((it) => (
-                <div key={it.id} className="mt-1.5 rounded-md border border-border-subtle bg-surface p-2 text-[11px]">
-                  <span className={`inline-block rounded px-1.5 py-0.5 font-mono text-[9px] font-bold text-white ${it.cls}`}>
-                    {it.id}
-                  </span>
-                  <p className="mt-1 font-medium text-heading">{it.t}</p>
-                </div>
-              ))}
+          {woRows.map((c) => (
+            <div key={c.id} className="rounded-lg border border-border-subtle bg-surface-muted/40 p-2.5">
+              <div className="flex items-center justify-between">
+                <p className="font-mono text-[10px] font-bold uppercase text-muted">{c.day}</p>
+                <span className="font-mono text-[9px] text-muted">{c.type}</span>
+              </div>
+              <div className="mt-1.5 rounded-md border border-border-subtle bg-surface p-2 text-[11px]">
+                <span className={`inline-block rounded px-1.5 py-0.5 font-mono text-[9px] font-bold text-white ${c.cls}`}>
+                  {c.id}
+                </span>
+                <p className="mt-1 font-medium text-heading">{c.task}</p>
+                <p className="font-mono text-[9px] text-muted">{c.asset}</p>
+              </div>
             </div>
           ))}
+        </div>
+
+        {/* Realistic CMMS Work Order Table */}
+        <div className="overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+          <table className="w-full min-w-[560px] text-left text-xs">
+            <thead className="border-b border-border-subtle bg-surface-muted/70 font-mono text-[10px] uppercase text-muted">
+              <tr>
+                <th className="px-3 py-2">WO ID</th>
+                <th className="px-3 py-2">Asset ID</th>
+                <th className="px-3 py-2">Tipe</th>
+                <th className="px-3 py-2">Deskripsi Pekerjaan</th>
+                <th className="px-3 py-2">Hari</th>
+                <th className="px-3 py-2">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-subtle">
+              {visible.map((r) => (
+                <tr key={r.id} className="hover:bg-surface-hover/60">
+                  <td className="px-3 py-2 font-mono font-bold text-heading">{r.id}</td>
+                  <td className="px-3 py-2 font-mono text-muted">{r.asset}</td>
+                  <td className="px-3 py-2 font-mono">{r.type}</td>
+                  <td className="px-3 py-2 text-body">{r.task}</td>
+                  <td className="px-3 py-2">{r.day}</td>
+                  <td className="px-3 py-2">
+                    <span className={`inline-flex rounded px-2 py-0.5 font-mono text-[9.5px] font-bold text-white ${r.cls}`}>
+                      {r.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
         <WorkOrderLifecycleDiagram />
@@ -187,7 +291,7 @@ export function MtbfMttrTimelineVisual() {
           </svg>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3 text-center text-xs">
+        <div className="grid gap-3 text-center text-xs sm:grid-cols-3">
           <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 dark:border-emerald-900 dark:bg-emerald-950/25">
             <p className="font-mono text-[10px] text-muted">MTBF (Operating ÷ Failures)</p>
             <p className="mt-1 font-mono text-lg font-bold text-heading tabular-nums">
@@ -237,14 +341,14 @@ export function MaintenanceDocumentationFlowVisual() {
 }
 
 /**
- * m04-l12 — LOTO Conceptual Diagram (Energy Sources, Isolation Point, Padlock & Tag)
+ * m04-l12 — LOTO 3D-Shaded Industrial Disconnect Switch, Lockout Hasp, Padlock & Danger Tag
  */
 export function LotoIsolationVisual() {
   return (
     <VisualFrame
-      title="Konsep Isolasi Energi & Lockout/Tagout (LOTO)"
-      subtitle="Memvisualisasikan sumber energi berbahaya, titik isolasi (isolation point), serta perangkat penguncian gembok dan tag."
-      visualType="Safety Conceptual Illustration"
+      title="Konsep Fisik Isolasi Energi & Lockout/Tagout (LOTO)"
+      subtitle="Visualisasi disconnect switch listrik, katup pneumatik, pengunci hasp + gembok keselamatan, dan tag peringatan."
+      visualType="3D-Shaded Safety Illustration"
       conceptualBadge="Edukasi Konseptual · Bukan Instruksi LOTO Mandiri"
       relationshipNote="Tombol Emergency Stop TIDAK menggantikan isolasi fisik energi. Pelaksanaan LOTO di pabrik hanya dilakukan personel berwenang (authorized personnel)."
     >
@@ -256,51 +360,63 @@ export function LotoIsolationVisual() {
           </span>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-border-subtle bg-[#0F172A] p-3">
-          <svg viewBox="0 0 760 205" className="h-auto w-full min-w-[580px]" role="img" aria-label="Ilustrasi sumber energi, isolation point, padlock dan tag LOTO">
-            {/* Energy Sources */}
-            <rect x="18" y="34" width="150" height="118" rx="8" fill="#450A0A" stroke="#DC2626" strokeWidth="1.6" />
-            <text x="93" y="56" textAnchor="middle" fill="#FCA5A5" fontSize="9.5" fontFamily="monospace" fontWeight="700">SUMBER ENERGI</text>
-            {['Listrik (Motor/Panel)', 'Pneumatik (Udara)', 'Hidrolik (Oli)', 'Mekanis / Pegas', 'Termal / Kimia'].map((e, i) => (
-              <text key={e} x="93" y={76 + i * 15} textAnchor="middle" fill="#FEE2E2" fontSize="9">{e}</text>
-            ))}
+        <InteractiveVisualViewport title="Ilustrasi Fisik LOTO Disconnect & Padlock" hasLabelToggle={false} surfaceClassName="bg-[#0F172A]">
+          {() => (
+            <svg viewBox="0 0 760 225" className="h-auto w-full p-1 sm:p-2" role="img" aria-label="Ilustrasi 3D disconnect switch, isolation valve, lockout hasp, padlock dan danger tag LOTO">
+              <IndustrialSvgDefs prefix="loto" />
+              {/* Energy Sources */}
+              <rect x="16" y="34" width="148" height="126" rx="8" fill="#450a0a" stroke="#dc2626" strokeWidth="1.8" />
+              <text x="90" y="56" textAnchor="middle" fill="#fca5a5" fontSize="9.5" fontFamily="monospace" fontWeight="700">SUMBER ENERGI</text>
+              {['Listrik (Panel 380V*)', 'Pneumatik (Udara)', 'Hidrolik (Oli)', 'Mekanis / Pegas', 'Termal / Kimia'].map((e, i) => (
+                <text key={e} x="90" y={78 + i * 16} textAnchor="middle" fill="#fee2e2" fontSize="9">{e}</text>
+              ))}
 
-            {/* Energy path -> blocked */}
-            <line x1="168" y1="93" x2="262" y2="93" stroke="#EF4444" strokeWidth="4" className="anim-flow-fast" />
+              <line x1="164" y1="97" x2="224" y2="97" stroke="#ef4444" strokeWidth="4.5" className="anim-flow-fast" />
 
-            {/* Isolation Point */}
-            <rect x="262" y="34" width="166" height="118" rx="8" fill="#1E293B" stroke="#F59E0B" strokeWidth="2" />
-            <text x="345" y="56" textAnchor="middle" fill="#FDE68A" fontSize="9.5" fontFamily="monospace" fontWeight="700">ISOLATION POINT</text>
-            <text x="345" y="74" textAnchor="middle" fill="#CBD5E1" fontSize="9">Disconnect Switch / Valve</text>
-            {/* Switch open visual */}
-            <line x1="292" y1="108" x2="328" y2="108" stroke="#94A3B8" strokeWidth="3.5" />
-            <line x1="328" y1="108" x2="362" y2="86" stroke="#F59E0B" strokeWidth="3.5" />
-            <line x1="364" y1="108" x2="400" y2="108" stroke="#94A3B8" strokeWidth="3.5" />
-            <text x="345" y="132" textAnchor="middle" fill="#FCD34D" fontSize="8.5" fontFamily="monospace">POSISI TERPUTUS (OFF)</text>
+              {/* Realistic Metal Disconnect Box */}
+              <g filter="url(#loto-shadow)">
+                <rect x="224" y="28" width="146" height="138" rx="8" fill="url(#loto-steel)" stroke="#334155" strokeWidth="2" />
+                <rect x="236" y="40" width="122" height="114" rx="4" fill="#cbd5e1" stroke="#64748b" strokeWidth="1.2" />
+                {/* Red/Yellow rotary disconnect handle turned OFF */}
+                <rect x="272" y="64" width="50" height="50" rx="6" fill="#facc15" stroke="#854d0e" strokeWidth="1.5" />
+                <rect x="279" y="83" width="36" height="12" rx="2" fill="#dc2626" />
+                <text x="297" y="138" textAnchor="middle" fill="#0f172a" fontSize="9" fontFamily="monospace" fontWeight="700">DISCONNECT OFF</text>
+              </g>
 
-            {/* Lock & Tag attached */}
-            <line x1="428" y1="93" x2="478" y2="93" stroke="#475569" strokeWidth="3" strokeDasharray="5 4" />
-            <rect x="478" y="34" width="128" height="118" rx="8" fill="#132036" stroke="#2563EB" strokeWidth="2" />
-            {/* Padlock icon */}
-            <path d="M522 82 V70 A12 12 0 0 1 546 70 V82" fill="none" stroke="#FDE68A" strokeWidth="4" />
-            <rect x="514" y="82" width="40" height="32" rx="5" fill="#DC2626" stroke="#FEE2E2" strokeWidth="1.2" />
-            <text x="534" y="102" textAnchor="middle" fill="#FFFFFF" fontSize="7.5" fontFamily="monospace" fontWeight="700">LOCK</text>
-            <rect x="562" y="76" width="30" height="44" rx="3" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1.2" />
-            <text x="577" y="96" textAnchor="middle" fill="#78350F" fontSize="7" fontFamily="monospace" fontWeight="700">TAG</text>
-            <text x="542" y="136" textAnchor="middle" fill="#93C5FD" fontSize="8.5" fontFamily="monospace">1 Orang = 1 Gembok</text>
+              {/* Lockout Hasp + Red Safety Padlock + Danger Tag */}
+              <line x1="370" y1="97" x2="432" y2="97" stroke="#475569" strokeWidth="3.5" strokeDasharray="5 4" />
+              <g filter="url(#loto-shadow)">
+                <rect x="432" y="28" width="166" height="138" rx="8" fill="#132036" stroke="#2563eb" strokeWidth="2" />
+                {/* Hasp jaws */}
+                <circle cx="482" cy="70" r="14" fill="none" stroke="#cbd5e1" strokeWidth="4" />
+                {/* Shackle + Red safety padlock */}
+                <path d="M470 96 V82 A12 12 0 0 1 494 82 V96" fill="none" stroke="url(#loto-chrome)" strokeWidth="4.5" />
+                <rect x="462" y="96" width="40" height="36" rx="5" fill="#dc2626" stroke="#fecaca" strokeWidth="1.4" />
+                <circle cx="482" cy="112" r="3" fill="#0f172a" />
+                <rect x="480" y="114" width="4" height="7" fill="#0f172a" />
+                {/* White/Red/Yellow Danger Tagout Card */}
+                <rect x="524" y="64" width="54" height="68" rx="4" fill="#ffffff" stroke="#dc2626" strokeWidth="2" />
+                <rect x="524" y="64" width="54" height="18" rx="2" fill="#dc2626" />
+                <text x="551" y="76" textAnchor="middle" fill="#ffffff" fontSize="7.5" fontFamily="monospace" fontWeight="700">DANGER</text>
+                <line x1="532" y1="94" x2="570" y2="94" stroke="#94a3b8" strokeWidth="2" />
+                <line x1="532" y1="104" x2="570" y2="104" stroke="#94a3b8" strokeWidth="2" />
+                <line x1="532" y1="114" x2="562" y2="114" stroke="#94a3b8" strokeWidth="2" />
+                <text x="515" y="152" textAnchor="middle" fill="#93c5fd" fontSize="8.5" fontFamily="monospace" fontWeight="700">1 Orang = 1 Gembok</text>
+              </g>
 
-            {/* Safe Machine */}
-            <line x1="606" y1="93" x2="634" y2="93" stroke="#10B981" strokeWidth="3" strokeDasharray="4 3" />
-            <rect x="634" y="48" width="108" height="90" rx="8" fill="#064E3B" stroke="#10B981" strokeWidth="1.8" />
-            <text x="688" y="86" textAnchor="middle" fill="#D1FAE5" fontSize="10" fontWeight="700">MESIN</text>
-            <text x="688" y="102" textAnchor="middle" fill="#6EE7B7" fontSize="9.5" fontFamily="monospace">ZERO ENERGY</text>
-            <text x="688" y="118" textAnchor="middle" fill="#A7F3D0" fontSize="8">(Terverifikasi)</text>
+              {/* Verified Zero Energy State */}
+              <line x1="598" y1="97" x2="628" y2="97" stroke="#10b981" strokeWidth="3.5" strokeDasharray="4 3" />
+              <rect x="628" y="42" width="116" height="110" rx="8" fill="#064e3b" stroke="#10b981" strokeWidth="2" />
+              <text x="686" y="84" textAnchor="middle" fill="#d1fae5" fontSize="11" fontWeight="700">MESIN</text>
+              <text x="686" y="102" textAnchor="middle" fill="#6ee7b7" fontSize="10" fontFamily="monospace" fontWeight="700">ZERO ENERGY</text>
+              <text x="686" y="122" textAnchor="middle" fill="#a7f3d0" fontSize="8">(Terverifikasi)</text>
 
-            <text x="380" y="182" textAnchor="middle" fill="#CBD5E1" fontSize="9.5" fontFamily="monospace">
-              6 Tahap Konseptual: 1. Persiapan → 2. Shutdown → 3. Isolasi → 4. Lock &amp; Tag → 5. Buang Energi Sisa → 6. Verifikasi Try-Out
-            </text>
-          </svg>
-        </div>
+              <text x="380" y="198" textAnchor="middle" fill="#cbd5e1" fontSize="9.5" fontFamily="monospace">
+                6 Tahap Konseptual: 1. Persiapan → 2. Shutdown → 3. Isolasi → 4. Lock &amp; Tag → 5. Buang Energi Sisa → 6. Verifikasi Try-Out
+              </text>
+            </svg>
+          )}
+        </InteractiveVisualViewport>
       </div>
     </VisualFrame>
   );

@@ -23,8 +23,8 @@ export function ModuleDetailHeader({ module, summary }: ModuleDetailHeaderProps)
 
   return (
     <section className="overflow-hidden rounded-xl border border-border-subtle bg-surface">
-      <div className="grid lg:grid-cols-[1fr_320px]">
-        <div className="p-6 sm:p-8">
+      <div className="grid lg:grid-cols-[1fr_280px] xl:grid-cols-[1fr_320px]">
+        <div className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="rounded-md bg-[#0F172A] px-2.5 py-0.5 font-mono text-xs font-semibold text-white dark:bg-[#2563EB]">
               MODUL {module.number}
@@ -36,15 +36,15 @@ export function ModuleDetailHeader({ module, summary }: ModuleDetailHeaderProps)
             />
           </div>
 
-          <h2 className="mt-4 text-2xl font-bold tracking-tight text-heading sm:text-3xl">
+          <h2 className="mt-3 text-2xl font-bold tracking-tight text-heading sm:text-3xl">
             {module.title}
           </h2>
 
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-body sm:text-base">
+          <p className="mt-2.5 text-sm leading-relaxed text-body sm:text-[15px]">
             {module.overview}
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
             <span className="inline-flex items-center gap-1.5">
               <Layers className="h-4 w-4" />
               {module.topicCount} {summary.hasFullContent ? 'materi lengkap' : 'topik rencana'}
@@ -55,7 +55,7 @@ export function ModuleDetailHeader({ module, summary }: ModuleDetailHeaderProps)
             </span>
           </div>
 
-          <div className="mt-5 max-w-md space-y-1.5">
+          <div className="mt-4 max-w-lg space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-heading">
                 {summary.hasFullContent
@@ -78,7 +78,7 @@ export function ModuleDetailHeader({ module, summary }: ModuleDetailHeaderProps)
             />
           </div>
 
-          <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-border-subtle bg-surface-muted/60 px-3.5 py-2.5 text-xs leading-relaxed text-body">
+          <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-border-subtle bg-surface-muted/60 px-3.5 py-2 text-xs leading-relaxed text-body">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#06B6D4]" />
             <span>{module.statusNote}</span>
           </div>

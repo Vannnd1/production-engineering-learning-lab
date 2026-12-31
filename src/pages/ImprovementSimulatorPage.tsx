@@ -16,7 +16,9 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Legend,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -355,13 +357,20 @@ export function ImprovementSimulatorPage() {
   }
 
   // --- ACTIVE 7-STEP SCENARIO ---
+  // Normalize to relative % change vs baseline so mixed units (dtk, %, unit) never squash small bars
   const chartData =
     simOutcome?.valid
-      ? simOutcome.before.map((b, i) => ({
-          name: b.label,
-          Before: Number((b.value ?? 0).toFixed(1)),
-          After: Number((simOutcome.after[i]?.value ?? 0).toFixed(1)),
-        }))
+      ? simOutcome.before.map((b, i) => {
+          const afterVal = simOutcome.after[i]?.value ?? null;
+          const delta = computeKpiDelta(b.value, afterVal);
+          return {
+            name: b.label,
+            changePct: delta.percent !== null ? Number(delta.percent.toFixed(1)) : 0,
+            unit: b.unit,
+            beforeText: `${b.value !== null ? b.value.toFixed(1) : '—'} ${b.unit}`,
+            afterText: `${afterVal !== null ? afterVal.toFixed(1) : '—'} ${b.unit}`,
+          };
+        })
       : [];
 
   return (
@@ -758,18 +767,35 @@ export function ImprovementSimulatorPage() {
             />
           </div>
 
-          <div className="h-60 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
-                <XAxis dataKey="name" tick={{ fill: axisColor, fontSize: 10 }} />
-                <YAxis tick={{ fill: axisColor, fontSize: 11 }} />
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="Before" fill="#94A3B8" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                <Bar dataKey="After" fill="#2563EB" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="space-y-1">
+            <p className="font-mono text-[10px] uppercase text-muted">
+              Perubahan Relatif KPI (%) dari Baseline (angka asli tercantum pada tabel di bawah)
+            </p>
+            <div className="h-60 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 8, right: 12, left: -8, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
+                  <XAxis dataKey="name" interval={0} tick={{ fill: axisColor, fontSize: 9.5 }} />
+                  <YAxis unit="%" tick={{ fill: axisColor, fontSize: 10.5 }} />
+                  <ReferenceLine y={0} stroke={axisColor} strokeWidth={1.2} />
+                  <Tooltip
+                    formatter={(val: number, _name, item) => [
+                      `${val > 0 ? '+' : ''}${val}% (${item.payload.beforeText} → ${item.payload.afterText})`,
+                      'Perubahan',
+                    ]}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                  <Bar dataKey="changePct" name="Perubahan dari Baseline (%)" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+                    {chartData.map((entry) => (
+                      <Cell
+                        key={entry.name}
+                        fill={entry.changePct === 0 ? '#94A3B8' : entry.changePct > 0 ? '#2563EB' : '#06B6D4'}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
 
           <div className="overflow-x-auto rounded-lg border border-border-subtle">

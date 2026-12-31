@@ -1,4 +1,5 @@
 import type { ComponentSpec } from '../../components/visuals';
+import { INDUSTRIAL_ASSETS, MANUFACTURER_REFS } from './industrialAssets';
 
 export const FRIDGE_COMPONENT_SPECS: ComponentSpec[] = [
   {
@@ -18,6 +19,12 @@ export const FRIDGE_COMPONENT_SPECS: ComponentSpec[] = [
       'Getaran berlebih jika dudukan karet kendur, bunyi abnormal, panas berlebih (overheat), atau sambungan pipa retak akibat tegangan mekanis.',
     peRelevance:
       'Menjadi fokus pada stasiun Final Assembly dan pengujian kebisingan, arus listrik, serta kebocoran. Data reject & waktu siklus pemasangan dipantau PE.',
+    referenceImage: {
+      src: INDUSTRIAL_ASSETS.compressorCutaway,
+      alt: 'Cutaway internal hermetic compressor kulkas',
+      caption: 'Potongan internal hermetic compressor: stator tembaga, rotor, poros engkol, piston, katup buluh (reed valve), dan pegas peredam.',
+    },
+    officialReference: MANUFACTURER_REFS.panasonicFridge,
   },
   {
     id: 'condenser',
@@ -90,6 +97,7 @@ export const FRIDGE_COMPONENT_SPECS: ComponentSpec[] = [
       'Kebocoran pada sambungan brazing/flare, pipa tergores/penyok, atau kelelahan getaran jangka panjang.',
     peRelevance:
       'Panasonic Global secara publik mendokumentasikan pengujian ketahanan pipa tembaga (Copper Pipe Durability) sebagai bagian jaminan kualitas.',
+    officialReference: MANUFACTURER_REFS.panasonicTest,
   },
   {
     id: 'thermostat',
@@ -180,6 +188,12 @@ export const FRIDGE_COMPONENT_SPECS: ComponentSpec[] = [
       'Rongga udara (void), distribusi tidak merata, densitas rendah, atau dinding menggelembung jika tekanan/jig tidak terkendali.',
     peRelevance:
       'Cacat foaming bersifat tersembunyi (hidden defect) sehingga pengawasan parameter oleh personel berwenang & inspeksi visual/berat sangat penting bagi PE.',
+    referenceImage: {
+      src: INDUSTRIAL_ASSETS.fridgeCutaway,
+      alt: 'Penampang 3D kulkas menunjukkan lapisan busa PU di kabinet dan pintu',
+      caption: 'Lapisan insulasi busa polyurethane (kuning krem) mengisi rapat rongga di antara outer steel cabinet dan inner liner serta rongga pintu.',
+    },
+    officialReference: MANUFACTURER_REFS.panasonicFridge,
   },
 ];
 

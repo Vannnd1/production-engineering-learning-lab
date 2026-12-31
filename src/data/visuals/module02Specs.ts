@@ -1,4 +1,5 @@
 import type { ComponentSpec } from '../../components/visuals';
+import { INDUSTRIAL_ASSETS, MANUFACTURER_REFS } from './industrialAssets';
 
 export const MACHINE_ANATOMY_SPECS: ComponentSpec[] = [
   {
@@ -72,6 +73,8 @@ export interface DeviceCatalogSpec {
   principle: string;
   exampleUse: string;
   peCheck: string;
+  referenceImage?: string;
+  officialReference?: { label: string; org: string; url: string; note: string };
 }
 
 export const SENSOR_ACTUATOR_DEVICES: DeviceCatalogSpec[] = [
@@ -134,6 +137,8 @@ export const SENSOR_ACTUATOR_DEVICES: DeviceCatalogSpec[] = [
     principle: 'Fluida bertekanan mendorong piston maju atau mundur di dalam tabung silinder.',
     exampleUse: 'Mendorong stopper conveyor, menjepit panel di jig, atau mengangkat meja kecil.',
     peCheck: 'Cek keseragaman waktu langkah dan indikasi kebocoran udara/oli.',
+    referenceImage: INDUSTRIAL_ASSETS.hydraulicSystem3d,
+    officialReference: MANUFACTURER_REFS.festoPneumatic,
   },
   {
     id: 'motor',
@@ -144,6 +149,8 @@ export const SENSOR_ACTUATOR_DEVICES: DeviceCatalogSpec[] = [
     principle: 'Energi listrik menghasilkan medan magnet putar yang memutar rotor dan poros beban.',
     exampleUse: 'Menggerakkan belt conveyor perakitan, kipas sirkulasi, dan pompa hidrolik.',
     peCheck: 'Amati bunyi bearing, panas bodi motor, dan kestabilan kecepatan conveyor.',
+    referenceImage: INDUSTRIAL_ASSETS.electricMotorCutaway,
+    officialReference: MANUFACTURER_REFS.abbMotor,
   },
   {
     id: 'solenoid',
@@ -154,5 +161,7 @@ export const SENSOR_ACTUATOR_DEVICES: DeviceCatalogSpec[] = [
     principle: 'Kumparan listrik (coil) menggeser spool katup untuk mengarahkan aliran udara/oli ke port kerja.',
     exampleUse: 'Mengaktifkan perpanjangan/penarikan silinder berdasarkan sinyal output PLC.',
     peCheck: 'Periksa lampu indikator coil & suara klik katup saat troubleshooting bersama teknisi.',
+    referenceImage: INDUSTRIAL_ASSETS.hydraulicSystem3d,
+    officialReference: MANUFACTURER_REFS.smcPneumatic,
   },
 ];
