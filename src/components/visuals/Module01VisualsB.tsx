@@ -1213,7 +1213,7 @@ const DOOR_STATION_HOTSPOTS: HotspotPin[] = [
   { id: 'door-foam', label: 'Injeksi Busa PU', shortCode: '2', xPct: 39, yPct: 46, tone: 'amber', labelAlign: 'bottom' },
   { id: 'door-cap', label: 'Door Cap & Pin Engsel', shortCode: '3', xPct: 57, yPct: 47, tone: 'green', labelAlign: 'bottom' },
   { id: 'door-liner', label: 'Inner Door (Menghadap Atas)', shortCode: '4', xPct: 71, yPct: 34, tone: 'blue', labelAlign: 'top' },
-  { id: 'door-gasket', label: 'Pasang Gasket + Roller', shortCode: '5', xPct: 77, yPct: 42, tone: 'slate', labelAlign: 'right' },
+  { id: 'door-gasket', label: 'Pasang Gasket + Roller', shortCode: '5', xPct: 77, yPct: 42, tone: 'slate', labelAlign: 'bottom' },
 ];
 
 /**
