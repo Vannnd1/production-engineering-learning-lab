@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -41,24 +41,45 @@ export function LessonContentView({
     [lesson, content],
   );
 
-  const [slideIndex, setSlideIndex] = useState(0);
-  const [outlineOpen, setOutlineOpen] = useState(false);
+  const [deckState, setDeckState] = useState(() => ({
+    lessonId: lesson.id,
+    index: 0,
+    outlineOpen: false,
+  }));
   const deckTopRef = useRef<HTMLElement | null>(null);
   const outlineRef = useRef<HTMLDivElement | null>(null);
+  const outlinePanelId = useId();
 
-  useEffect(() => {
-    setSlideIndex(0);
-    setOutlineOpen(false);
-  }, [lesson.id]);
-
-  const safeIndex = clampSlideIndex(slideIndex, slides.length);
+  const rawIndex = deckState.lessonId === lesson.id ? deckState.index : 0;
+  const outlineOpen =
+    deckState.lessonId === lesson.id ? deckState.outlineOpen : false;
+  const safeIndex = clampSlideIndex(rawIndex, slides.length);
   const currentSlide = slides[safeIndex];
+
+  const setOutlineOpen = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      setDeckState((prev) => {
+        const prevOpen = prev.lessonId === lesson.id ? prev.outlineOpen : false;
+        const prevIndex = prev.lessonId === lesson.id ? prev.index : 0;
+        const resolvedOpen = typeof next === 'function' ? next(prevOpen) : next;
+        return {
+          lessonId: lesson.id,
+          index: prevIndex,
+          outlineOpen: resolvedOpen,
+        };
+      });
+    },
+    [lesson.id],
+  );
 
   const goToSlide = useCallback(
     (nextIdx: number) => {
       const clamped = clampSlideIndex(nextIdx, slides.length);
-      setSlideIndex(clamped);
-      setOutlineOpen(false);
+      setDeckState({
+        lessonId: lesson.id,
+        index: clamped,
+        outlineOpen: false,
+      });
 
       const deckEl = deckTopRef.current;
       if (deckEl) {
@@ -68,7 +89,7 @@ export function LessonContentView({
         }
       }
     },
-    [slides.length],
+    [lesson.id, slides.length],
   );
 
   useEffect(() => {
@@ -102,7 +123,7 @@ export function LessonContentView({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToSlide, outlineOpen, safeIndex, slides.length]);
+  }, [goToSlide, outlineOpen, safeIndex, setOutlineOpen, slides.length]);
 
   useEffect(() => {
     if (!outlineOpen) return;
@@ -119,7 +140,7 @@ export function LessonContentView({
 
     document.addEventListener('mousedown', handlePointerDown);
     return () => document.removeEventListener('mousedown', handlePointerDown);
-  }, [outlineOpen]);
+  }, [outlineOpen, setOutlineOpen]);
 
   if (!currentSlide) {
     return null;
@@ -154,7 +175,7 @@ export function LessonContentView({
               <button
                 type="button"
                 aria-expanded={outlineOpen}
-                aria-haspopup="true"
+                aria-controls={outlinePanelId}
                 onClick={() => setOutlineOpen((open) => !open)}
                 className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors active:scale-[0.98] ${
                   outlineOpen
@@ -167,8 +188,8 @@ export function LessonContentView({
               </button>
 
               {outlineOpen && (
-                <div
-                  role="menu"
+                <nav
+                  id={outlinePanelId}
                   aria-label="Daftar slide materi"
                   className="absolute left-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-2.5rem)] rounded-xl border border-border-subtle bg-surface p-2 shadow-lg sm:left-auto sm:right-0 sm:w-80"
                 >
@@ -182,7 +203,6 @@ export function LessonContentView({
                         <li key={s.id}>
                           <button
                             type="button"
-                            role="menuitem"
                             aria-current={active ? 'step' : undefined}
                             onClick={() => goToSlide(idx)}
                             className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
@@ -208,7 +228,7 @@ export function LessonContentView({
                       );
                     })}
                   </ol>
-                </div>
+                </nav>
               )}
             </div>
 
