@@ -36,7 +36,7 @@ export function InteractiveComponentDiagram({
               aria-pressed={active}
               className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                 active
-                  ? 'border-blue-600 bg-blue-600 text-white'
+                  ? 'border-brand-solid bg-brand-solid text-white'
                   : 'border-border-subtle bg-surface text-body hover:bg-surface-hover hover:text-heading'
               }`}
             >

@@ -297,7 +297,7 @@ export function VacuumFormingDiagram() {
             aria-pressed={step === s.id}
             className={`rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-colors ${
               step === s.id
-                ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                ? 'border-brand bg-brand-solid text-white'
                 : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
             }`}
           >

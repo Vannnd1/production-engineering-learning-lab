@@ -1,8 +1,8 @@
 import { Fragment, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, Menu, Moon, Search, Sun } from 'lucide-react';
+import { getLevelBySlug } from '../../data/learningPath';
 import { getLessonById } from '../../data/lessons';
-import { getModuleBySlug } from '../../data/modules';
 import { usePreferences } from '../../hooks/usePreferences';
 import { GlobalSearchModal } from './GlobalSearchModal';
 
@@ -19,249 +19,193 @@ interface HeaderMeta {
 function getHeaderMeta(pathname: string): HeaderMeta {
   if (pathname === '/') {
     return {
-      title: 'Beranda',
-      breadcrumbs: [{ label: 'PE Learning Lab', to: '/' }, { label: 'Beranda' }],
+      title: 'Dashboard',
+      breadcrumbs: [{ label: 'PE Learning Lab', to: '/' }, { label: 'Dashboard' }],
     };
   }
-  if (pathname === '/modules') {
+  if (pathname === '/learn') {
     return {
-      title: 'Modul Belajar',
-      breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'Modul Belajar' }],
+      title: 'Learning Path',
+      breadcrumbs: [{ label: 'Dashboard', to: '/' }, { label: 'Learning Path' }],
     };
   }
-  if (pathname.startsWith('/modules/')) {
-    const segments = pathname.replace('/modules/', '').split('/').filter(Boolean);
-    const slug = segments[0];
+  if (pathname.startsWith('/learn/')) {
+    const segments = pathname.replace('/learn/', '').split('/').filter(Boolean);
+    const levelSlug = segments[0];
     const lessonId = segments[1];
-    const mod = getModuleBySlug(slug);
+    const level = levelSlug ? getLevelBySlug(levelSlug) : undefined;
     const lesson = lessonId ? getLessonById(lessonId) : undefined;
 
-    if (mod && lesson) {
+    if (level && lesson) {
       return {
-        title: `Materi ${lesson.code}`,
+        title: `Lesson ${lesson.code}`,
         breadcrumbs: [
-          { label: 'Beranda', to: '/' },
-          { label: 'Modul', to: '/modules' },
-          { label: `Modul ${mod.number}`, to: `/modules/${mod.slug}` },
+          { label: 'Dashboard', to: '/' },
+          { label: 'Learning Path', to: '/learn' },
+          { label: `Level ${level.number}`, to: `/learn/${level.slug}` },
           { label: lesson.title },
         ],
       };
     }
 
     return {
-      title: mod ? `Modul ${mod.number}` : 'Detail Modul',
+      title: level ? `Level ${level.number}` : 'Detail Level',
       breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'Modul Belajar', to: '/modules' },
-        { label: mod ? `Modul ${mod.number} · ${mod.shortTitle}` : 'Tidak Ditemukan' },
+        { label: 'Dashboard', to: '/' },
+        { label: 'Learning Path', to: '/learn' },
+        { label: level ? `Level ${level.number} · ${level.shortTitle}` : 'Tidak Ditemukan' },
       ],
     };
   }
-  if (pathname === '/panasonic') {
+  if (pathname === '/practice') {
     return {
-      title: 'Manufaktur Panasonic',
-      breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'Manufaktur Panasonic' }],
+      title: 'Practice Lab',
+      breadcrumbs: [{ label: 'Dashboard', to: '/' }, { label: 'Practice Lab' }],
     };
   }
-  if (pathname === '/references') {
-    return {
-      title: 'Pustaka Referensi',
-      breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'Pustaka Referensi' }],
+  if (pathname.startsWith('/interactive-lab/')) {
+    const sub = pathname.replace('/interactive-lab/', '');
+    const map: Record<string, string> = {
+      'refrigerator-process': 'Simulasi Alur Pabrik Kulkas',
+      'oee-calculator': 'OEE Calculator Interaktif',
+      'line-balancing': 'Line Balancing Simulator',
+      'production-data-sandbox': 'Production Data Sandbox',
+      'conveyor-plc': 'Conveyor & PLC Simulator',
+      troubleshooting: 'Troubleshooting Lab',
+      'capstone-mission': 'Capstone Mission',
     };
-  }
-  if (pathname === '/lab') {
+    const label = map[sub] ?? 'Simulasi';
     return {
-      title: 'Lab Interaktif',
-      breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'Lab Interaktif' }],
-    };
-  }
-  if (pathname === '/interactive-lab/refrigerator-process') {
-    return {
-      title: 'Simulasi Proses Kulkas',
+      title: label,
       breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'Lab Interaktif', to: '/lab' },
-        { label: 'Simulasi Proses Kulkas' },
+        { label: 'Dashboard', to: '/' },
+        { label: 'Practice Lab', to: '/practice' },
+        { label },
       ],
     };
   }
-  if (pathname === '/interactive-lab/oee-calculator') {
+  if (pathname.startsWith('/work-simulation/')) {
+    const sub = pathname.replace('/work-simulation/', '');
+    const map: Record<string, string> = {
+      dashboard: 'Production Control Dashboard',
+      maintenance: 'System Maintenance Simulation',
+      'factory-observation': 'Factory Observation Simulation',
+      'daily-work': 'Daily Work Simulation',
+      reporting: 'Reporting Practice',
+    };
+    const label = map[sub] ?? 'Simulasi Kerja';
     return {
-      title: 'Kalkulator OEE',
+      title: label,
       breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'Lab Interaktif', to: '/lab' },
-        { label: 'Kalkulator OEE' },
+        { label: 'Dashboard', to: '/' },
+        { label: 'Practice Lab', to: '/practice' },
+        { label },
       ],
     };
   }
-  if (pathname === '/interactive-lab/line-balancing') {
+  if (pathname === '/improvement-simulator') {
     return {
-      title: 'Simulator Line Balancing',
+      title: 'PE Improvement Simulator',
       breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'Lab Interaktif', to: '/lab' },
-        { label: 'Simulator Line Balancing' },
+        { label: 'Dashboard', to: '/' },
+        { label: 'Practice Lab', to: '/practice' },
+        { label: 'PE Improvement Simulator' },
       ],
     };
   }
-  if (pathname === '/interactive-lab/production-data-sandbox') {
+  if (pathname === '/assessment') {
     return {
-      title: 'Production Data Sandbox',
+      title: 'Assessment',
+      breadcrumbs: [{ label: 'Dashboard', to: '/' }, { label: 'Assessment' }],
+    };
+  }
+  if (pathname.startsWith('/assessment/level/')) {
+    const slug = pathname.replace('/assessment/level/', '');
+    const lvl = getLevelBySlug(slug);
+    return {
+      title: lvl ? `Module Assessment · Level ${lvl.number}` : 'Module Assessment',
       breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'Lab Interaktif', to: '/lab' },
-        { label: 'LAB-05 · Data Sandbox' },
+        { label: 'Dashboard', to: '/' },
+        { label: 'Assessment', to: '/assessment' },
+        { label: lvl ? `Level ${lvl.number}` : 'Ujian' },
       ],
     };
   }
-  if (pathname === '/interactive-lab/conveyor-plc') {
+  if (pathname === '/assessment/final') {
     return {
-      title: 'Conveyor & PLC Simulator',
+      title: 'Final Competency Assessment',
       breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'Lab Interaktif', to: '/lab' },
-        { label: 'LAB-06 · Conveyor & PLC' },
+        { label: 'Dashboard', to: '/' },
+        { label: 'Assessment', to: '/assessment' },
+        { label: 'Final Assessment' },
       ],
     };
   }
-  if (pathname === '/interactive-lab/troubleshooting') {
+  if (pathname === '/flashcards') {
     return {
-      title: 'Production Troubleshooting Lab',
+      title: 'Flashcards Teknis',
       breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'Lab Interaktif', to: '/lab' },
-        { label: 'LAB-07 · Troubleshooting' },
+        { label: 'Dashboard', to: '/' },
+        { label: 'Assessment', to: '/assessment' },
+        { label: 'Flashcards' },
       ],
-    };
-  }
-  if (pathname === '/interactive-lab/capstone-mission') {
-    return {
-      title: 'PE Case Mission (Capstone)',
-      breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'Lab Interaktif', to: '/lab' },
-        { label: 'LAB-08 · Capstone Mission' },
-      ],
-    };
-  }
-  if (pathname === '/knowledge-check') {
-    return {
-      title: 'Uji Pengetahuan',
-      breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'Uji Pengetahuan' }],
     };
   }
   if (pathname === '/knowledge-check/review') {
     return {
       title: 'Review Jawaban Salah',
       breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'Uji Pengetahuan', to: '/knowledge-check' },
-        { label: 'Review Salah' },
+        { label: 'Dashboard', to: '/' },
+        { label: 'Assessment', to: '/assessment' },
+        { label: 'Review Jawaban Salah' },
       ],
-    };
-  }
-  if (pathname === '/flashcards') {
-    return {
-      title: 'Industrial Flashcards',
-      breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'Flashcards' }],
-    };
-  }
-  if (pathname === '/assessment') {
-    return {
-      title: 'Assessment Dashboard',
-      breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'Assessment' }],
     };
   }
   if (pathname === '/pocket-guide') {
     return {
-      title: 'PE Intern Pocket Guide',
-      breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'Pocket Guide' }],
+      title: 'Pocket Guide',
+      breadcrumbs: [{ label: 'Dashboard', to: '/' }, { label: 'Pocket Guide' }],
     };
   }
-  if (pathname === '/achievement-summary') {
+  if (pathname === '/resources') {
     return {
-      title: 'Ringkasan Pencapaian',
-      breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'Achievement Summary' }],
+      title: 'Resources',
+      breadcrumbs: [{ label: 'Dashboard', to: '/' }, { label: 'Resources' }],
     };
   }
-  if (pathname === '/improvement-simulator') {
+  if (pathname === '/panasonic') {
     return {
-      title: 'PE Improvement Simulator',
-      breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'Improvement Simulator' }],
-    };
-  }
-  if (pathname === '/work-simulation') {
-    return {
-      title: 'PE Work Simulation',
-      breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'PE Work Simulation' }],
-    };
-  }
-  if (pathname === '/work-simulation/dashboard') {
-    return {
-      title: 'Production Control Dashboard',
+      title: 'Konteks Manufaktur Panasonic',
       breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'PE Work Simulation', to: '/work-simulation' },
-        { label: 'Kontrol Produksi' },
+        { label: 'Dashboard', to: '/' },
+        { label: 'Resources', to: '/resources' },
+        { label: 'Manufaktur Panasonic' },
       ],
     };
   }
-  if (pathname === '/work-simulation/maintenance') {
+  if (pathname === '/references') {
     return {
-      title: 'System Maintenance Simulation',
+      title: 'Pustaka Referensi',
       breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'PE Work Simulation', to: '/work-simulation' },
-        { label: 'Maintenance' },
+        { label: 'Dashboard', to: '/' },
+        { label: 'Resources', to: '/resources' },
+        { label: 'Pustaka Referensi' },
       ],
-    };
-  }
-  if (pathname === '/work-simulation/factory-observation') {
-    return {
-      title: 'Factory Observation',
-      breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'PE Work Simulation', to: '/work-simulation' },
-        { label: 'Observasi Pabrik' },
-      ],
-    };
-  }
-  if (pathname === '/work-simulation/daily-work') {
-    return {
-      title: 'Daily Work Simulation',
-      breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'PE Work Simulation', to: '/work-simulation' },
-        { label: 'Aktivitas Harian' },
-      ],
-    };
-  }
-  if (pathname === '/work-simulation/reporting') {
-    return {
-      title: 'Reporting & Communication',
-      breadcrumbs: [
-        { label: 'Beranda', to: '/' },
-        { label: 'PE Work Simulation', to: '/work-simulation' },
-        { label: 'Pelaporan' },
-      ],
-    };
-  }
-  if (pathname === '/progress') {
-    return {
-      title: 'Progres Belajar',
-      breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'Progres Belajar' }],
     };
   }
   if (pathname === '/settings') {
     return {
-      title: 'Pengaturan',
-      breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'Pengaturan' }],
+      title: 'Pengaturan & Backup',
+      breadcrumbs: [
+        { label: 'Dashboard', to: '/' },
+        { label: 'Resources', to: '/resources' },
+        { label: 'Pengaturan' },
+      ],
     };
   }
   return {
-    title: 'Halaman Tidak Ditemukan',
-    breadcrumbs: [{ label: 'Beranda', to: '/' }, { label: 'Tidak Ditemukan' }],
+    title: 'PE Learning Lab',
+    breadcrumbs: [{ label: 'Dashboard', to: '/' }],
   };
 }
 
@@ -271,101 +215,96 @@ interface AppHeaderProps {
 
 export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
   const { pathname } = useLocation();
-  const { resolvedTheme, toggleTheme } = usePreferences();
-  const meta = getHeaderMeta(pathname);
+  const { resolvedTheme, setTheme } = usePreferences();
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setSearchOpen((prev) => !prev);
+        setSearchOpen(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const meta = getHeaderMeta(pathname);
+  const toggleTheme = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+
   return (
     <>
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border-subtle bg-surface/95 px-4 backdrop-blur-sm sm:px-6 print:hidden">
-      {/* Left: Mobile trigger + Breadcrumb & Title */}
-      <div className="flex min-w-0 items-center gap-3">
-        <button
-          type="button"
-          onClick={onOpenMobileMenu}
-          aria-label="Buka menu navigasi"
-          className="rounded-lg border border-border-subtle p-2 text-body hover:bg-surface-hover hover:text-heading lg:hidden"
-        >
-          <Menu className="h-4.5 w-4.5" />
-        </button>
-
-        <div className="min-w-0">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-1 overflow-hidden text-xs text-muted"
+      <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border-subtle bg-surface/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8 print:hidden">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            aria-label="Buka menu navigasi"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-surface text-body transition-colors hover:bg-surface-hover hover:text-heading lg:hidden"
           >
-            {meta.breadcrumbs.map((crumb, idx) => (
-              <Fragment key={`${crumb.label}-${idx}`}>
-                {idx > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60" />}
-                {crumb.to ? (
-                  <Link
-                    to={crumb.to}
-                    className="truncate transition-colors hover:text-heading"
-                  >
-                    {crumb.label}
-                  </Link>
-                ) : (
-                  <span className="truncate font-medium text-body">{crumb.label}</span>
-                )}
-              </Fragment>
-            ))}
-          </nav>
-          <h1 className="truncate text-base font-semibold leading-tight text-heading sm:text-lg">
-            {meta.title}
-          </h1>
+            <Menu className="h-4.5 w-4.5" />
+          </button>
+
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-sm font-bold text-heading sm:text-base">
+              {meta.title}
+            </h1>
+            <nav
+              aria-label="Breadcrumb"
+              className="hidden items-center gap-1 text-xs text-muted sm:flex"
+            >
+              {meta.breadcrumbs.map((crumb, idx) => (
+                <Fragment key={`${crumb.label}-${idx}`}>
+                  {idx > 0 && <ChevronRight className="h-3 w-3 shrink-0 opacity-60" />}
+                  {crumb.to ? (
+                    <Link
+                      to={crumb.to}
+                      className="truncate transition-colors hover:text-heading"
+                    >
+                      {crumb.label}
+                    </Link>
+                  ) : (
+                    <span className="truncate font-medium text-heading">
+                      {crumb.label}
+                    </span>
+                  )}
+                </Fragment>
+              ))}
+            </nav>
+          </div>
         </div>
-      </div>
 
-      {/* Right: Global search trigger + theme toggle + avatar */}
-      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          aria-label="Buka pencarian global (Ctrl+K)"
-          className="flex h-9 items-center gap-2 rounded-lg border border-border-subtle bg-surface-muted/70 px-2.5 text-xs text-muted transition-colors hover:border-[#2563EB]/50 hover:text-heading md:w-52 md:px-3 lg:w-64"
-        >
-          <Search className="h-3.5 w-3.5 shrink-0" />
-          <span className="hidden flex-1 truncate text-left md:inline">Cari materi, KPI, lab…</span>
-          <kbd className="hidden rounded border border-border-subtle bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted md:inline">
-            Ctrl K
-          </kbd>
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Cari materi, rumus, atau lab"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-border-subtle bg-surface-muted/50 px-3 text-xs font-medium text-muted transition-colors hover:border-border-strong hover:text-heading"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Cari…</span>
+            <kbd className="hidden rounded border border-border-subtle bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted md:inline">
+              Ctrl K
+            </kbd>
+          </button>
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={`Ubah ke tema ${resolvedTheme === 'dark' ? 'terang' : 'gelap'}`}
-          title={`Ubah ke tema ${resolvedTheme === 'dark' ? 'terang' : 'gelap'}`}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface text-body transition-colors hover:bg-surface-hover hover:text-heading"
-        >
-          {resolvedTheme === 'dark' ? (
-            <Sun className="h-4 w-4" />
-          ) : (
-            <Moon className="h-4 w-4" />
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={resolvedTheme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+            title={resolvedTheme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface text-body transition-colors hover:bg-surface-hover hover:text-heading"
+          >
+            {resolvedTheme === 'dark' ? (
+              <Sun className="h-4 w-4" />
+            ) : (
+              <Moon className="h-4 w-4" />
+            )}
+          </button>
+        </div>
+      </header>
 
-        <Link
-          to="/settings"
-          title="Pembelajar Teknik · Magang Production Engineering"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-border-subtle bg-[#0F172A] font-mono text-xs font-semibold text-white transition-opacity hover:opacity-90 dark:bg-slate-700"
-        >
-          EL
-        </Link>
-      </div>
-    </header>
-    <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 }

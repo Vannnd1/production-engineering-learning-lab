@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom';
 import { ExternalLink, Search, SearchX, X } from 'lucide-react';
 import { EmptyState } from '../components/common/EmptyState';
 import { SOURCE_CATEGORY_LABELS, SourceBadge } from '../components/common/SourceBadge';
-import { getLessonById } from '../data/lessons';
-import { getModuleById } from '../data/modules';
+import { getLessonById, getLessonRoute } from '../data/lessons';
 import { REFERENCE_CATEGORIES, REFERENCE_SOURCES } from '../data/references';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import type { SourceCategory } from '../types/learning';
@@ -35,7 +34,7 @@ export function ReferenceLibraryPage() {
           Pustaka Referensi
         </h2>
         <p className="mt-1.5 max-w-2xl text-sm text-body">
-          Kumpulan sumber terverifikasi yang digunakan di Modul 01–04.
+          Kumpulan sumber terverifikasi yang digunakan di Learning Path (Level 0–5).
           Setiap sumber diberi label kategori dan batasan ruang lingkup agar jelas
           mana informasi historis PMI, Panasonic Global, dokumentasi teknis, atau teori manufaktur umum.
         </p>
@@ -51,7 +50,7 @@ export function ReferenceLibraryPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari judul, penulis, atau penerbit…"
             aria-label="Cari referensi"
-            className="h-9 w-full rounded-lg border border-border-subtle bg-surface-muted/50 pl-9 pr-8 text-sm text-heading placeholder:text-muted focus:border-[#2563EB] focus:bg-surface focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+            className="h-9 w-full rounded-lg border border-border-subtle bg-surface-muted/50 pl-9 pr-8 text-sm text-heading placeholder:text-muted focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15"
           />
           {query && (
             <button
@@ -111,7 +110,7 @@ export function ReferenceLibraryPage() {
                     href={ref.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-heading transition-colors hover:border-[#2563EB] hover:bg-[#2563EB] hover:text-white"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-heading transition-colors hover:border-brand hover:bg-brand-solid hover:text-white"
                   >
                     <span>Kunjungi Sumber</span>
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -135,13 +134,11 @@ export function ReferenceLibraryPage() {
                 {ref.relatedLessonIds.map((lessonId) => {
                   const lesson = getLessonById(lessonId);
                   if (!lesson) return null;
-                  const mod = getModuleById(lesson.moduleId);
-                  if (!mod) return null;
                   return (
                     <Link
                       key={lessonId}
-                      to={`/modules/${mod.slug}/${lesson.id}`}
-                      className="rounded border border-border-subtle bg-surface-muted px-2 py-0.5 font-mono text-[10px] text-body transition-colors hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:text-blue-400"
+                      to={getLessonRoute(lesson.id)}
+                      className="rounded border border-border-subtle bg-surface-muted px-2 py-0.5 font-mono text-[10px] text-body transition-colors hover:border-brand hover:text-brand"
                     >
                       {lesson.code}
                     </Link>
@@ -163,7 +160,7 @@ export function ReferenceLibraryPage() {
                 setQuery('');
                 setCategory('All');
               }}
-              className="rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8]"
+              className="rounded-lg bg-brand-solid px-4 py-2 text-sm font-medium text-white hover:bg-brand-solid-hover"
             >
               Atur Ulang Filter
             </button>

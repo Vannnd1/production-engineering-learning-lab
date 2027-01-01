@@ -13,18 +13,7 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     url: 'https://library.gunadarma.ac.id/repository/mempelajari-perencanaan-produksi-produk-refrigerator-pt-panasonic-manufacturing-indonesia-ssm',
     description:
       'Dokumentasi akademik historis yang mencatat lima tahap besar proses produksi refrigerator di PT Panasonic Manufacturing Indonesia (PMI): Inner Liner & Inner Door Manufacturing, Inner Liner Assembly, Cabinet Forming & Assembly, Door Manufacturing & Assembly, serta Final Assembly & Packing. Digunakan sebagai acuan alur historis, bukan prosedur operasi PMI saat ini.',
-    relatedLessonIds: [
-      'm01-l01',
-      'm01-l02',
-      'm01-l03',
-      'm01-l05',
-      'm01-l06',
-      'm01-l07',
-      'm01-l08',
-      'm01-l09',
-      'm01-l10',
-      'm01-l12',
-    ],
+    relatedLessonIds: ['l0-02', 'l1-01', 'l1-03', 'l1-04', 'l1-05', 'l1-06', 'l1-07', 'l1-08', 'l1-09', 'l1-10', 'l1-11'],
     scopeNote:
       'Catatan historis tahun 2018/2019. Tata letak lini, spesifikasi mesin, dan prosedur kerja aktual dapat berubah seiring waktu.',
   },
@@ -36,7 +25,7 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     url: 'https://www.panasonic.com/global/consumer/jq/fridge/test.html',
     description:
       'Dokumentasi resmi Panasonic Global mengenai rangkaian pengujian kualitas dan ketahanan kulkas, meliputi Temperature Distribution Test, Impact Resistance Test, Operating Noise Test, Inclination (Anti-Tipping) Test, dan Copper Pipe Durability Test.',
-    relatedLessonIds: ['m01-l10', 'm01-l11'],
+    relatedLessonIds: ['l1-09', 'l1-10'],
     scopeNote:
       'Standar pengujian produk tingkat global; pelaksanaan pengujian di pabrik lokal maupun laboratorium dapat mengikuti prosedur internal masing-masing.',
   },
@@ -48,7 +37,7 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     url: 'https://www.panasonic.com/global/consumer/jq/fridge.html',
     description:
       'Gambaran umum filosofi kualitas manufaktur kulkas Panasonic secara global, keterkaitan antara desain kabinet, efisiensi insulasi, perakitan presisi, dan pengujian keandalan jangka panjang.',
-    relatedLessonIds: ['m01-l01', 'm01-l02', 'm01-l08', 'm01-l11'],
+    relatedLessonIds: ['l0-02', 'l1-01', 'l1-07', 'l1-10'],
     scopeNote:
       'Informasi umum lini produk Panasonic Global; bukan spesifikasi teknis khusus model tertentu di Indonesia.',
   },
@@ -60,7 +49,7 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     url: 'https://news.mynavi.jp/article/newsinsight-301/',
     description:
       'Liputan media manufaktur mengenai pabrik induk (mother factory) kulkas Panasonic di Kusatsu, Shiga, Jepang. Memberi konteks industri mengenai perhatian Panasonic terhadap efisiensi lini produksi, kontrol kualitas, serta evolusi insulasi urethane yang lebih tipis dan merata.',
-    relatedLessonIds: ['m01-l01', 'm01-l07', 'm01-l08', 'm01-l11'],
+    relatedLessonIds: ['l0-02', 'l1-01', 'l1-07', 'l1-10'],
     scopeNote:
       'Penting: Kusatsu adalah pabrik Panasonic di Jepang. Mesin, tingkat otomasi, ketebalan insulasi, dan parameter proses Kusatsu TIDAK diasumsikan sama dengan praktik di PT Panasonic Manufacturing Indonesia.',
   },
@@ -72,7 +61,7 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     url: 'https://www.youtube.com/watch?v=q8HgplhcSt4',
     description:
       'Video publik yang menampilkan demonstrasi pengujian kualitas kulkas Panasonic di konteks Indonesia untuk melengkapi pemahaman visual pada Materi 01.11 (Inspeksi & Pengujian Kualitas).',
-    relatedLessonIds: ['m01-l11'],
+    relatedLessonIds: ['l1-10'],
     scopeNote:
       'Gunakan sebagai ilustrasi visual umum mengenai pendekatan pengujian; bukan pengganti dokumen SOP resmi.',
   },
@@ -86,7 +75,7 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     url: 'https://www.siemens.com/global/en/home/company/sustainability/education/sce/learning-training-documents.html',
     description:
       'Modul edukasi resmi Siemens untuk pembelajaran arsitektur PLC, pemrograman dasar, HMI, komunikasi industri, serta konsep kendali otomasi diskrit.',
-    relatedLessonIds: ['m02-l04', 'm02-l08', 'm02-l09', 'm02-l10', 'm02-l12'],
+    relatedLessonIds: ['l2-03', 'l2-07', 'l2-08', 'l2-09', 'l2-11'],
     scopeNote:
       'Digunakan sebagai referensi teknis industri umum. Tidak menyatakan bahwa PLC atau perangkat lunak Siemens digunakan di PMI.',
   },
@@ -98,7 +87,7 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     url: 'https://www.rockwellautomation.com/en-us/support/documentation/literature-library.html',
     description:
       'Pustaka dokumentasi resmi Rockwell Automation yang mencakup prinsip dasar Logix controller, I/O industri, antarmuka HMI, dan praktik kendali motor.',
-    relatedLessonIds: ['m02-l04', 'm02-l07', 'm02-l08', 'm02-l09', 'm02-l10'],
+    relatedLessonIds: ['l2-03', 'l2-06', 'l2-07', 'l2-08', 'l2-09'],
     scopeNote:
       'Referensi teknis netral pembelajaran; tidak menyatakan bahwa merek Allen-Bradley/Rockwell digunakan di PMI.',
   },
@@ -110,7 +99,7 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     url: 'https://www.plcopen.org',
     description:
       'Asosiasi independen pendukung standar internasional IEC 61131-3 yang mendefinisikan bahasa pemrograman PLC netral-merek seperti Ladder Diagram (LD), Function Block Diagram (FBD), Structured Text (ST), dan Sequential Function Chart (SFC).',
-    relatedLessonIds: ['m02-l08', 'm02-l10'],
+    relatedLessonIds: ['l2-07', 'l2-08', 'l2-09'],
     scopeNote:
       'Standar internasional netral vendor untuk konsep dasar pemrograman pengendali industri.',
   },
@@ -122,7 +111,7 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     url: 'https://www.festo.com',
     description:
       'Referensi edukasi industri terkemuka mengenai prinsip udara bertekanan, unit FRL, katup kontrol arah (directional control valve), silinder pneumatik, dan sensor aktuator otomasi.',
-    relatedLessonIds: ['m02-l05', 'm02-l06', 'm02-l07', 'm02-l12'],
+    relatedLessonIds: ['l2-04', 'l2-05', 'l2-06', 'l2-11'],
     scopeNote:
       'Referensi edukasi komponen fluida dan otomasi umum; tidak menyatakan merek komponen pneumatik di PMI.',
   },
@@ -134,7 +123,7 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     url: 'https://www.iso.org',
     description:
       'Standar induk keselamatan mesin internasional (Type-A) yang menetapkan prinsip identifikasi bahaya, penilaian risiko, serta hierarki tiga langkah pengurangan risiko (desain aman, guard/interlock, dan informasi penggunaan).',
-    relatedLessonIds: ['m02-l01', 'm02-l06', 'm02-l11', 'm02-l12', 'm04-l12'],
+    relatedLessonIds: ['l2-01', 'l2-04', 'l2-10', 'l2-11', 'l4-12'],
     scopeNote:
       'Acuan standar keselamatan mesin internasional secara umum; pelaksanaan teknis di pabrik wajib mengikuti aturan keselamatan lokal.',
   },
@@ -146,7 +135,7 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     url: 'https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147',
     description:
       'Regulasi keselamatan industri yang menjelaskan persyaratan pengendalian energi berbahaya (listrik, pneumatik, hidrolik, mekanis, termal) selama aktivitas servis dan perawatan mesin melalui prosedur Lockout/Tagout (LOTO).',
-    relatedLessonIds: ['m04-l06', 'm04-l08', 'm04-l12'],
+    relatedLessonIds: ['l4-06', 'l4-12'],
     scopeNote:
       'Digunakan murni sebagai referensi konseptual keselamatan kerja. Prosedur LOTO fisik di pabrik hanya boleh dilakukan oleh personel berwenang yang tersertifikasi.',
   },
@@ -158,7 +147,7 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     url: 'https://www.osha.gov/lockout-tagout',
     description:
       'Ringkasan edukatif prinsip dasar Lockout/Tagout, kategori energi berbahaya, verifikasi isolasi energi, serta tanggung jawab pekerja berwenang dan terdampak.',
-    relatedLessonIds: ['m04-l12'],
+    relatedLessonIds: ['l4-12'],
     scopeNote:
       'Acuan edukasi umum keselamatan mesin; bukan prosedur kerja internal PMI dan bukan instruksi pelaksanaan LOTO mandiri bagi intern.',
   },
@@ -171,56 +160,7 @@ export const REFERENCE_SOURCES: ReferenceSource[] = [
     category: 'General Manufacturing Theory',
     description:
       'Konsep baku teknik manufaktur dan otomasi industri yang menjelaskan mekanisme Thermoforming/Vacuum Forming, Sheet Metal Processing, Polyurethane Foaming, siklus refrigerasi, transmisi daya mekanis, motor listrik, sistem fluida, sensor–aktuator, inspeksi kualitas, serta analisis gangguan dasar.',
-    relatedLessonIds: [
-      'm01-l01',
-      'm01-l02',
-      'm01-l03',
-      'm01-l04',
-      'm01-l05',
-      'm01-l06',
-      'm01-l07',
-      'm01-l08',
-      'm01-l09',
-      'm01-l10',
-      'm01-l11',
-      'm01-l12',
-      'm02-l01',
-      'm02-l02',
-      'm02-l03',
-      'm02-l04',
-      'm02-l05',
-      'm02-l06',
-      'm02-l07',
-      'm02-l08',
-      'm02-l09',
-      'm02-l10',
-      'm02-l11',
-      'm02-l12',
-      'm03-l01',
-      'm03-l02',
-      'm03-l03',
-      'm03-l04',
-      'm03-l05',
-      'm03-l06',
-      'm03-l07',
-      'm03-l08',
-      'm03-l09',
-      'm03-l10',
-      'm03-l11',
-      'm03-l12',
-      'm04-l01',
-      'm04-l02',
-      'm04-l03',
-      'm04-l04',
-      'm04-l05',
-      'm04-l06',
-      'm04-l07',
-      'm04-l08',
-      'm04-l09',
-      'm04-l10',
-      'm04-l11',
-      'm04-l12',
-    ],
+    relatedLessonIds: ['l0-01', 'l0-02', 'l1-01', 'l1-02', 'l1-03', 'l1-04', 'l1-05', 'l1-06', 'l1-07', 'l1-08', 'l1-09', 'l1-10', 'l1-11', 'l2-01', 'l2-02', 'l2-03', 'l2-04', 'l2-05', 'l2-06', 'l2-07', 'l2-08', 'l2-09', 'l2-10', 'l2-11', 'l3-01', 'l3-02', 'l3-03', 'l3-04', 'l3-05', 'l3-06', 'l3-07', 'l3-08', 'l3-09', 'l3-10', 'l3-11', 'l4-01', 'l4-02', 'l4-03', 'l4-04', 'l4-05', 'l4-06', 'l4-07', 'l4-08', 'l4-09', 'l4-10', 'l4-11', 'l4-12'],
     scopeNote:
       'Digunakan untuk menjembatani konsep teknis umum. Tidak menyatakan merek peralatan, PLC, perangkat lunak, atau parameter mesin pabrik tertentu.',
   },

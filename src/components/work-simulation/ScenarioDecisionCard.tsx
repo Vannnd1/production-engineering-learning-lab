@@ -53,7 +53,7 @@ export function ScenarioDecisionCard({
         {question.options.map((opt) => {
           const isSelected = savedOptionId === opt.id;
           let cls =
-            'border-border-subtle bg-surface hover:border-[#2563EB]/60 hover:bg-surface-muted/40';
+            'border-border-subtle bg-surface hover:border-brand/60 hover:bg-surface-muted/40';
           if (chosenOption) {
             if (opt.isBest) {
               cls =

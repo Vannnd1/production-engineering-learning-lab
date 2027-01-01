@@ -36,10 +36,10 @@ export function PanasonicManufacturingPage() {
 
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
-            to="/modules/refrigerator-manufacturing-process/m01-l01"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8]"
+            to="/learn/refrigerator-manufacturing/l1-01"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover dark:text-slate-950"
           >
-            <span>Mulai Modul 01</span>
+            <span>Mulai Level 1</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
@@ -55,7 +55,7 @@ export function PanasonicManufacturingPage() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-[#2563EB] dark:text-blue-400" />
+            <Building2 className="h-5 w-5 text-brand" />
             <h3 className="text-lg font-semibold text-heading">
               Lima Tahap Besar Historis PMI
             </h3>
@@ -83,7 +83,7 @@ export function PanasonicManufacturingPage() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-[#06B6D4]" />
+            <ShieldCheck className="h-5 w-5 text-cyan-accent" />
             <h3 className="text-lg font-semibold text-heading">
               Standar Pengujian Kualitas Kulkas Panasonic Global
             </h3>
@@ -99,7 +99,7 @@ export function PanasonicManufacturingPage() {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-border-subtle bg-surface p-5">
             <div className="flex items-center gap-2 text-sm font-semibold text-heading">
-              <Globe2 className="h-4 w-4 text-[#06B6D4]" />
+              <Globe2 className="h-4 w-4 text-cyan-accent" />
               <span>Konteks Pabrik Kusatsu (Jepang)</span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-body">
@@ -114,7 +114,7 @@ export function PanasonicManufacturingPage() {
               href="https://news.mynavi.jp/article/newsinsight-301/"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:underline dark:text-blue-400"
+              className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline dark:text-blue-400"
             >
               <span>Baca liputan Mynavi News</span>
               <ExternalLink className="h-3 w-3" />
@@ -123,7 +123,7 @@ export function PanasonicManufacturingPage() {
 
           <div className="rounded-xl border border-border-subtle bg-surface p-5">
             <div className="flex items-center gap-2 text-sm font-semibold text-heading">
-              <PlayCircle className="h-4 w-4 text-[#2563EB] dark:text-blue-400" />
+              <PlayCircle className="h-4 w-4 text-brand" />
               <span>Video Pengujian Publik Panasonic Indonesia</span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-body">
@@ -136,7 +136,7 @@ export function PanasonicManufacturingPage() {
               href="https://www.youtube.com/watch?v=q8HgplhcSt4"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:underline dark:text-blue-400"
+              className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline dark:text-blue-400"
             >
               <span>Tonton di YouTube</span>
               <ExternalLink className="h-3 w-3" />

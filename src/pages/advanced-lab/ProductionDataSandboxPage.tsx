@@ -48,7 +48,7 @@ function parseOptionalNumber(raw: string): number | null {
 }
 
 export function ProductionDataSandboxPage() {
-  useDocumentTitle('LAB-05 · Custom Production Data Sandbox');
+  useDocumentTitle('LAB-05 · Sandbox Olah Data Produksi');
   const { resolvedTheme } = usePreferences();
   const { markLabVisited, markLabCompleted } = useAdvancedLabState();
 
@@ -290,7 +290,7 @@ export function ProductionDataSandboxPage() {
   const gridColor = resolvedTheme === 'dark' ? '#1e293b' : '#e2e8f0';
 
   const compareData = [
-    { name: 'Target', value: input.target, color: '#2563EB' },
+    { name: 'Target', value: input.target, color: '#0F766E' },
     { name: 'Actual', value: input.actual, color: '#06B6D4' },
     { name: 'Good', value: calc.effectiveGood, color: '#16A34A' },
     { name: 'Defect', value: input.defect, color: '#DC2626' },
@@ -298,7 +298,7 @@ export function ProductionDataSandboxPage() {
 
   const oeeData = calc.canCalcOee
     ? [
-        { name: 'Availability', value: Number((calc.availability ?? 0).toFixed(1)), color: '#2563EB' },
+        { name: 'Availability', value: Number((calc.availability ?? 0).toFixed(1)), color: '#0F766E' },
         { name: 'Performance', value: Number((calc.performance ?? 0).toFixed(1)), color: '#06B6D4' },
         { name: 'Quality', value: Number((calc.quality ?? 0).toFixed(1)), color: '#16A34A' },
         { name: 'OEE', value: Number((calc.oee ?? 0).toFixed(1)), color: '#0F172A' },
@@ -309,25 +309,25 @@ export function ProductionDataSandboxPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
-          to="/lab"
+          to="/practice"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-heading"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Kembali ke Lab Interaktif
         </Link>
         <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300">
-          LAB-05 · Stage 8
+          LAB-05 · Olah Data &amp; CSV
         </span>
       </div>
 
       <section className="rounded-xl border border-border-subtle bg-surface p-6">
         <h2 className="text-2xl font-bold tracking-tight text-heading">
-          Custom Production Data Sandbox
+          Sandbox Olah Data Produksi
         </h2>
-        <p className="mt-1.5 max-w-3xl text-sm text-body">
-          Masukkan data produksi buatan sendiri atau unggah file CSV tervalidasi untuk
-          menghitung Achievement, Variance, Defect Rate, Availability, Performance,
-          Quality, dan OEE. Seluruh data diolah lokal di browser Anda.
+        <p className="reading-prose mt-1.5 text-sm text-body">
+          Ketik angka produksi sendiri atau unggah file CSV untuk langsung menghitung
+          pencapaian target, tingkat cacat, dan skor OEE secara otomatis. Semua data hanya
+          diolah di browser Anda.
         </p>
 
         {/* Presets */}
@@ -339,13 +339,13 @@ export function ProductionDataSandboxPage() {
               onClick={() => applyPreset(preset.id)}
               className={`rounded-lg border p-3 text-left transition-colors ${
                 presetId === preset.id
-                  ? 'border-[#2563EB] bg-[#2563EB]/10 dark:bg-[#2563EB]/20'
+                  ? 'border-brand bg-brand-soft dark:bg-brand-soft'
                   : 'border-border-subtle bg-surface-muted/40 hover:bg-surface-hover'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-heading">{preset.title}</span>
-                <span className="font-mono text-[10px] text-[#2563EB] dark:text-blue-400">
+                <span className="font-mono text-[10px] text-brand">
                   {preset.badge}
                 </span>
               </div>
@@ -361,7 +361,7 @@ export function ProductionDataSandboxPage() {
             onClick={() => setTab('manual')}
             className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
               tab === 'manual'
-                ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                ? 'border-brand bg-brand-solid text-white'
                 : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
             }`}
           >
@@ -372,7 +372,7 @@ export function ProductionDataSandboxPage() {
             onClick={() => setTab('csv')}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
               tab === 'csv'
-                ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                ? 'border-brand bg-brand-solid text-white'
                 : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
             }`}
           >
@@ -413,7 +413,7 @@ export function ProductionDataSandboxPage() {
         ) : (
           <div className="mt-4 space-y-3">
             <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1D4ED8]">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-brand-solid px-3.5 py-2 text-xs font-medium text-white hover:bg-brand-solid-hover">
                 <Upload className="h-3.5 w-3.5" />
                 <span>Unggah File CSV</span>
                 <input
@@ -596,7 +596,7 @@ export function ProductionDataSandboxPage() {
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Line type="monotone" dataKey="target" name="Target" stroke="#94A3B8" strokeWidth={2} isAnimationActive={false} />
-                  <Line type="monotone" dataKey="actual" name="Actual" stroke="#2563EB" strokeWidth={2.5} isAnimationActive={false} />
+                  <Line type="monotone" dataKey="actual" name="Actual" stroke="#0F766E" strokeWidth={2.5} isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -646,7 +646,7 @@ export function ProductionDataSandboxPage() {
             <button
               type="button"
               onClick={handleRequestTplD}
-              className="rounded-lg bg-[#2563EB] px-3 py-2 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+              className="rounded-lg bg-brand-solid px-3 py-2 text-xs font-medium text-white hover:bg-brand-solid-hover"
             >
               Kirim ke Draft TPL-D Stage 7
             </button>

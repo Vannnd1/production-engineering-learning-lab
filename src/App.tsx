@@ -1,21 +1,45 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { ArrowLeft, Compass, Loader2 } from 'lucide-react';
 import { EmptyState } from './components/common/EmptyState';
 import { AppLayout } from './components/layout/AppLayout';
+import {
+  LEGACY_MODULE_SLUG_REDIRECTS,
+  resolveLegacyLessonRoute,
+} from './data/lessons';
 import { PreferencesProvider } from './hooks/usePreferences';
 import { ProgressProvider } from './hooks/useProgress';
 
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
 );
-const LearningModulesPage = lazy(() =>
-  import('./pages/LearningModulesPage').then((m) => ({
-    default: m.LearningModulesPage,
+const LearningPathPage = lazy(() =>
+  import('./pages/LearningPathPage').then((m) => ({ default: m.LearningPathPage })),
+);
+const LevelPage = lazy(() =>
+  import('./pages/LevelPage').then((m) => ({ default: m.LevelPage })),
+);
+const LessonPage = lazy(() =>
+  import('./pages/LessonPage').then((m) => ({ default: m.LessonPage })),
+);
+const PracticeLabPage = lazy(() =>
+  import('./pages/PracticeLabPage').then((m) => ({ default: m.PracticeLabPage })),
+);
+const AssessmentPage = lazy(() =>
+  import('./pages/AssessmentPage').then((m) => ({ default: m.AssessmentPage })),
+);
+const LevelAssessmentPage = lazy(() =>
+  import('./pages/LevelAssessmentPage').then((m) => ({
+    default: m.LevelAssessmentPage,
   })),
 );
-const ModuleDetailPage = lazy(() =>
-  import('./pages/ModuleDetailPage').then((m) => ({ default: m.ModuleDetailPage })),
+const FinalAssessmentPage = lazy(() =>
+  import('./pages/FinalAssessmentPage').then((m) => ({
+    default: m.FinalAssessmentPage,
+  })),
+);
+const ResourcesPage = lazy(() =>
+  import('./pages/ResourcesPage').then((m) => ({ default: m.ResourcesPage })),
 );
 const PanasonicManufacturingPage = lazy(() =>
   import('./pages/PanasonicManufacturingPage').then((m) => ({
@@ -25,11 +49,6 @@ const PanasonicManufacturingPage = lazy(() =>
 const ReferenceLibraryPage = lazy(() =>
   import('./pages/ReferenceLibraryPage').then((m) => ({
     default: m.ReferenceLibraryPage,
-  })),
-);
-const InteractiveLabPage = lazy(() =>
-  import('./pages/InteractiveLabPage').then((m) => ({
-    default: m.InteractiveLabPage,
   })),
 );
 const RefrigeratorProcessLabPage = lazy(() =>
@@ -47,23 +66,8 @@ const LineBalancingPage = lazy(() =>
     default: m.LineBalancingPage,
   })),
 );
-const KnowledgeCheckPage = lazy(() =>
-  import('./pages/KnowledgeCheckPage').then((m) => ({
-    default: m.KnowledgeCheckPage,
-  })),
-);
-const LearningProgressPage = lazy(() =>
-  import('./pages/LearningProgressPage').then((m) => ({
-    default: m.LearningProgressPage,
-  })),
-);
 const SettingsPage = lazy(() =>
   import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
-);
-const WorkSimulationHubPage = lazy(() =>
-  import('./pages/work-simulation/WorkSimulationHubPage').then((m) => ({
-    default: m.WorkSimulationHubPage,
-  })),
 );
 const ProductionControlSimPage = lazy(() =>
   import('./pages/work-simulation/ProductionControlSimPage').then((m) => ({
@@ -118,24 +122,23 @@ const WrongAnswerReviewPage = lazy(() =>
     default: m.WrongAnswerReviewPage,
   })),
 );
-const AssessmentDashboardPage = lazy(() =>
-  import('./pages/AssessmentDashboardPage').then((m) => ({
-    default: m.AssessmentDashboardPage,
-  })),
-);
 const PocketGuidePage = lazy(() =>
   import('./pages/PocketGuidePage').then((m) => ({ default: m.PocketGuidePage })),
-);
-const AchievementSummaryPage = lazy(() =>
-  import('./pages/AchievementSummaryPage').then((m) => ({
-    default: m.AchievementSummaryPage,
-  })),
 );
 const ImprovementSimulatorPage = lazy(() =>
   import('./pages/ImprovementSimulatorPage').then((m) => ({
     default: m.ImprovementSimulatorPage,
   })),
 );
+
+function LegacyModuleRedirect() {
+  const { slug = '', lessonId } = useParams<{ slug: string; lessonId?: string }>();
+  if (lessonId) {
+    return <Navigate to={resolveLegacyLessonRoute(lessonId)} replace />;
+  }
+  const target = LEGACY_MODULE_SLUG_REDIRECTS[slug] ?? '/learn';
+  return <Navigate to={target} replace />;
+}
 
 function RouteLoadingFallback() {
   return (
@@ -144,7 +147,7 @@ function RouteLoadingFallback() {
       role="status"
       aria-live="polite"
     >
-      <Loader2 className="h-4.5 w-4.5 animate-spin text-[#2563EB]" />
+      <Loader2 className="h-4.5 w-4.5 animate-spin text-brand" />
       <span>Memuat halaman…</span>
     </div>
   );
@@ -160,10 +163,10 @@ function NotFoundPage() {
         action={
           <Link
             to="/"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8]"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover dark:text-slate-950"
           >
             <ArrowLeft className="h-4 w-4" />
-            Kembali ke Beranda
+            Kembali ke Dashboard
           </Link>
         }
       />
@@ -179,13 +182,22 @@ export function App() {
           <Suspense fallback={<RouteLoadingFallback />}>
             <Routes>
               <Route element={<AppLayout />}>
+                {/* Primary 6 Navigation Sections */}
                 <Route index element={<DashboardPage />} />
-                <Route path="modules" element={<LearningModulesPage />} />
-                <Route path="modules/:slug" element={<ModuleDetailPage />} />
-                <Route path="modules/:slug/:lessonId" element={<ModuleDetailPage />} />
-                <Route path="panasonic" element={<PanasonicManufacturingPage />} />
-                <Route path="references" element={<ReferenceLibraryPage />} />
-                <Route path="lab" element={<InteractiveLabPage />} />
+                <Route path="learn" element={<LearningPathPage />} />
+                <Route path="learn/:levelSlug" element={<LevelPage />} />
+                <Route path="learn/:levelSlug/:lessonId" element={<LessonPage />} />
+                <Route path="practice" element={<PracticeLabPage />} />
+                <Route path="assessment" element={<AssessmentPage />} />
+                <Route
+                  path="assessment/level/:levelSlug"
+                  element={<LevelAssessmentPage />}
+                />
+                <Route path="assessment/final" element={<FinalAssessmentPage />} />
+                <Route path="pocket-guide" element={<PocketGuidePage />} />
+                <Route path="resources" element={<ResourcesPage />} />
+
+                {/* Preserved Practice Labs & Simulations */}
                 <Route
                   path="interactive-lab/refrigerator-process"
                   element={<RefrigeratorProcessLabPage />}
@@ -214,23 +226,10 @@ export function App() {
                   path="interactive-lab/capstone-mission"
                   element={<CapstoneMissionPage />}
                 />
-                <Route path="knowledge-check" element={<KnowledgeCheckPage />} />
-                <Route
-                  path="knowledge-check/review"
-                  element={<WrongAnswerReviewPage />}
-                />
-                <Route path="flashcards" element={<FlashcardsPage />} />
-                <Route path="assessment" element={<AssessmentDashboardPage />} />
-                <Route path="pocket-guide" element={<PocketGuidePage />} />
-                <Route
-                  path="achievement-summary"
-                  element={<AchievementSummaryPage />}
-                />
                 <Route
                   path="improvement-simulator"
                   element={<ImprovementSimulatorPage />}
                 />
-                <Route path="work-simulation" element={<WorkSimulationHubPage />} />
                 <Route
                   path="work-simulation/dashboard"
                   element={<ProductionControlSimPage />}
@@ -251,8 +250,39 @@ export function App() {
                   path="work-simulation/reporting"
                   element={<ReportingSimPage />}
                 />
-                <Route path="progress" element={<LearningProgressPage />} />
+
+                {/* Preserved Study & Resource Tools */}
+                <Route path="flashcards" element={<FlashcardsPage />} />
+                <Route
+                  path="knowledge-check/review"
+                  element={<WrongAnswerReviewPage />}
+                />
+                <Route path="panasonic" element={<PanasonicManufacturingPage />} />
+                <Route path="references" element={<ReferenceLibraryPage />} />
                 <Route path="settings" element={<SettingsPage />} />
+
+                {/* Legacy Redirects */}
+                <Route path="modules" element={<Navigate to="/learn" replace />} />
+                <Route path="modules/:slug" element={<LegacyModuleRedirect />} />
+                <Route
+                  path="modules/:slug/:lessonId"
+                  element={<LegacyModuleRedirect />}
+                />
+                <Route path="lab" element={<Navigate to="/practice" replace />} />
+                <Route
+                  path="work-simulation"
+                  element={<Navigate to="/practice" replace />}
+                />
+                <Route
+                  path="knowledge-check"
+                  element={<Navigate to="/assessment" replace />}
+                />
+                <Route path="progress" element={<Navigate to="/" replace />} />
+                <Route
+                  path="achievement-summary"
+                  element={<Navigate to="/" replace />}
+                />
+
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>

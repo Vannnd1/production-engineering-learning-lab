@@ -174,7 +174,7 @@ export function ProductionControlDashboardVisual() {
               type="button"
               onClick={() => setFocus(id)}
               aria-pressed={focus === id}
-              className={`rounded border px-2 py-1 font-mono text-[10px] font-medium ${focus === id ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'}`}
+              className={`rounded border px-2 py-1 font-mono text-[10px] font-medium ${focus === id ? 'border-brand-solid bg-brand-solid text-white' : 'border-border-subtle bg-surface text-body'}`}
             >
               {lbl}
             </button>

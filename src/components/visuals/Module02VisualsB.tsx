@@ -135,7 +135,7 @@ export function SensorsActuatorsCatalogVisual() {
               onClick={() => setSelectedId(item.id)}
               aria-pressed={item.id === dev.id}
               className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                item.id === dev.id ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
+                item.id === dev.id ? 'border-brand-solid bg-brand-solid text-white' : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
               }`}
             >
               {item.shortLabel}
@@ -362,7 +362,7 @@ export function HmiIndustrialPanelVisual() {
                 setAcked(false);
               }}
               aria-pressed={mode === id}
-              className={`rounded-md border px-2 py-1 text-[10.5px] font-medium ${mode === id ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'}`}
+              className={`rounded-md border px-2 py-1 text-[10.5px] font-medium ${mode === id ? 'border-brand-solid bg-brand-solid text-white' : 'border-border-subtle bg-surface text-body'}`}
             >
               {lbl}
             </button>

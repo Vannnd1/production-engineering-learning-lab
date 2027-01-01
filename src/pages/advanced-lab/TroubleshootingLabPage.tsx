@@ -12,7 +12,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useAdvancedLabState } from '../../utils/advancedLabStorage';
 
 export function TroubleshootingLabPage() {
-  useDocumentTitle('LAB-07 · Production Troubleshooting Lab');
+  useDocumentTitle('LAB-06 · Lab Diagnosis Masalah');
   const {
     state,
     markLabVisited,
@@ -77,25 +77,24 @@ export function TroubleshootingLabPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
-          to="/lab"
+          to="/practice"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-heading"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Kembali ke Lab Interaktif
         </Link>
         <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300">
-          LAB-07 · Stage 8
+          LAB-06 · 5 Kasus Diagnosis
         </span>
       </div>
 
       <section className="rounded-xl border border-border-subtle bg-surface p-6">
         <h2 className="text-2xl font-bold tracking-tight text-heading">
-          Production Troubleshooting Lab
+          Lab Diagnosis Masalah (Troubleshooting)
         </h2>
-        <p className="mt-1.5 max-w-3xl text-sm text-body">
-          Latih diagnosis berbasis bukti lewat 5 kasus manufaktur menggunakan 5 metode
-          analisis inti: 5 Whys, Basic Data Comparison, Pareto Analysis, Cause and
-          Effect, dan Fishbone Diagram.
+        <p className="reading-prose mt-1.5 text-sm text-body">
+          Latih cara mencari akar masalah dari 5 kejadian nyata di pabrik memakai bukti data
+          (5 Whys, perbandingan data, Pareto, sebab–akibat, dan Fishbone) — bukan sekadar menebak.
         </p>
 
         <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
@@ -112,12 +111,12 @@ export function TroubleshootingLabPage() {
                 }}
                 className={`rounded-lg border p-3 text-left transition-colors ${
                   active
-                    ? 'border-[#2563EB] bg-[#2563EB]/10 dark:bg-[#2563EB]/20'
+                    ? 'border-brand bg-brand-soft dark:bg-brand-soft'
                     : 'border-border-subtle bg-surface-muted/40 hover:bg-surface-hover'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="font-mono text-[10px] font-semibold text-[#2563EB] dark:text-blue-400">
+                  <span className="font-mono text-[10px] font-semibold text-brand">
                     {c.code}
                   </span>
                   {done && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />}
@@ -191,7 +190,7 @@ export function TroubleshootingLabPage() {
                   onClick={() => toggleIndicator(d.key)}
                   className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
                     checked
-                      ? 'border-[#2563EB] bg-[#2563EB]/10 dark:bg-[#2563EB]/20'
+                      ? 'border-brand bg-brand-soft dark:bg-brand-soft'
                       : 'border-border-subtle bg-surface-muted/30 hover:bg-surface-hover'
                   }`}
                 >
@@ -315,7 +314,7 @@ export function TroubleshootingLabPage() {
               <Link
                 key={lnk.to}
                 to={lnk.to}
-                className="font-medium text-[#2563EB] hover:underline dark:text-blue-400"
+                className="font-medium text-brand hover:underline dark:text-blue-400"
               >
                 {lnk.label} →
               </Link>

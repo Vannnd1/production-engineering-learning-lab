@@ -32,7 +32,7 @@ export function ProcessStageSelector({
             aria-pressed={active}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
               active
-                ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                ? 'border-brand bg-brand-solid text-white'
                 : 'border-border-subtle bg-surface text-body hover:bg-surface-hover hover:text-heading'
             }`}
           >

@@ -44,7 +44,7 @@ export function SimulationControls({
           <button
             type="button"
             onClick={onStartOrTogglePlay}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1D4ED8] sm:text-sm"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-solid px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-brand-solid-hover sm:text-sm"
           >
             {isPlaying ? (
               <>
@@ -111,7 +111,7 @@ export function SimulationControls({
 
       {/* Transition explanation */}
       <div className="rounded-lg border border-border-subtle bg-surface-muted/60 px-3.5 py-2.5 text-xs leading-relaxed text-body">
-        <span className="font-mono font-semibold text-[#2563EB] dark:text-blue-400">
+        <span className="font-mono font-semibold text-brand">
           {isPlaying ? 'AUTO · ' : 'TRANSISI · '}
         </span>
         {transitionNote}

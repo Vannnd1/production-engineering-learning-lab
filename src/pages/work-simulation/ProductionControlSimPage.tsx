@@ -79,8 +79,8 @@ export function ProductionControlSimPage() {
   const gridColor = resolvedTheme === 'dark' ? '#1e293b' : '#e2e8f0';
 
   const summaryBarData = [
-    { name: 'Target', value: dataset.target, color: '#2563EB' },
-    { name: 'Actual', value: dataset.actual, color: '#06B6D4' },
+    { name: 'Target', value: dataset.target, color: '#0F766E' },
+    { name: 'Actual', value: dataset.actual, color: '#0891B2' },
     { name: 'Good Output', value: goodOutput, color: '#16A34A' },
   ];
 
@@ -102,7 +102,7 @@ export function ProductionControlSimPage() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-brand">
                 Modul A · Production Control Dashboard
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-surface-muted px-2 py-0.5 font-mono text-[10px] text-muted">
@@ -132,7 +132,7 @@ export function ProductionControlSimPage() {
                 onClick={() => setShiftKey(sh.key)}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                   shiftKey === sh.key
-                    ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                    ? 'border-brand bg-brand-solid text-white'
                     : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
                 }`}
               >
@@ -153,12 +153,12 @@ export function ProductionControlSimPage() {
                 onClick={() => handleScenarioSwitch(sc.id)}
                 className={`rounded-lg border p-3 text-left transition-colors ${
                   active
-                    ? 'border-[#2563EB] bg-[#2563EB]/10 dark:bg-[#2563EB]/20'
+                    ? 'border-brand bg-brand-soft dark:bg-brand-soft'
                     : 'border-border-subtle bg-surface-muted/40 hover:bg-surface-hover'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-semibold text-[#2563EB] dark:text-blue-400">
+                  <span className="font-mono text-[10px] font-semibold text-brand">
                     {sc.code}
                   </span>
                   <span className="rounded-full border border-border-subtle bg-surface px-2 py-0.5 font-mono text-[10px] text-muted">
@@ -310,7 +310,7 @@ export function ProductionControlSimPage() {
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
                 <Bar dataKey="target" name="Target" fill="#94A3B8" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                <Bar dataKey="actual" name="Actual" fill="#2563EB" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="actual" name="Actual" fill="#0F766E" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -384,7 +384,7 @@ export function ProductionControlSimPage() {
             className="flex w-full items-center justify-between gap-2 text-left"
           >
             <div className="flex items-center gap-2">
-              <HelpCircle className="h-4.5 w-4.5 text-[#06B6D4]" />
+              <HelpCircle className="h-4.5 w-4.5 text-cyan-accent" />
               <h3 className="text-sm font-semibold text-heading">
                 Minta Data Tambahan ({scenario.extraDataAvailable.length} item)
               </h3>

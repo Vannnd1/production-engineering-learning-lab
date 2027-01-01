@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  calculateCapacityUtilization,
+  calculateEfficiency,
   calculateLineBalancing,
+  calculateMaintenanceKpis,
   calculateProductionMetrics,
+  calculateProductivity,
   deduplicateWrongQuestionIds,
   validateProductionCsv,
 } from '../calculations';
@@ -140,5 +144,45 @@ describe('Wrong answer deduplication', () => {
     expect(result.countsById['q-1']).toBe(2);
     expect(result.countsById['q-2']).toBe(1);
     expect(result.countsById['unknown-99']).toBeUndefined();
+  });
+});
+
+describe('Extended Production & Maintenance KPI helpers', () => {
+  it('computes productivity, efficiency, and capacity utilization safely', () => {
+    expect(calculateProductivity(420, 14)).toBeCloseTo(30, 2);
+    expect(calculateProductivity(420, 0)).toBeNull();
+    expect(calculateProductivity(null, 14)).toBeNull();
+    expect(calculateEfficiency(420, 500)).toBeCloseTo(84.0, 2);
+    expect(calculateEfficiency(420, 0)).toBeNull();
+    expect(calculateCapacityUtilization(420, 540)).toBeCloseTo(77.78, 2);
+  });
+
+  it('computes MTBF, MTTR, Downtime Rate, and PM Compliance accurately', () => {
+    const res = calculateMaintenanceKpis({
+      plannedTimeHours: 200,
+      totalRepairHours: 8,
+      failureCount: 4,
+      pmCompletedOnTime: 17,
+      pmScheduledTotal: 20,
+    });
+    expect(res.operatingTimeHours).toBe(192);
+    expect(res.mtbfHours).toBeCloseTo(48.0, 2);
+    expect(res.mttrHours).toBeCloseTo(2.0, 2);
+    expect(res.downtimeRatePct).toBeCloseTo(4.0, 2);
+    expect(res.pmCompliancePct).toBeCloseTo(85.0, 2);
+  });
+
+  it('returns null instead of Infinity or NaN on zero/missing denominators', () => {
+    const res = calculateMaintenanceKpis({
+      plannedTimeHours: 0,
+      totalRepairHours: 8,
+      failureCount: 0,
+      pmCompletedOnTime: 5,
+      pmScheduledTotal: 0,
+    });
+    expect(res.mtbfHours).toBeNull();
+    expect(res.mttrHours).toBeNull();
+    expect(res.downtimeRatePct).toBeNull();
+    expect(res.pmCompliancePct).toBeNull();
   });
 });

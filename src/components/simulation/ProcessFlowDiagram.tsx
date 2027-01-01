@@ -88,11 +88,11 @@ export function ProcessFlowDiagram({
         {/* Legend */}
         <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#2563EB]" />
+            <span className="h-2.5 w-2.5 rounded-sm bg-brand-solid" />
             Aktif
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm border border-[#06B6D4] bg-cyan-500/20" />
+            <span className="h-2.5 w-2.5 rounded-sm border border-cyan-accent bg-cyan-500/20" />
             Hulu (Upstream)
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -185,15 +185,15 @@ export function ProcessFlowDiagram({
             const isVisited = visitedSet.has(stage.id);
 
             const rectClass = isSelected
-              ? 'fill-[#2563EB] stroke-[#1D4ED8]'
+              ? 'fill-[#0F766E] stroke-[#115E59]'
               : isUp
                 ? 'fill-cyan-50 stroke-cyan-500 dark:fill-cyan-950/60 dark:stroke-cyan-400'
                 : isDown
                   ? 'fill-emerald-50 stroke-emerald-500 dark:fill-emerald-950/60 dark:stroke-emerald-400'
-                  : 'fill-white stroke-slate-300 hover:stroke-blue-400 dark:fill-slate-900 dark:stroke-slate-700';
+                  : 'fill-white stroke-slate-300 hover:stroke-teal-500 dark:fill-slate-900 dark:stroke-slate-700';
 
             const numClass = isSelected
-              ? 'fill-blue-100'
+              ? 'fill-teal-100'
               : 'fill-blue-700 dark:fill-blue-400';
             const titleClass = isSelected
               ? 'fill-white'

@@ -7,128 +7,129 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { getModuleById } from '../data/modules';
-import type { ModuleProgressSummary, ProgressStorageSchema } from '../types/learning';
-import { getModuleProgressSummary, getOverallProgressSnapshot } from '../utils/progress';
+import type { Lesson, LevelId } from '../types/learning';
 import {
-  clearProgress,
-  DEFAULT_PROGRESS,
-  readProgress,
-  writeProgress,
-} from '../utils/storage';
+  clearLearningProgress,
+  createEmptyLearningProgress,
+  getContinueLesson,
+  getLessonStatus,
+  getLevelProgress,
+  getOverallProgressOverview,
+  getRecommendedLesson,
+  getUnmetPrerequisites,
+  readLearningProgress,
+  recordAssessmentAttempt,
+  recordCheckAttempt,
+  recordLessonOpened,
+  recordPracticeAnswer,
+  writeLearningProgress,
+  type LearningProgressState,
+  type LessonStatus,
+  type LevelProgressSummary,
+  type OverallProgressOverview,
+} from '../utils/learningProgress';
 
 interface ProgressContextValue {
-  progress: ProgressStorageSchema;
-  isLessonCompleted: (lessonId: string) => boolean;
-  toggleLessonComplete: (lessonId: string) => void;
-  setLessonCompleted: (lessonId: string, completed: boolean) => void;
-  recordLessonAccess: (moduleSlug: string, lessonId: string) => void;
+  state: LearningProgressState;
+  status: (lessonId: string) => LessonStatus;
+  levelProgress: (levelId: LevelId) => LevelProgressSummary;
+  overview: OverallProgressOverview;
+  recommended: Lesson | undefined;
+  continueLesson: Lesson | undefined;
+  unmetPrerequisites: (lessonId: string) => Lesson[];
+  openLesson: (lessonId: string) => void;
+  answerPractice: (
+    lessonId: string,
+    stepId: string,
+    answer: string,
+    totalSteps: number,
+  ) => void;
+  submitCheck: (lessonId: string, scoreRatio: number, wrongIds: string[]) => void;
+  submitAssessment: (
+    target: LevelId | 'final',
+    scoreRatio: number,
+    wrongIds: string[],
+  ) => void;
   resetProgress: () => void;
-  getModuleSummary: (moduleId: string) => ModuleProgressSummary | undefined;
-  snapshot: ReturnType<typeof getOverallProgressSnapshot>;
 }
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
-  const [progress, setProgress] = useState<ProgressStorageSchema>(() => readProgress());
+  const [state, setState] = useState<LearningProgressState>(() =>
+    readLearningProgress(),
+  );
 
   useEffect(() => {
-    writeProgress(progress);
-  }, [progress]);
+    writeLearningProgress(state);
+  }, [state]);
 
-  const completedSet = useMemo(
-    () => new Set(progress.completedLessonIds),
-    [progress.completedLessonIds],
+  const status = useCallback(
+    (lessonId: string) => getLessonStatus(state, lessonId),
+    [state],
   );
 
-  const isLessonCompleted = useCallback(
-    (lessonId: string) => completedSet.has(lessonId),
-    [completedSet],
+  const levelProgress = useCallback(
+    (levelId: LevelId) => getLevelProgress(state, levelId),
+    [state],
   );
 
-  const setLessonCompleted = useCallback((lessonId: string, completed: boolean) => {
-    setProgress((prev) => {
-      const next = new Set(prev.completedLessonIds);
-      if (completed) {
-        next.add(lessonId);
-      } else {
-        next.delete(lessonId);
-      }
-      return {
-        ...prev,
-        version: 2,
-        updatedAt: new Date().toISOString(),
-        completedLessonIds: Array.from(next),
-      };
-    });
+  const unmetPrerequisites = useCallback(
+    (lessonId: string) => getUnmetPrerequisites(state, lessonId),
+    [state],
+  );
+
+  const openLesson = useCallback((lessonId: string) => {
+    setState((prev) => recordLessonOpened(prev, lessonId));
   }, []);
 
-  const toggleLessonComplete = useCallback((lessonId: string) => {
-    setProgress((prev) => {
-      const next = new Set(prev.completedLessonIds);
-      if (next.has(lessonId)) {
-        next.delete(lessonId);
-      } else {
-        next.add(lessonId);
-      }
-      return {
-        ...prev,
-        version: 2,
-        updatedAt: new Date().toISOString(),
-        completedLessonIds: Array.from(next),
-      };
-    });
-  }, []);
+  const answerPractice = useCallback(
+    (lessonId: string, stepId: string, answer: string, totalSteps: number) => {
+      setState((prev) =>
+        recordPracticeAnswer(prev, lessonId, stepId, answer, totalSteps),
+      );
+    },
+    [],
+  );
 
-  /**
-   * Records navigation state only — never marks a lesson as completed on open.
-   */
-  const recordLessonAccess = useCallback((moduleSlug: string, lessonId: string) => {
-    setProgress((prev) => {
-      if (
-        prev.lastAccessedModuleSlug === moduleSlug &&
-        prev.lastAccessedLessonId === lessonId
-      ) {
-        return prev;
-      }
-      return {
-        ...prev,
-        version: 2,
-        updatedAt: new Date().toISOString(),
-        lastAccessedModuleSlug: moduleSlug,
-        lastAccessedLessonId: lessonId,
-      };
-    });
-  }, []);
+  const submitCheck = useCallback(
+    (lessonId: string, scoreRatio: number, wrongIds: string[]) => {
+      setState((prev) => recordCheckAttempt(prev, lessonId, scoreRatio, wrongIds));
+    },
+    [],
+  );
+
+  const submitAssessment = useCallback(
+    (target: LevelId | 'final', scoreRatio: number, wrongIds: string[]) => {
+      setState((prev) => recordAssessmentAttempt(prev, target, scoreRatio, wrongIds));
+    },
+    [],
+  );
 
   const resetProgress = useCallback(() => {
-    clearProgress();
-    setProgress(DEFAULT_PROGRESS);
+    clearLearningProgress();
+    setState(createEmptyLearningProgress());
   }, []);
 
-  const getModuleSummary = useCallback(
-    (moduleId: string) => {
-      const mod = getModuleById(moduleId);
-      if (!mod) return undefined;
-      return getModuleProgressSummary(mod, progress.completedLessonIds);
-    },
-    [progress.completedLessonIds],
-  );
-
-  const snapshot = useMemo(() => getOverallProgressSnapshot(progress), [progress]);
+  const overview = useMemo(() => getOverallProgressOverview(state), [state]);
+  const recommended = useMemo(() => getRecommendedLesson(state), [state]);
+  const continueLesson = useMemo(() => getContinueLesson(state), [state]);
 
   return (
     <ProgressContext.Provider
       value={{
-        progress,
-        isLessonCompleted,
-        toggleLessonComplete,
-        setLessonCompleted,
-        recordLessonAccess,
+        state,
+        status,
+        levelProgress,
+        overview,
+        recommended,
+        continueLesson,
+        unmetPrerequisites,
+        openLesson,
+        answerPractice,
+        submitCheck,
+        submitAssessment,
         resetProgress,
-        getModuleSummary,
-        snapshot,
       }}
     >
       {children}

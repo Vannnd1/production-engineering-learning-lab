@@ -276,10 +276,10 @@ export function ImprovementSimulatorPage() {
             return (
               <article
                 key={s.id}
-                className="flex flex-col rounded-xl border border-border-subtle bg-surface p-5 transition-colors hover:border-[#2563EB]/50"
+                className="flex flex-col rounded-xl border border-border-subtle bg-surface p-5 transition-colors hover:border-brand/50"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-semibold text-[#2563EB] dark:text-blue-400">
+                  <span className="font-mono text-[10px] font-semibold text-brand">
                     {s.code}
                   </span>
                   <span
@@ -304,7 +304,7 @@ export function ImprovementSimulatorPage() {
                 <button
                   type="button"
                   onClick={() => startScenario(s)}
-                  className="mt-4 inline-flex items-center justify-between rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+                  className="mt-4 inline-flex items-center justify-between rounded-lg bg-brand-solid px-3.5 py-2 text-xs font-medium text-white hover:bg-brand-solid-hover"
                 >
                   <span>{done ? 'Simulasikan Ulang' : 'Start Simulation'}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -404,7 +404,7 @@ export function ImprovementSimulatorPage() {
                 onClick={() => goStep(num)}
                 className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                   active
-                    ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                    ? 'border-brand bg-brand-solid text-white'
                     : 'border-border-subtle bg-surface-muted/40 text-body hover:bg-surface-hover'
                 }`}
               >
@@ -416,7 +416,7 @@ export function ImprovementSimulatorPage() {
 
         {mode === 'guided' && (
           <div className="mt-3 flex items-start gap-2 rounded-lg border border-cyan-200 bg-cyan-50/70 px-3 py-2 text-xs text-cyan-950 dark:border-cyan-900/70 dark:bg-cyan-950/35 dark:text-cyan-200">
-            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#06B6D4]" />
+            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-cyan-accent" />
             <span>
               <strong>Petunjuk Guided Mode:</strong> {scenario.guidedHint}
             </span>
@@ -481,7 +481,7 @@ export function ImprovementSimulatorPage() {
               type="button"
               disabled={!problemId}
               onClick={() => goStep(2)}
-              className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
+              className="rounded-lg bg-brand-solid px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
             >
               Lanjut: Data Collection →
             </button>
@@ -514,7 +514,7 @@ export function ImprovementSimulatorPage() {
                 onClick={() => handleTabClick(k)}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
                   dataTab === k
-                    ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                    ? 'border-brand bg-brand-solid text-white'
                     : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
                 }`}
               >
@@ -551,7 +551,7 @@ export function ImprovementSimulatorPage() {
             <button
               type="button"
               onClick={() => goStep(3)}
-              className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white"
+              className="rounded-lg bg-brand-solid px-4 py-2 text-xs font-medium text-white"
             >
               Lanjut: Root Cause Analysis →
             </button>
@@ -573,7 +573,7 @@ export function ImprovementSimulatorPage() {
                   onClick={() => setRcaMethod(m)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
                     rcaMethod === m
-                      ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                      ? 'border-brand bg-brand-solid text-white'
                       : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
                   }`}
                 >
@@ -615,7 +615,7 @@ export function ImprovementSimulatorPage() {
               type="button"
               disabled={!rcaMethod || !rootCauseId}
               onClick={() => goStep(4)}
-              className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
+              className="rounded-lg bg-brand-solid px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
             >
               Lanjut: Improvement Proposal →
             </button>
@@ -637,7 +637,7 @@ export function ImprovementSimulatorPage() {
                   onClick={() => setProposalId(prop.id)}
                   className={`flex flex-col rounded-xl border p-4 text-left text-xs transition-colors ${
                     active
-                      ? 'border-[#2563EB] bg-[#2563EB]/10 dark:bg-[#2563EB]/20'
+                      ? 'border-brand bg-brand-soft dark:bg-brand-soft'
                       : 'border-border-subtle bg-surface hover:bg-surface-hover'
                   }`}
                 >
@@ -657,7 +657,7 @@ export function ImprovementSimulatorPage() {
               type="button"
               disabled={!proposalId}
               onClick={() => goStep(5)}
-              className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
+              className="rounded-lg bg-brand-solid px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
             >
               Lanjut: Simulasi Deterministik →
             </button>
@@ -730,7 +730,7 @@ export function ImprovementSimulatorPage() {
               type="button"
               disabled={!simOutcome?.valid}
               onClick={() => goStep(6)}
-              className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
+              className="rounded-lg bg-brand-solid px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
             >
               Lanjut: Before &amp; After →
             </button>
@@ -789,7 +789,7 @@ export function ImprovementSimulatorPage() {
                     {chartData.map((entry) => (
                       <Cell
                         key={entry.name}
-                        fill={entry.changePct === 0 ? '#94A3B8' : entry.changePct > 0 ? '#2563EB' : '#06B6D4'}
+                        fill={entry.changePct === 0 ? '#94A3B8' : entry.changePct > 0 ? '#0F766E' : '#0891B2'}
                       />
                     ))}
                   </Bar>
@@ -832,7 +832,7 @@ export function ImprovementSimulatorPage() {
             <button
               type="button"
               onClick={() => goStep(7)}
-              className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white"
+              className="rounded-lg bg-brand-solid px-4 py-2 text-xs font-medium text-white"
             >
               Selesaikan &amp; Buat Final Report →
             </button>
@@ -853,7 +853,7 @@ export function ImprovementSimulatorPage() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 print:hidden">
-              <span className="rounded-full bg-[#2563EB] px-3.5 py-1 font-mono text-sm font-bold text-white">
+              <span className="rounded-full bg-brand-solid px-3.5 py-1 font-mono text-sm font-bold text-white">
                 Skor: {scores.total}/100
               </span>
               <button
@@ -867,7 +867,7 @@ export function ImprovementSimulatorPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-medium text-white"
+                className="inline-flex items-center gap-1 rounded-lg bg-brand-solid px-3 py-1.5 text-xs font-medium text-white"
               >
                 <Printer className="h-3.5 w-3.5" /> Print
               </button>
@@ -922,7 +922,7 @@ export function ImprovementSimulatorPage() {
               <Link
                 key={lnk.to}
                 to={lnk.to}
-                className="font-medium text-[#2563EB] hover:underline dark:text-blue-400"
+                className="font-medium text-brand hover:underline dark:text-blue-400"
               >
                 {lnk.label} →
               </Link>

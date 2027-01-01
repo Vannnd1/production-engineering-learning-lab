@@ -66,7 +66,7 @@ export function ProductionControlCycleDiagram() {
               onClick={() => setActive(stage.id)}
               className={`rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
                 active === stage.id
-                  ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                  ? 'border-brand bg-brand-solid text-white'
                   : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
               }`}
             >
@@ -285,7 +285,7 @@ export function WorkOrderLifecycleDiagram() {
               onClick={() => setSelectedId(stage.id)}
               className={`rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
                 selectedId === stage.id
-                  ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                  ? 'border-brand bg-brand-solid text-white'
                   : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
               }`}
             >

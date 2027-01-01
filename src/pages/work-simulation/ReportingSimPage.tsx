@@ -105,7 +105,7 @@ export function ReportingSimPage() {
       <WorkSimSubnav />
 
       <section className="rounded-xl border border-border-subtle bg-surface p-5 print:hidden">
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-brand">
           Modul E · Reporting &amp; Communication
         </span>
         <h2 className="mt-1 text-xl font-bold text-heading">
@@ -131,12 +131,12 @@ export function ReportingSimPage() {
                 }}
                 className={`rounded-lg border p-3 text-left transition-colors ${
                   active
-                    ? 'border-[#2563EB] bg-[#2563EB]/10 dark:bg-[#2563EB]/20'
+                    ? 'border-brand bg-brand-soft dark:bg-brand-soft'
                     : 'border-border-subtle bg-surface-muted/40 hover:bg-surface-hover'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-semibold text-[#2563EB] dark:text-blue-400">
+                  <span className="font-mono text-[10px] font-semibold text-brand">
                     {tpl.code}
                   </span>
                   {done && (
@@ -161,7 +161,7 @@ export function ReportingSimPage() {
             onClick={() => setMode('edit')}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
               mode === 'edit'
-                ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                ? 'border-brand bg-brand-solid text-white'
                 : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
             }`}
           >
@@ -173,7 +173,7 @@ export function ReportingSimPage() {
             onClick={handlePreview}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
               mode === 'preview'
-                ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                ? 'border-brand bg-brand-solid text-white'
                 : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
             }`}
           >
@@ -237,7 +237,7 @@ export function ReportingSimPage() {
                       value={currentValues[field.key] ?? ''}
                       onChange={(e) => updateField(field.key, e.target.value)}
                       placeholder={field.placeholder}
-                      className={`mt-1.5 w-full rounded-lg border bg-surface px-3 py-2 text-xs text-heading placeholder:text-muted focus:border-[#2563EB] focus:outline-none ${
+                      className={`mt-1.5 w-full rounded-lg border bg-surface px-3 py-2 text-xs text-heading placeholder:text-muted focus:border-brand focus:outline-none ${
                         hasErr ? 'border-red-500' : 'border-border-subtle'
                       }`}
                     />
@@ -248,7 +248,7 @@ export function ReportingSimPage() {
                       value={currentValues[field.key] ?? ''}
                       onChange={(e) => updateField(field.key, e.target.value)}
                       placeholder={field.placeholder}
-                      className={`mt-1.5 w-full rounded-lg border bg-surface px-3 py-2 text-xs text-heading placeholder:text-muted focus:border-[#2563EB] focus:outline-none ${
+                      className={`mt-1.5 w-full rounded-lg border bg-surface px-3 py-2 text-xs text-heading placeholder:text-muted focus:border-brand focus:outline-none ${
                         hasErr ? 'border-red-500' : 'border-border-subtle'
                       }`}
                     />
@@ -262,7 +262,7 @@ export function ReportingSimPage() {
             <button
               type="button"
               onClick={handlePreview}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-solid px-4 py-2 text-xs font-medium text-white hover:bg-brand-solid-hover"
             >
               <Eye className="h-4 w-4" />
               <span>Tampilkan Preview Laporan</span>
@@ -306,7 +306,7 @@ export function ReportingSimPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-solid px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-solid-hover"
               >
                 <Printer className="h-3.5 w-3.5" />
                 <span>Cetak / Print</span>

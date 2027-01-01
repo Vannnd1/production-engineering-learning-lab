@@ -128,7 +128,7 @@ export function RefrigeratorExplorerVisual() {
                 aria-pressed={active}
                 className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                   active
-                    ? 'border-blue-600 bg-blue-600 text-white'
+                    ? 'border-brand-solid bg-brand-solid text-white'
                     : 'border-border-subtle bg-surface text-body hover:bg-surface-hover hover:text-heading'
                 }`}
               >
@@ -152,7 +152,7 @@ export function RefrigeratorExplorerVisual() {
                   onClick={() => setViewId(v.id)}
                   className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors ${
                     active
-                      ? 'border-blue-600 bg-blue-600 text-white'
+                      ? 'border-brand-solid bg-brand-solid text-white'
                       : 'border-border-subtle bg-surface text-body hover:bg-surface-hover hover:text-heading'
                   }`}
                 >
@@ -422,7 +422,7 @@ export function VacuumFormingAnimatedVisual() {
             onClick={() => setViewMode('3d')}
             aria-pressed={viewMode === '3d'}
             className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-medium ${
-              viewMode === '3d' ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'
+              viewMode === '3d' ? 'border-brand-solid bg-brand-solid text-white' : 'border-border-subtle bg-surface text-body'
             }`}
           >
             Anatomi Mesin
@@ -432,7 +432,7 @@ export function VacuumFormingAnimatedVisual() {
             onClick={() => setViewMode('animation')}
             aria-pressed={viewMode === 'animation'}
             className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-medium ${
-              viewMode === 'animation' ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'
+              viewMode === 'animation' ? 'border-brand-solid bg-brand-solid text-white' : 'border-border-subtle bg-surface text-body'
             }`}
           >
             Animasi 6 Tahap
@@ -554,7 +554,7 @@ export function VacuumFormingAnimatedVisual() {
                   type="button"
                   onClick={() => setSelectedPart(id)}
                   aria-pressed={selectedPart === id}
-                  className={`rounded-md border px-2 py-1 text-[10.5px] font-medium ${selectedPart === id ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'}`}
+                  className={`rounded-md border px-2 py-1 text-[10.5px] font-medium ${selectedPart === id ? 'border-brand-solid bg-brand-solid text-white' : 'border-border-subtle bg-surface text-body'}`}
                 >
                   {idx + 1}. {info.title.split(' (')[0]}
                 </button>

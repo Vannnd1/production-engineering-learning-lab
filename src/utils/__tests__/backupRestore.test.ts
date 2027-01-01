@@ -84,9 +84,9 @@ describe('Backup & Restore validation (backward compatible)', () => {
         appId: BACKUP_APP_ID,
         backupVersion: 1,
         exportedAt: '2026-12-30T12:00:00Z',
-        dataKeys: ['pe-lab:progress:v1', 'pe-lab:quiz-history:v1'],
+        dataKeys: ['pe-lab:learning-progress:v4', 'pe-lab:quiz-history:v1'],
         data: {
-          progress: { version: 2, completedLessonIds: ['m02-l01'] },
+          progress: { version: 4, lessons: { 'l0-01': { openedAt: '2027-01-01T00:00:00Z' } } },
           quizHistory: [{ id: 'new' }],
         },
       }),
@@ -95,9 +95,11 @@ describe('Backup & Restore validation (backward compatible)', () => {
     const out = restoreBackupCategories(parsed.payload!, ['progress']);
     expect(out.restoredCount).toBe(1);
     expect(out.snapshotSaved).toBe(true);
-    expect(JSON.parse(window.localStorage.getItem('pe-lab:progress:v1')!)).toEqual({
-      version: 2,
-      completedLessonIds: ['m02-l01'],
+    expect(
+      JSON.parse(window.localStorage.getItem('pe-lab:learning-progress:v4')!),
+    ).toEqual({
+      version: 4,
+      lessons: { 'l0-01': { openedAt: '2027-01-01T00:00:00Z' } },
     });
     // Untouched category remains intact!
     expect(JSON.parse(window.localStorage.getItem('pe-lab:quiz-history:v1')!)).toEqual([

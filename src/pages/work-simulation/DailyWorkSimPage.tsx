@@ -34,7 +34,7 @@ export function DailyWorkSimPage() {
       <WorkSimSubnav />
 
       <section className="rounded-xl border border-border-subtle bg-surface p-5">
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-brand">
           Modul D · Daily Work Simulation
         </span>
         <h2 className="mt-1 text-xl font-bold text-heading">
@@ -56,7 +56,7 @@ export function DailyWorkSimPage() {
                 onClick={() => setActiveStep(st.step)}
                 className={`rounded-lg border p-3 text-left transition-colors ${
                   active
-                    ? 'border-[#2563EB] bg-[#2563EB]/10 dark:bg-[#2563EB]/20'
+                    ? 'border-brand bg-brand-soft dark:bg-brand-soft'
                     : 'border-border-subtle bg-surface-muted/40 hover:bg-surface-hover'
                 }`}
               >
@@ -72,7 +72,7 @@ export function DailyWorkSimPage() {
 
         <div className="mt-4 rounded-lg border border-border-subtle bg-surface-muted/45 p-4 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <CalendarClock className="h-4 w-4 text-[#06B6D4]" />
+            <CalendarClock className="h-4 w-4 text-cyan-accent" />
             <strong className="text-heading">
               {selectedStep.step}. {selectedStep.title}
             </strong>
@@ -104,12 +104,12 @@ export function DailyWorkSimPage() {
                 onClick={() => setScenarioId(sc.id)}
                 className={`rounded-lg border p-3.5 text-left transition-colors ${
                   active
-                    ? 'border-[#2563EB] bg-[#2563EB]/10 dark:bg-[#2563EB]/20'
+                    ? 'border-brand bg-brand-soft dark:bg-brand-soft'
                     : 'border-border-subtle bg-surface-muted/40 hover:bg-surface-hover'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-semibold text-[#2563EB] dark:text-blue-400">
+                  <span className="font-mono text-[10px] font-semibold text-brand">
                     {sc.code}
                   </span>
                   <span className="font-mono text-[10px] text-muted">{sc.timeSlot}</span>

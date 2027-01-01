@@ -41,7 +41,7 @@ export function SimulationKnowledgeCheck({
       <div className="flex flex-col justify-between gap-3 border-b border-border-subtle pb-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
-            <ClipboardCheck className="h-5 w-5 text-[#2563EB] dark:text-blue-400" />
+            <ClipboardCheck className="h-5 w-5 text-brand" />
             <h3 id="sim-quiz-heading" className="text-lg font-semibold text-heading">
               Uji Pemahaman Simulasi (5 Soal Penalaran)
             </h3>
@@ -83,7 +83,7 @@ export function SimulationKnowledgeCheck({
               className="space-y-3 rounded-xl border border-border-subtle bg-surface-muted/30 p-4 sm:p-5"
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded bg-[#0F172A] px-2 py-0.5 font-mono text-[10px] font-semibold text-white dark:bg-[#2563EB]">
+                <span className="rounded bg-[#0F172A] px-2 py-0.5 font-mono text-[10px] font-semibold text-white dark:bg-brand-solid">
                   SOAL {idx + 1}
                 </span>
                 <span className="rounded border border-border-subtle bg-surface px-2 py-0.5 font-mono text-[10px] text-muted">
@@ -105,7 +105,7 @@ export function SimulationKnowledgeCheck({
                   const rightOption = opt.id === q.correctOptionId;
 
                   let style =
-                    'border-border-subtle bg-surface text-body hover:border-[#2563EB]/50 hover:bg-surface-hover';
+                    'border-border-subtle bg-surface text-body hover:border-brand/50 hover:bg-surface-hover';
                   if (isAnswered && rightOption) {
                     style =
                       'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200';
@@ -159,7 +159,7 @@ export function SimulationKnowledgeCheck({
       {allAnswered && (
         <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-blue-200 bg-blue-50/60 p-5 dark:border-blue-900/60 dark:bg-blue-950/30 sm:flex-row sm:items-center">
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-brand">
               Hasil Akhir Uji Pemahaman
             </p>
             <p className="mt-1 text-xl font-bold text-heading tabular-nums">
@@ -176,7 +176,7 @@ export function SimulationKnowledgeCheck({
           <button
             type="button"
             onClick={handleRetry}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1D4ED8] sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-brand-solid px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-brand-solid-hover sm:text-sm"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Coba Lagi</span>

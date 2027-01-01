@@ -22,23 +22,13 @@ export default defineConfig({
               return 'vendor-react';
             }
           }
-          if (id.includes('src/data/module01/part1')) return 'mod01-part1';
-          if (id.includes('src/data/module01/part2')) return 'mod01-part2';
-          if (id.includes('src/data/module01/part3')) return 'mod01-part3';
-          if (id.includes('src/data/module01/part4')) return 'mod01-part4';
-          if (id.includes('src/data/module02/part1')) return 'mod02-part1';
-          if (id.includes('src/data/module02/part2')) return 'mod02-part2';
-          if (id.includes('src/data/module02/part3')) return 'mod02-part3';
-          if (id.includes('src/data/module02/part4')) return 'mod02-part4';
-          if (id.includes('src/data/module03/part1')) return 'mod03-part1';
-          if (id.includes('src/data/module03/part2')) return 'mod03-part2';
-          if (id.includes('src/data/module03/part3')) return 'mod03-part3';
-          if (id.includes('src/data/module03/part4')) return 'mod03-part4';
-          if (id.includes('src/data/module04/part1')) return 'mod04-part1';
-          if (id.includes('src/data/module04/part2')) return 'mod04-part2';
-          if (id.includes('src/data/module04/part3')) return 'mod04-part3';
-          if (id.includes('src/data/module04/part4')) return 'mod04-part4';
-          if (id.includes('src/data/quizBank')) return 'quiz-bank';
+          if (id.includes('src/content/lessons/l0-')) return 'lessons-l0';
+          if (id.includes('src/content/lessons/l1-')) return 'lessons-l1';
+          if (id.includes('src/content/lessons/l2-')) return 'lessons-l2';
+          if (id.includes('src/content/lessons/l3-')) return 'lessons-l3';
+          if (id.includes('src/content/lessons/l4-')) return 'lessons-l4';
+          if (id.includes('src/content/lessons/l5-')) return 'lessons-l5';
+          if (id.includes('src/data/assessment/')) return 'assessment-bank';
           if (id.includes('src/data/simulation/refrigeratorProcess')) {
             return 'sim-refrigerator-data';
           }

@@ -42,11 +42,20 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
+    root.dataset.themeSwitching = 'true';
     if (resolvedTheme === 'dark') {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
+    void root.offsetHeight;
+    const rafId = window.requestAnimationFrame(() => {
+      delete root.dataset.themeSwitching;
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      delete root.dataset.themeSwitching;
+    };
   }, [resolvedTheme]);
 
   useEffect(() => {

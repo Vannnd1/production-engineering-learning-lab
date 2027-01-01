@@ -105,7 +105,7 @@ export function MachineClassificationVisual() {
               aria-pressed={flexMode === id}
               className={`rounded-md border px-2 py-1 text-[11px] font-medium ${
                 flexMode === id
-                  ? 'border-blue-600 bg-blue-600 text-white'
+                  ? 'border-brand-solid bg-brand-solid text-white'
                   : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
               }`}
             >
@@ -170,7 +170,7 @@ export function PowerTransmissionFullVisual() {
               onClick={() => setRatio(r)}
               aria-pressed={ratio === r}
               className={`rounded-md border px-2 py-1 font-mono text-[10.5px] font-medium ${
-                ratio === r ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'
+                ratio === r ? 'border-brand-solid bg-brand-solid text-white' : 'border-border-subtle bg-surface text-body'
               }`}
             >
               Rasio {r}
@@ -350,7 +350,7 @@ export function ElectricMotorVisual() {
               onClick={() => setSelectedId(id)}
               aria-pressed={selectedId === id}
               className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                selectedId === id ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
+                selectedId === id ? 'border-brand-solid bg-brand-solid text-white' : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
               }`}
             >
               {item.name.split(' (')[0]}
@@ -429,7 +429,7 @@ export function PneumaticFullVisual() {
             type="button"
             onClick={() => setExtended(false)}
             aria-pressed={!extended}
-            className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-medium ${!extended ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'}`}
+            className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-medium ${!extended ? 'border-brand-solid bg-brand-solid text-white' : 'border-border-subtle bg-surface text-body'}`}
           >
             Retract (Mundur)
           </button>
@@ -437,7 +437,7 @@ export function PneumaticFullVisual() {
             type="button"
             onClick={() => setExtended(true)}
             aria-pressed={extended}
-            className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-medium ${extended ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'}`}
+            className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-medium ${extended ? 'border-brand-solid bg-brand-solid text-white' : 'border-border-subtle bg-surface text-body'}`}
           >
             Extend (Maju)
           </button>
@@ -629,7 +629,7 @@ export function HydraulicFullVisual() {
                 state === id
                   ? id === 'overload'
                     ? 'border-red-600 bg-red-600 text-white'
-                    : 'border-blue-600 bg-blue-600 text-white'
+                    : 'border-brand-solid bg-brand-solid text-white'
                   : 'border-border-subtle bg-surface text-body'
               }`}
             >

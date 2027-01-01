@@ -54,7 +54,7 @@ export function MachineAnimation({
               aria-pressed={idx === step}
               className={`rounded-md border px-2 py-1 font-mono text-[10.5px] font-medium transition-colors ${
                 idx === step
-                  ? 'border-blue-600 bg-blue-600 text-white'
+                  ? 'border-brand-solid bg-brand-solid text-white'
                   : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
               }`}
             >

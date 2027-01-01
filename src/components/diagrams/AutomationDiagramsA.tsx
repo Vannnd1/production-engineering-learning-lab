@@ -25,7 +25,7 @@ export function PowerTransmissionDiagram() {
               aria-pressed={ratio === r}
               className={`rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-colors ${
                 ratio === r
-                  ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                  ? 'border-brand bg-brand-solid text-white'
                   : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
               }`}
             >
@@ -128,7 +128,7 @@ export function PneumaticSystemDiagram() {
           aria-pressed={!extended}
           className={`rounded-md border px-3 py-1.5 font-mono text-[11px] font-medium transition-colors ${
             !extended
-              ? 'border-[#2563EB] bg-[#2563EB] text-white'
+              ? 'border-brand bg-brand-solid text-white'
               : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
           }`}
         >
@@ -140,7 +140,7 @@ export function PneumaticSystemDiagram() {
           aria-pressed={extended}
           className={`rounded-md border px-3 py-1.5 font-mono text-[11px] font-medium transition-colors ${
             extended
-              ? 'border-[#2563EB] bg-[#2563EB] text-white'
+              ? 'border-brand bg-brand-solid text-white'
               : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
           }`}
         >
@@ -258,7 +258,7 @@ export function HydraulicSystemDiagram() {
               load === opt.id
                 ? opt.id === 'overload'
                   ? 'border-amber-500 bg-amber-500 text-white'
-                  : 'border-[#2563EB] bg-[#2563EB] text-white'
+                  : 'border-brand bg-brand-solid text-white'
                 : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
             }`}
           >
@@ -389,7 +389,7 @@ export function SensorsActuatorsDiagram() {
 
         {/* Outputs */}
         <div className="space-y-2 rounded-lg border border-border-subtle bg-surface-muted/40 p-4">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-brand">
             Output — Aktuator &amp; Indikator
           </p>
           {[

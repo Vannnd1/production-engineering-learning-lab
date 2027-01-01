@@ -40,7 +40,7 @@ export function RefrigeratorProcessLabPage() {
       <section className="rounded-xl border border-border-subtle bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Link
-            to="/lab"
+            to="/practice"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-heading"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -57,23 +57,23 @@ export function RefrigeratorProcessLabPage() {
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300">
             <FlaskConical className="h-3 w-3" />
-            Tahap 3 · Simulasi Aktif
+            LAB-01 · 10 Tahap Visual
           </span>
         </div>
 
         <h2 className="mt-3 text-2xl font-bold tracking-tight text-heading sm:text-3xl">
-          Simulasi Proses Manufaktur Kulkas
+          Simulasi Alur Pabrik Kulkas
         </h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-body">
-          Jelajahi alur produksi kulkas secara interaktif dari bahan baku hingga gudang
-          barang jadi. Perhatikan bagaimana <strong>cabang plastik</strong> dan{' '}
-          <strong>cabang logam</strong> berjalan paralel lalu bertemu di perakitan
-          kabinet, pintu, dan Final Assembly.
+        <p className="reading-prose mt-2 text-sm text-body">
+          Lihat langsung bagaimana 1 unit kulkas dibuat dari lembaran bahan baku hingga masuk
+          gudang. Perhatikan bagaimana <strong>jalur plastik</strong> dan{' '}
+          <strong>jalur logam</strong> dikerjakan bersamaan lalu bertemu di perakitan kabinet,
+          pintu, dan perakitan akhir.
         </p>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center rounded-lg border border-border-subtle bg-surface-muted/60 px-3.5 py-2.5 text-xs leading-relaxed text-body">
           <div className="flex items-start gap-2.5">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#06B6D4]" />
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-cyan-accent" />
             <span>
               <strong>Catatan Sumber:</strong> Dokumentasi historis PMI (Hedi Nata,
               2018/2019) memetakan <strong>5 tahap besar</strong>. Sepuluh tahap di
@@ -107,7 +107,7 @@ export function RefrigeratorProcessLabPage() {
           role="status"
           aria-live="polite"
         >
-          <Loader2 className="h-4.5 w-4.5 animate-spin text-[#2563EB]" />
+          <Loader2 className="h-4.5 w-4.5 animate-spin text-brand" />
           <span>Memuat simulasi 10 tahap…</span>
         </div>
       ) : (

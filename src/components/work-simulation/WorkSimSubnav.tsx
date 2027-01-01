@@ -11,7 +11,7 @@ import {
 import type { WorkSimStatus } from '../../types/workSimulation';
 
 const SUBNAV_ITEMS = [
-  { to: '/work-simulation', label: 'Ringkasan', icon: Briefcase, end: true },
+  { to: '/practice', label: 'Practice Lab', icon: Briefcase, end: true },
   { to: '/work-simulation/dashboard', label: 'A. Kontrol Produksi', icon: BarChart3 },
   { to: '/work-simulation/maintenance', label: 'B. Maintenance', icon: Wrench },
   { to: '/work-simulation/factory-observation', label: 'C. Observasi Pabrik', icon: Eye },
@@ -23,7 +23,7 @@ export function WorkSimSubnav() {
   return (
     <div className="space-y-3 print:hidden">
       <div className="flex items-start gap-2.5 rounded-lg border border-cyan-200 bg-cyan-50/70 px-3.5 py-2.5 text-xs text-cyan-950 dark:border-cyan-900/70 dark:bg-cyan-950/35 dark:text-cyan-200">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#06B6D4]" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-cyan-accent" />
         <p className="leading-relaxed">
           <strong>Data Simulasi Fiktif (Edukasi):</strong> Seluruh nama mesin, angka
           produksi, work order, dan alur di PE Work Simulation adalah data sintetis untuk
@@ -47,7 +47,7 @@ export function WorkSimSubnav() {
                 [
                   'inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors',
                   isActive
-                    ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                    ? 'border-brand bg-brand-solid text-white'
                     : 'border-border-subtle bg-surface text-body hover:bg-surface-hover hover:text-heading',
                 ].join(' ')
               }

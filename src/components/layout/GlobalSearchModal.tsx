@@ -130,7 +130,7 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari 48 materi, 60 flashcards, rumus KPI, lab, simulasi, atau referensi…"
+            placeholder="Cari 26 materi, 60 flashcards, rumus KPI, lab, simulasi, atau referensi…"
             className="flex-1 bg-transparent text-sm text-heading placeholder:text-muted focus:outline-none"
           />
           {query && (
@@ -169,7 +169,7 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
                       onClick={() => openItem(item)}
                       className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
                         active
-                          ? 'bg-[#2563EB]/10 dark:bg-[#2563EB]/20'
+                          ? 'bg-brand-soft'
                           : 'hover:bg-surface-muted/60'
                       }`}
                     >
@@ -187,7 +187,7 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
                         </p>
                       </div>
                       {active && (
-                        <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-blue-400" />
+                        <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-brand" />
                       )}
                     </button>
                   </li>

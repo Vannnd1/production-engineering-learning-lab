@@ -24,9 +24,9 @@ export interface BackupCategoryMeta {
 export const BACKUP_CATEGORIES: BackupCategoryMeta[] = [
   {
     key: 'progress',
-    storageKey: 'pe-lab:progress:v1',
-    label: 'Progres Pembelajaran (Modul 01–04)',
-    description: 'Daftar materi yang telah ditandai selesai dan posisi belajar terakhir.',
+    storageKey: 'pe-lab:learning-progress:v4',
+    label: 'Progres Pembelajaran (Level 0–5)',
+    description: 'Status lesson, hasil Latihan Terbimbing, skor kuis, Module/Final Assessment, dan aktivitas terakhir.',
   },
   {
     key: 'preferences',
@@ -55,8 +55,8 @@ export const BACKUP_CATEGORIES: BackupCategoryMeta[] = [
   {
     key: 'advancedLab',
     storageKey: 'pe-lab:advanced-lab:v1',
-    label: 'Advanced Interactive Lab (Stage 8)',
-    description: 'Progres LAB-05 sampai LAB-08, kasus troubleshooting, dan Capstone.',
+    label: 'Lab Interaktif (LAB-02, LAB-05–LAB-07)',
+    description: 'Progres Simulator PLC, Data Sandbox, 5 kasus diagnosis masalah, dan Misi Capstone.',
   },
   {
     key: 'flashcards',

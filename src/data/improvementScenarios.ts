@@ -75,7 +75,7 @@ export const IMPROVEMENT_SCENARIOS: ImpScenarioData[] = [
     ],
     defaultParams: { availableMinutes: 450, demand: 500, st1: 44, st2: 46, st3: 44, st4: 44, st5: 42 },
     relatedLinks: [
-      { label: '03.08 Line Balancing', to: '/modules/production-engineering-fundamentals/m03-l08' },
+      { label: '3.6 Bottleneck Analysis', to: '/learn/production-engineering-fundamentals/l3-06' },
       { label: 'LAB-03 Line Balancing', to: '/interactive-lab/line-balancing' },
     ],
     tradeOffLesson: 'Mempercepat stasiun non-bottleneck tidak menaikkan output; bahkan menggeser terlalu banyak beban ke stasiun lain bisa memindahkan bottleneck.',
@@ -153,9 +153,9 @@ export const IMPROVEMENT_SCENARIOS: ImpScenarioData[] = [
     ],
     defaultParams: { plannedTimeHours: 200, repairHours: 8, failures: 4 },
     relatedLinks: [
-      { label: '04.07 Preventive Maintenance', to: '/modules/production-control-and-maintenance/m04-l07' },
-      { label: '04.10 Maintenance KPI', to: '/modules/production-control-and-maintenance/m04-l10' },
-      { label: 'LAB-07 Troubleshooting', to: '/interactive-lab/troubleshooting' },
+      { label: '4.6 Maintenance Fundamentals', to: '/learn/production-control-maintenance/l4-06' },
+      { label: '4.10 Maintenance KPIs', to: '/learn/production-control-maintenance/l4-10' },
+      { label: 'LAB-06 Diagnosis Masalah', to: '/interactive-lab/troubleshooting' },
     ],
     tradeOffLesson: 'Mengurangi maintenance untuk mengejar output hari ini sering memicu unplanned downtime jauh lebih mahal esok hari.',
   },
@@ -232,8 +232,8 @@ export const IMPROVEMENT_SCENARIOS: ImpScenarioData[] = [
     ],
     defaultParams: { volume: 500, defectCount: 15 },
     relatedLinks: [
-      { label: '03.11 Root Cause Analysis', to: '/modules/production-engineering-fundamentals/m03-l11' },
-      { label: 'LAB-07 CASE 03 Pareto', to: '/interactive-lab/troubleshooting' },
+      { label: '3.10 Root Cause Analysis', to: '/learn/production-engineering-fundamentals/l3-10' },
+      { label: 'LAB-06 Kasus 03 Pareto', to: '/interactive-lab/troubleshooting' },
     ],
     tradeOffLesson: 'Mengejar kecepatan produksi sambil mengabaikan akar cacat meningkatkan scrap dan menurunkan First Pass Yield.',
   },
@@ -310,7 +310,7 @@ export const IMPROVEMENT_SCENARIOS: ImpScenarioData[] = [
     ],
     defaultParams: { wip: 32, throughput: 20 },
     relatedLinks: [
-      { label: '03.02 Sistem Produksi & WIP', to: '/modules/production-engineering-fundamentals/m03-l02' },
+      { label: '3.1 Production Systems', to: '/learn/production-engineering-fundamentals/l3-01' },
       { label: 'Pocket Guide KPI', to: '/pocket-guide#pg-B' },
     ],
     tradeOffLesson: 'Mengurangi WIP terlalu jauh memicu starvation yang justru menurunkan throughput.',
@@ -390,7 +390,7 @@ export const IMPROVEMENT_SCENARIOS: ImpScenarioData[] = [
     relatedLinks: [
       { label: 'LAB-04 Kalkulator OEE', to: '/interactive-lab/oee-calculator' },
       { label: 'LAB-05 Data Sandbox', to: '/interactive-lab/production-data-sandbox' },
-      { label: 'LAB-08 Capstone Mission', to: '/interactive-lab/capstone-mission' },
+      { label: 'LAB-07 Misi Capstone', to: '/interactive-lab/capstone-mission' },
     ],
     tradeOffLesson: 'Peningkatan berkelanjutan memerlukan keseimbangan Availability, Performance, Quality, dan keselamatan — bukan sekadar mengejar angka output.',
   },

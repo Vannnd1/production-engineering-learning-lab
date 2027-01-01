@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 import type { DiagramKey } from '../../types/learning';
 import { PmiFlowDiagram, RefrigerationCycleDiagram } from './ProcessDiagrams';
 import { WorkOrderLifecycleDiagram } from './MaintenanceDiagrams';
+import { LearningRoadmapDiagram } from './LearningRoadmapDiagram';
 
 // Lazy-loaded comprehensive visual libraries (keeps initial bundle slim)
 const RefrigeratorExplorerVisual = lazy(() =>
@@ -154,6 +155,7 @@ const LotoIsolationVisual = lazy(() =>
 );
 
 const DIAGRAM_REGISTRY: Record<DiagramKey, ComponentType> = {
+  'learning-roadmap': LearningRoadmapDiagram,
   'pmi-flow': PmiFlowDiagram,
   'refrigeration-cycle': RefrigerationCycleDiagram,
   'fridge-components': RefrigeratorExplorerVisual,
@@ -222,7 +224,7 @@ export function LessonDiagram({ diagramKey, caption }: LessonDiagramProps) {
       <Suspense
         fallback={
           <div className="flex min-h-[140px] items-center justify-center gap-2 text-sm text-muted">
-            <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+            <Loader2 className="h-4 w-4 animate-spin text-brand" />
             <span>Memuat visual teknis…</span>
           </div>
         }

@@ -39,11 +39,11 @@ const PRESETS: { id: string; label: string; values: OeeInputs }[] = [
     label: 'Contoh Seimbang',
     values: {
       plannedMinutes: 450,
-      downtimeMinutes: 45,
-      idealCycleSeconds: 48,
-      totalCount: 425,
-      goodCount: 408,
-      rejectCount: 17,
+      downtimeMinutes: 65,
+      idealCycleSeconds: 50,
+      totalCount: 420,
+      goodCount: 402,
+      rejectCount: 18,
     },
   },
   {
@@ -51,8 +51,8 @@ const PRESETS: { id: string; label: string; values: OeeInputs }[] = [
     label: 'Availability Rendah',
     values: {
       plannedMinutes: 480,
-      downtimeMinutes: 140,
-      idealCycleSeconds: 45,
+      downtimeMinutes: 135,
+      idealCycleSeconds: 48,
       totalCount: 400,
       goodCount: 388,
       rejectCount: 12,
@@ -64,10 +64,10 @@ const PRESETS: { id: string; label: string; values: OeeInputs }[] = [
     values: {
       plannedMinutes: 450,
       downtimeMinutes: 30,
-      idealCycleSeconds: 40,
-      totalCount: 410,
-      goodCount: 402,
-      rejectCount: 8,
+      idealCycleSeconds: 42,
+      totalCount: 450,
+      goodCount: 436,
+      rejectCount: 14,
     },
   },
   {
@@ -76,7 +76,7 @@ const PRESETS: { id: string; label: string; values: OeeInputs }[] = [
     values: {
       plannedMinutes: 450,
       downtimeMinutes: 35,
-      idealCycleSeconds: 48,
+      idealCycleSeconds: 52,
       totalCount: 450,
       goodCount: 378,
       rejectCount: 72,
@@ -96,7 +96,32 @@ export function OeeCalculatorPage() {
   const updateField = (field: keyof OeeInputs, raw: string) => {
     const parsed = raw === '' ? 0 : Number(raw);
     if (!Number.isFinite(parsed)) return;
-    setInputs((prev) => ({ ...prev, [field]: parsed }));
+    setInputs((prev) => {
+      if (field === 'totalCount') {
+        const nextReject = Math.min(Math.max(0, parsed), Math.max(0, prev.rejectCount));
+        return {
+          ...prev,
+          totalCount: parsed,
+          rejectCount: nextReject,
+          goodCount: Math.max(0, parsed - nextReject),
+        };
+      }
+      if (field === 'rejectCount' && parsed >= 0 && parsed <= prev.totalCount) {
+        return {
+          ...prev,
+          rejectCount: parsed,
+          goodCount: prev.totalCount - parsed,
+        };
+      }
+      if (field === 'goodCount' && parsed >= 0 && parsed <= prev.totalCount) {
+        return {
+          ...prev,
+          goodCount: parsed,
+          rejectCount: prev.totalCount - parsed,
+        };
+      }
+      return { ...prev, [field]: parsed };
+    });
   };
 
   const result = useMemo(() => {
@@ -178,6 +203,7 @@ export function OeeCalculatorPage() {
     return {
       valid: true as const,
       operatingMinutes,
+      actualCycleSeconds: (operatingMinutes * 60) / totalCount,
       availabilityPct: aPct,
       performancePct: pPct,
       qualityPct: qPct,
@@ -185,7 +211,7 @@ export function OeeCalculatorPage() {
       warnings,
       lowestFactor: factors[0],
       chartData: [
-        { name: 'Availability', value: Number(Math.min(120, aPct).toFixed(1)), fill: '#2563EB' },
+        { name: 'Availability', value: Number(Math.min(120, aPct).toFixed(1)), fill: '#0F766E' },
         { name: 'Performance', value: Number(Math.min(120, pPct).toFixed(1)), fill: '#06B6D4' },
         { name: 'Quality', value: Number(Math.min(120, qPct).toFixed(1)), fill: '#16A34A' },
         { name: 'OEE Total', value: Number(Math.min(120, oeePct).toFixed(1)), fill: oeePct >= 85 ? '#16A34A' : oeePct >= 65 ? '#F59E0B' : '#DC2626' },
@@ -202,36 +228,35 @@ export function OeeCalculatorPage() {
       <section className="rounded-xl border border-border-subtle bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Link
-            to="/lab"
+            to="/practice"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-heading"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Kembali ke Lab Interaktif</span>
+            <span>Kembali ke Practice Lab</span>
           </Link>
           <Link
-            to="/modules/production-engineering-fundamentals/m03-l09"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#2563EB] hover:bg-[#2563EB] hover:text-white dark:border-blue-900/70 dark:bg-blue-950/50 dark:text-blue-300"
+            to="/learn/production-engineering-fundamentals/l3-08"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand/30 bg-brand-soft px-3 py-1.5 text-xs font-medium text-brand hover:bg-brand-solid hover:text-white"
           >
             <BookOpen className="h-3.5 w-3.5" />
-            <span>Baca Materi 03.09 (OEE)</span>
+            <span>Baca Lesson 3.8 (OEE)</span>
           </Link>
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300">
             <Calculator className="h-3 w-3" />
-            LAB-04 · Aktif
+            LAB-04 · Skor Kesehatan Mesin
           </span>
         </div>
 
         <h2 className="mt-3 text-2xl font-bold tracking-tight text-heading sm:text-3xl">
           Kalkulator OEE Interaktif
         </h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-body">
-          Uji bagaimana <strong>Availability</strong>, <strong>Performance</strong>, dan{' '}
-          <strong>Quality</strong> saling mengalikan membentuk nilai{' '}
-          <strong>Overall Equipment Effectiveness (OEE)</strong>. Semua data bersifat
-          simulasi edukatif (bukan data pabrik nyata).
+        <p className="reading-prose mt-2 text-sm text-body">
+          Ubah angka jam kerja, waktu berhenti (<strong>Availability</strong>), kecepatan
+          produksi (<strong>Performance</strong>), dan jumlah cacat (<strong>Quality</strong>)
+          untuk melihat langsung skor <strong>OEE</strong> dan bagian mana yang paling bocor.
         </p>
 
         {/* Preset buttons */}
@@ -242,7 +267,7 @@ export function OeeCalculatorPage() {
               key={p.id}
               type="button"
               onClick={() => setInputs(p.values)}
-              className="rounded-md border border-border-subtle bg-surface-muted px-2.5 py-1 text-xs font-medium text-heading transition-colors hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:text-blue-400"
+              className="rounded-md border border-border-subtle bg-surface-muted px-2.5 py-1 text-xs font-medium text-heading transition-colors hover:border-brand hover:text-brand"
             >
               {p.label}
             </button>
@@ -317,7 +342,7 @@ export function OeeCalculatorPage() {
                   step="any"
                   value={inputs[field.key]}
                   onChange={(e) => updateField(field.key, e.target.value)}
-                  className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-surface-muted/50 px-3 font-mono text-sm text-heading focus:border-[#2563EB] focus:bg-surface focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                  className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-surface-muted/50 px-3 font-mono text-sm text-heading focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15"
                 />
                 <p className="mt-0.5 text-[11px] text-muted">{field.hint}</p>
               </div>
@@ -360,13 +385,13 @@ export function OeeCalculatorPage() {
                 </div>
                 <div className="rounded-xl border border-border-subtle bg-surface p-4">
                   <p className="text-[11px] text-muted">Availability</p>
-                  <p className="mt-1 font-mono text-lg font-bold text-[#2563EB] dark:text-blue-400 tabular-nums">
+                  <p className="mt-1 font-mono text-lg font-bold text-brand tabular-nums">
                     {fmtPct(result.availabilityPct)}
                   </p>
                 </div>
                 <div className="rounded-xl border border-border-subtle bg-surface p-4">
                   <p className="text-[11px] text-muted">Performance</p>
-                  <p className="mt-1 font-mono text-lg font-bold text-[#06B6D4] tabular-nums">
+                  <p className="mt-1 font-mono text-lg font-bold text-cyan-accent tabular-nums">
                     {fmtPct(result.performancePct)}
                   </p>
                 </div>
@@ -377,7 +402,7 @@ export function OeeCalculatorPage() {
                   </p>
                 </div>
                 <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4 dark:border-blue-900/60 dark:bg-blue-950/30 sm:col-span-2 xl:col-span-1">
-                  <p className="text-[11px] font-medium text-[#2563EB] dark:text-blue-400">
+                  <p className="text-[11px] font-medium text-brand">
                     OEE Total
                   </p>
                   <p className="mt-1 font-mono text-xl font-bold text-heading tabular-nums">
@@ -431,46 +456,65 @@ export function OeeCalculatorPage() {
                     title: 'Availability',
                     pct: result.availabilityPct,
                     threshold: 85,
-                    lowMsg: 'Downtime cukup besar — periksa pola kerusakan, changeover, atau henti singkat.',
-                    okMsg: 'Waktu jalan efektif terhadap jadwal produksi sudah kuat.',
+                    isAlert: result.availabilityPct < 85,
+                    msg:
+                      result.availabilityPct < 85
+                        ? 'Downtime cukup besar — periksa pola kerusakan, changeover, atau henti singkat.'
+                        : 'Waktu jalan efektif terhadap jadwal produksi sudah kuat.',
+                    detail: `Operating ${result.operatingMinutes.toFixed(0)} dari ${inputs.plannedMinutes} mnt`,
                   },
                   {
                     title: 'Performance',
                     pct: result.performancePct,
                     threshold: 90,
-                    lowMsg: 'Kecepatan aktual lebih lambat dari Ideal Cycle Time — cek minor stop atau bottleneck.',
-                    okMsg: 'Irama kerja mendekati kecepatan teoritis mesin.',
+                    isAlert: result.performancePct < 90 || result.performancePct > 100,
+                    msg:
+                      result.performancePct > 100
+                        ? 'Performance > 100% — periksa kembali standar Ideal Cycle Time atau total output yang dicatat.'
+                        : result.performancePct < 90
+                          ? 'Kecepatan aktual lebih lambat dari Ideal Cycle Time — cek minor stop atau bottleneck.'
+                          : 'Irama kerja mendekati kecepatan teoritis mesin.',
+                    detail: `CT Aktual: ${result.actualCycleSeconds.toFixed(1)} dtk vs Ideal: ${inputs.idealCycleSeconds} dtk`,
                   },
                   {
                     title: 'Quality',
                     pct: result.qualityPct,
                     threshold: 95,
-                    lowMsg: 'Tingkat cacat tinggi — tinjau Pareto defect dan titik inspeksi hulu.',
-                    okMsg: 'Mayoritas unit lolos pemeriksaan kualitas pertama kali.',
+                    isAlert: result.qualityPct < 95,
+                    msg:
+                      result.qualityPct < 95
+                        ? 'Tingkat cacat tinggi — tinjau Pareto defect dan titik inspeksi hulu.'
+                        : 'Mayoritas unit lolos pemeriksaan kualitas pertama kali.',
+                    detail: `Good ${inputs.goodCount} / Total ${inputs.totalCount} unit`,
                   },
-                ].map((item) => {
-                  const isLow = item.pct < item.threshold;
-                  return (
-                    <div
-                      key={item.title}
-                      className={`rounded-xl border p-4 text-xs leading-relaxed ${
-                        isLow
-                          ? 'border-amber-200 bg-amber-50/50 dark:border-amber-900/60 dark:bg-amber-950/25'
-                          : 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/60 dark:bg-emerald-950/25'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between font-semibold text-heading">
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className={`rounded-xl border p-4 text-xs leading-relaxed ${
+                      item.isAlert
+                        ? 'border-amber-200 bg-amber-50/50 dark:border-amber-900/60 dark:bg-amber-950/25'
+                        : 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/60 dark:bg-emerald-950/25'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 font-semibold text-heading">
+                      <span className="flex items-center gap-1.5">
                         <span>{item.title}</span>
-                        {isLow ? (
-                          <AlertTriangle className="h-4 w-4 text-amber-500" />
-                        ) : (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                        )}
-                      </div>
-                      <p className="mt-1.5 text-body">{isLow ? item.lowMsg : item.okMsg}</p>
+                        <span className="rounded bg-surface/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted border border-border-subtle">
+                          Acuan ≥ {item.threshold}%
+                        </span>
+                      </span>
+                      {item.isAlert ? (
+                        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
+                      ) : (
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      )}
                     </div>
-                  );
-                })}
+                    <p className="mt-1.5 text-body">{item.msg}</p>
+                    <p className="mt-1.5 font-mono text-[11px] text-muted tabular-nums">
+                      {item.detail}
+                    </p>
+                  </div>
+                ))}
               </div>
 
               {/* Formula breakdown */}

@@ -114,7 +114,7 @@ export function PocketGuidePage() {
         aria-label={`Bookmark bagian ${id}`}
         className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] print:hidden ${
           saved
-            ? 'border-[#2563EB] bg-[#2563EB]/10 text-[#2563EB] dark:text-blue-400'
+            ? 'border-brand bg-brand-soft text-brand'
             : 'border-border-subtle text-muted hover:text-heading'
         }`}
       >
@@ -132,14 +132,14 @@ export function PocketGuidePage() {
             <span className="rounded-full border border-cyan-200 bg-cyan-50 px-2.5 py-0.5 font-mono text-[10px] font-medium text-cyan-900 dark:border-cyan-900/70 dark:bg-cyan-950/50 dark:text-cyan-200">
               Panduan Saku · Referensi Cepat (Bukan SOP Perusahaan)
             </span>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-heading">
+            <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-heading">
               PE Intern Pocket Guide
-            </h2>
+            </h1>
           </div>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1D4ED8] print:hidden"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-solid px-3.5 py-2 text-xs font-medium text-white hover:bg-brand-solid-hover print:hidden"
           >
             <Printer className="h-3.5 w-3.5" /> Cetak / Print
           </button>
@@ -187,9 +187,14 @@ export function PocketGuidePage() {
 
       {/* B. Production KPI */}
       <section id="pg-B" className="rounded-xl border border-border-subtle bg-surface p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-semibold text-heading">B. 12 Rumus Production KPI</h3>
-          <BookmarkBtn id="B" />
+          <div className="flex items-center gap-2 print:hidden">
+            <Link to="/learn/production-engineering-fundamentals/l3-08" className="text-xs font-semibold text-brand hover:underline">
+              Pelajari di Level 3 →
+            </Link>
+            <BookmarkBtn id="B" />
+          </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filteredProdKpis.map((kpi) => (
@@ -209,7 +214,7 @@ export function PocketGuidePage() {
                   )}
                 </button>
               </div>
-              <p className="mt-1 font-mono text-[11px] text-[#2563EB] dark:text-blue-400">
+              <p className="mt-1 font-mono text-[11px] text-brand">
                 {kpi.formula}
               </p>
               <p className="mt-1 text-[10px] text-muted">{kpi.unitNote}</p>
@@ -221,15 +226,20 @@ export function PocketGuidePage() {
 
       {/* C. Maintenance KPI */}
       <section id="pg-C" className="rounded-xl border border-border-subtle bg-surface p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-semibold text-heading">C. Maintenance KPI &amp; Strategi</h3>
-          <BookmarkBtn id="C" />
+          <div className="flex items-center gap-2 print:hidden">
+            <Link to="/learn/production-control-maintenance/l4-10" className="text-xs font-semibold text-brand hover:underline">
+              Pelajari Lesson 4.10 →
+            </Link>
+            <BookmarkBtn id="C" />
+          </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {filteredMaintKpis.map((kpi) => (
             <div key={kpi.id} className="rounded-lg border border-border-subtle bg-surface-muted/35 p-3 text-xs">
               <p className="font-semibold text-heading">{kpi.name}</p>
-              <p className="mt-1 font-mono text-[11px] text-[#2563EB] dark:text-blue-400">
+              <p className="mt-1 font-mono text-[11px] text-brand">
                 {kpi.formula}
               </p>
               <p className="mt-1 text-[11px] text-body">{kpi.example}</p>
@@ -240,9 +250,14 @@ export function PocketGuidePage() {
 
       {/* D. Automation */}
       <section id="pg-D" className="rounded-xl border border-border-subtle bg-surface p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-semibold text-heading">D. Istilah Industrial Automation</h3>
-          <BookmarkBtn id="D" />
+          <div className="flex items-center gap-2 print:hidden">
+            <Link to="/learn/industrial-machines-automation" className="text-xs font-semibold text-brand hover:underline">
+              Buka Level 2 →
+            </Link>
+            <BookmarkBtn id="D" />
+          </div>
         </div>
         <div className="grid gap-2.5 sm:grid-cols-2">
           {filteredAuto.map((item) => (
@@ -286,12 +301,17 @@ export function PocketGuidePage() {
 
       {/* F. Safety & Authority */}
       <section id="pg-F" className="rounded-xl border border-amber-200 bg-amber-50/60 p-5 text-xs dark:border-amber-900/70 dark:bg-amber-950/30 space-y-2">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300">
             <ShieldAlert className="h-4.5 w-4.5" />
             <h3 className="text-base font-semibold text-heading">F. Safety &amp; Batas Kewenangan Intern</h3>
           </div>
-          <BookmarkBtn id="F" />
+          <div className="flex items-center gap-2 print:hidden">
+            <Link to="/learn/production-control-maintenance/l4-12" className="text-xs font-semibold text-brand hover:underline">
+              Lesson 4.12 (LOTO) →
+            </Link>
+            <BookmarkBtn id="F" />
+          </div>
         </div>
         <p className="leading-relaxed text-body">
           Wajib mengenakan PPE, mematuhi machine guarding, menghormati tombol Emergency
@@ -324,7 +344,7 @@ export function PocketGuidePage() {
       {/* H. Reporting Templates */}
       <section id="pg-H" className="rounded-xl border border-border-subtle bg-surface p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-base font-semibold text-heading">H. Template Laporan (Stage 7)</h3>
+          <h3 className="text-base font-semibold text-heading">H. Template Laporan PE</h3>
           <BookmarkBtn id="H" />
         </div>
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 text-xs">
@@ -332,9 +352,9 @@ export function PocketGuidePage() {
             <Link
               key={tpl.key}
               to="/work-simulation/reporting"
-              className="rounded-lg border border-border-subtle bg-surface-muted/35 p-3 hover:border-[#2563EB]/50"
+              className="rounded-lg border border-border-subtle bg-surface-muted/35 p-3 hover:border-brand/50"
             >
-              <span className="font-mono text-[10px] font-semibold text-[#2563EB] dark:text-blue-400">
+              <span className="font-mono text-[10px] font-semibold text-brand">
                 {tpl.code}
               </span>
               <p className="mt-1 font-semibold text-heading">{tpl.title}</p>

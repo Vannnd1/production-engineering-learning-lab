@@ -13,7 +13,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useAdvancedLabState } from '../../utils/advancedLabStorage';
 
 export function CapstoneMissionPage() {
-  useDocumentTitle('LAB-08 · Production Engineering Case Mission');
+  useDocumentTitle('LAB-07 · Misi Terpadu PE Intern');
   const {
     state,
     markLabVisited,
@@ -116,7 +116,7 @@ export function CapstoneMissionPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
-          to="/lab"
+          to="/practice"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-heading"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
@@ -124,14 +124,14 @@ export function CapstoneMissionPage() {
         </Link>
         <div className="flex items-center gap-2">
           <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300">
-            LAB-08 · Prioritas Utama Stage 8
+            LAB-07 · Misi Akhir (7 Langkah)
           </span>
           <button
             type="button"
             onClick={restartCapstone}
             className="inline-flex items-center gap-1 rounded-lg border border-border-subtle bg-surface px-2.5 py-1 text-[11px] font-medium text-body hover:bg-surface-hover"
           >
-            <RotateCcw className="h-3 w-3" /> Restart Mission
+            <RotateCcw className="h-3 w-3" /> Ulangi Misi
           </button>
         </div>
       </div>
@@ -139,15 +139,15 @@ export function CapstoneMissionPage() {
       {/* Mission Header */}
       <section className="rounded-xl border border-border-subtle bg-surface p-6">
         <h2 className="text-2xl font-bold tracking-tight text-heading">
-          Production Engineering Case Mission
+          Misi Terpadu PE Intern (Capstone)
         </h2>
-        <p className="mt-1 text-xs font-medium text-[#2563EB] dark:text-blue-400">
-          From Production Monitoring to Maintenance Follow-up and Reporting.
+        <p className="mt-1 text-xs font-medium text-brand">
+          Dari pantau angka produksi → cari penyebab → cek perbaikan mesin → tulis laporan akhir.
         </p>
-        <p className="mt-2 max-w-3xl text-sm text-body">
-          Tugas pembimbing (simulasi fiktif): periksa kondisi produksi pada lini simulasi,
-          temukan deviasi, telusuri informasi pendukung, follow-up Work Order, amati zona
-          pabrik secara aman, lalu susun laporan akhir.
+        <p className="reading-prose mt-2 text-sm text-body">
+          Bayangkan hari kerja sungguhan sebagai intern: periksa laporan shift yang turun,
+          minta data tambahan yang tepat, pantau tiket perbaikan mesin, amati lantai pabrik
+          dengan aman, lalu susun laporan ringkas ke pembimbing.
         </p>
 
         {/* Gated 7-Step Stepper */}
@@ -172,7 +172,7 @@ export function CapstoneMissionPage() {
                 onClick={() => setCapstoneStep(st.num)}
                 className={`flex items-center justify-between gap-1 rounded-lg border px-2.5 py-2 text-left text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                   active
-                    ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                    ? 'border-brand bg-brand-solid text-white'
                     : done
                       ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
                       : 'border-border-subtle bg-surface-muted/40 text-body'
@@ -251,7 +251,7 @@ export function CapstoneMissionPage() {
               <button
                 type="button"
                 onClick={() => setCapstoneStep(stepMeta.step + 1)}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-solid px-4 py-2 text-xs font-medium text-white hover:bg-brand-solid-hover"
               >
                 <span>Lanjut ke Mission 0{stepMeta.step + 1}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -316,14 +316,14 @@ export function CapstoneMissionPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
               to="/work-simulation/reporting"
-              className="text-xs font-medium text-[#2563EB] hover:underline dark:text-blue-400"
+              className="text-xs font-medium text-brand hover:underline dark:text-blue-400"
             >
               Buka Template TPL-D Lengkap (Stage 7) →
             </Link>
             <button
               type="button"
               onClick={handleFinishReport}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-solid px-4 py-2 text-xs font-medium text-white hover:bg-brand-solid-hover"
             >
               <span>Selesaikan &amp; Lihat Evaluasi Akhir</span>
               <ArrowRight className="h-4 w-4" />
@@ -347,7 +347,7 @@ export function CapstoneMissionPage() {
                 </p>
               </div>
             </div>
-            <span className="rounded-full bg-[#2563EB] px-4 py-1.5 font-mono text-base font-bold text-white tabular-nums">
+            <span className="rounded-full bg-brand-solid px-4 py-1.5 font-mono text-base font-bold text-white tabular-nums">
               {totalWeightedScore} / 100
             </span>
           </div>

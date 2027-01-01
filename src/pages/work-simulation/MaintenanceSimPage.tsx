@@ -128,7 +128,7 @@ export function MaintenanceSimPage() {
 
       {/* Header & KPI strip */}
       <section className="rounded-xl border border-border-subtle bg-surface p-5">
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-brand">
           Modul B · System Maintenance Simulation
         </span>
         <h2 className="mt-1 text-xl font-bold text-heading">
@@ -200,7 +200,7 @@ export function MaintenanceSimPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 activeTab === tab.id
-                  ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                  ? 'border-brand bg-brand-solid text-white'
                   : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
               }`}
             >
@@ -280,11 +280,11 @@ export function MaintenanceSimPage() {
                         onClick={() => setSelectedWoId(wo.id)}
                         className={`cursor-pointer transition-colors ${
                           active
-                            ? 'bg-[#2563EB]/10 dark:bg-[#2563EB]/15'
+                            ? 'bg-brand-soft dark:bg-brand-soft'
                             : 'hover:bg-surface-muted/40'
                         }`}
                       >
-                        <td className="px-4 py-3 font-mono font-semibold text-[#2563EB] dark:text-blue-400 whitespace-nowrap">
+                        <td className="px-4 py-3 font-mono font-semibold text-brand whitespace-nowrap">
                           {wo.id}
                         </td>
                         <td className="px-4 py-3 font-medium text-heading whitespace-nowrap">
@@ -348,7 +348,7 @@ export function MaintenanceSimPage() {
             <div className="rounded-xl border border-border-subtle bg-surface p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm font-bold text-[#2563EB] dark:text-blue-400">
+                  <span className="font-mono text-sm font-bold text-brand">
                     {selectedWo.id}
                   </span>
                   <span className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium ${STATUS_BADGE[selectedWo.status]}`}>
@@ -380,7 +380,7 @@ export function MaintenanceSimPage() {
                 <ul className="mt-2 space-y-1.5 text-xs text-body">
                   {selectedWo.checkItems.map((c) => (
                     <li key={c} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#06B6D4]" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-accent" />
                       <span>{c}</span>
                     </li>
                   ))}
@@ -406,7 +406,7 @@ export function MaintenanceSimPage() {
                         </div>
                         <p className="mt-1 leading-relaxed text-body">{n.text}</p>
                         {n.simulatedStatus && (
-                          <p className="mt-1 font-mono text-[10px] text-[#2563EB] dark:text-blue-400">
+                          <p className="mt-1 font-mono text-[10px] text-brand">
                             Status simulasi → {n.simulatedStatus}
                           </p>
                         )}
@@ -423,7 +423,7 @@ export function MaintenanceSimPage() {
             >
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <MessageSquarePlus className="h-4.5 w-4.5 text-[#2563EB] dark:text-blue-400" />
+                  <MessageSquarePlus className="h-4.5 w-4.5 text-brand" />
                   <h3 className="text-sm font-semibold text-heading">
                     Tambah Catatan Follow-up (Simulasi)
                   </h3>
@@ -451,7 +451,7 @@ export function MaintenanceSimPage() {
                     value={noteInput}
                     onChange={(e) => setNoteInput(e.target.value)}
                     placeholder="Contoh: Sudah dikonfirmasi ke PIC Maintenance Listrik pukul 10:00 — menunggu jadwal penghentian aman."
-                    className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-xs text-heading placeholder:text-muted focus:border-[#2563EB] focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-xs text-heading placeholder:text-muted focus:border-brand focus:outline-none"
                   />
                 </div>
 
@@ -480,7 +480,7 @@ export function MaintenanceSimPage() {
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+                  className="rounded-lg bg-brand-solid px-4 py-2 text-xs font-medium text-white hover:bg-brand-solid-hover"
                 >
                   Simpan Catatan Follow-up
                 </button>
@@ -518,7 +518,7 @@ export function MaintenanceSimPage() {
                     <td className="px-5 py-3 font-mono text-heading">{item.date}</td>
                     <td className="px-5 py-3 font-medium text-heading">{item.equipment}</td>
                     <td className="px-5 py-3 text-body">{item.task}</td>
-                    <td className="px-5 py-3 font-mono text-[#2563EB] dark:text-blue-400">
+                    <td className="px-5 py-3 font-mono text-brand">
                       {item.type}
                     </td>
                   </tr>

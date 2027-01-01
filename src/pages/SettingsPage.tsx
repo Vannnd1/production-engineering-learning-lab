@@ -16,7 +16,8 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { usePreferences } from '../hooks/usePreferences';
 import { useProgress } from '../hooks/useProgress';
 import type { ThemeMode } from '../types/learning';
-import { PREFERENCES_STORAGE_KEY, PROGRESS_STORAGE_KEY } from '../utils/storage';
+import { LEARNING_PROGRESS_KEY } from '../utils/learningProgress';
+import { PREFERENCES_STORAGE_KEY } from '../utils/storage';
 
 const THEME_OPTIONS: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
   { value: 'light', label: 'Terang', icon: Sun },
@@ -33,7 +34,7 @@ export function SettingsPage() {
     setModulesViewMode,
     resetPreferences,
   } = usePreferences();
-  const { resetProgress, snapshot } = useProgress();
+  const { resetProgress, overview } = useProgress();
   const [resetMessage, setResetMessage] = useState(false);
   const [resetProgressMessage, setResetProgressMessage] = useState(false);
 
@@ -62,7 +63,7 @@ export function SettingsPage() {
       {/* Profil pembelajar */}
       <section className="rounded-xl border border-border-subtle bg-surface p-6">
         <div className="flex items-center gap-2.5">
-          <User className="h-4.5 w-4.5 text-[#2563EB] dark:text-blue-400" />
+          <User className="h-4.5 w-4.5 text-brand" />
           <h3 className="text-base font-semibold text-heading">Profil Pembelajar</h3>
         </div>
 
@@ -183,7 +184,7 @@ export function SettingsPage() {
               onClick={() => setSidebarCollapsed(!preferences.sidebarCollapsed)}
               className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
                 preferences.sidebarCollapsed
-                  ? 'border-[#2563EB] bg-[#2563EB]'
+                  ? 'border-brand bg-brand-solid'
                   : 'border-border-strong bg-surface-muted'
               }`}
             >
@@ -201,19 +202,18 @@ export function SettingsPage() {
       {/* Local Storage */}
       <section className="rounded-xl border border-border-subtle bg-surface p-6">
         <div className="flex items-center gap-2.5">
-          <Database className="h-4.5 w-4.5 text-[#06B6D4]" />
+          <Database className="h-4.5 w-4.5 text-cyan-accent" />
           <h3 className="text-base font-semibold text-heading">Penyimpanan Lokal</h3>
         </div>
         <p className="mt-2 text-xs leading-relaxed text-body">
           Preferensi tampilan dan progres belajar disimpan terpisah di browser Anda.
           Mereset salah satu tidak akan menghapus data lainnya. Saat ini{' '}
           <strong>
-            {snapshot.completedStage2Lessons}/{snapshot.totalStage2Lessons} materi
-            Modul 01–04
+            {overview.counts.completed}/{overview.totalLessons} lesson Level 0–5
           </strong>{' '}
-          tersimpan selesai di{' '}
+          telah diselesaikan di{' '}
           <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-[11px] text-heading">
-            {PROGRESS_STORAGE_KEY}
+            {LEARNING_PROGRESS_KEY}
           </code>
           . Riwayat skor Uji Pengetahuan disimpan terpisah di{' '}
           <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-[11px] text-heading">

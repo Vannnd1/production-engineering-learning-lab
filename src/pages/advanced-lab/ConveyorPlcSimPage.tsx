@@ -16,7 +16,7 @@ import { IndustrialSvgDefs } from '../../components/visuals/IndustrialSvgDefs';
 type PlcMode = 'normal' | 'sensor_fail' | 'estop';
 
 export function ConveyorPlcSimPage() {
-  useDocumentTitle('LAB-06 · Advanced Conveyor & PLC Simulator');
+  useDocumentTitle('LAB-02 · Simulator Konveyor & PLC');
   const { markLabVisited, markLabCompleted } = useAdvancedLabState();
 
   const [mode, setMode] = useState<PlcMode>('normal');
@@ -116,33 +116,33 @@ export function ConveyorPlcSimPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
-          to="/lab"
+          to="/practice"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-heading"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Kembali ke Lab Interaktif
         </Link>
         <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300">
-          LAB-06 · Stage 8
+          LAB-02 · Otomasi &amp; Sensor
         </span>
       </div>
 
       <section className="rounded-xl border border-border-subtle bg-surface p-6">
         <h2 className="text-2xl font-bold tracking-tight text-heading">
-          Advanced Conveyor &amp; PLC Simulator
+          Simulator Konveyor &amp; PLC
         </h2>
-        <p className="mt-1.5 max-w-3xl text-sm text-body">
-          Simulasi edukatif hubungan sensor, logika PLC, motor listrik, lampu indikator,
-          dan conveyor. Logika ini murni konseptual — <strong>bukan</strong> program PLC
-          internal PMI dan tidak mengendalikan perangkat fisik.
+        <p className="reading-prose mt-1.5 text-sm text-body">
+          Coba sendiri bagaimana sensor membaca barang di konveyor, lalu PLC memutuskan kapan
+          motor berjalan, berhenti, atau menyalakan alarm. Ini simulasi belajar (bukan mesin
+          pabrik sungguhan), jadi bebas dicoba-coba!
         </p>
 
         {/* Mode Buttons */}
         <div className="mt-4 flex flex-wrap gap-2">
           {[
-            { id: 'normal' as const, label: 'MODE A — Normal Operation' },
-            { id: 'sensor_fail' as const, label: 'MODE B — Sensor Failure' },
-            { id: 'estop' as const, label: 'MODE C — Emergency Stop' },
+            { id: 'normal' as const, label: 'Mode A — Jalan Normal' },
+            { id: 'sensor_fail' as const, label: 'Mode B — Sensor Bermasalah' },
+            { id: 'estop' as const, label: 'Mode C — Tombol Darurat (E-Stop)' },
           ].map((m) => (
             <button
               key={m.id}
@@ -150,7 +150,7 @@ export function ConveyorPlcSimPage() {
               onClick={() => selectMode(m.id)}
               className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 mode === m.id
-                  ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                  ? 'border-brand bg-brand-solid text-white'
                   : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
               }`}
             >
@@ -222,7 +222,7 @@ export function ConveyorPlcSimPage() {
                 key={lbl}
                 className={`rounded-md border px-2 py-0.5 font-mono text-[10px] ${
                   scanPhase === idx && motorRunning
-                    ? 'border-[#06B6D4] bg-cyan-50 text-cyan-900 dark:bg-cyan-950/60 dark:text-cyan-200'
+                    ? 'border-cyan-accent bg-cyan-50 text-cyan-900 dark:bg-cyan-950/60 dark:text-cyan-200'
                     : 'border-border-subtle bg-surface-muted text-muted'
                 }`}
               >
@@ -285,8 +285,8 @@ export function ConveyorPlcSimPage() {
             <line x1="558" y1="92" x2="558" y2="128" stroke={photoelectricTriggered ? '#F59E0B' : '#334155'} strokeDasharray="3 3" strokeWidth="2" />
 
             {/* PLC Box */}
-            <rect x="340" y="166" width="120" height="36" rx="6" fill="#132036" stroke="#2563EB" strokeWidth="1.5" />
-            <text x="400" y="188" textAnchor="middle" fill="#93C5FD" fontSize="10" fontFamily="monospace" fontWeight="700">
+            <rect x="340" y="166" width="120" height="36" rx="6" fill="#132036" stroke="#14B8A6" strokeWidth="1.5" />
+            <text x="400" y="188" textAnchor="middle" fill="#5EEAD4" fontSize="10" fontFamily="monospace" fontWeight="700">
               PLC CONTROLLER
             </text>
 
@@ -420,13 +420,13 @@ export function ConveyorPlcSimPage() {
           <strong>PLC Scan Cycle</strong>?
         </p>
         <div className="flex flex-wrap gap-2">
-          <Link to="/modules/industrial-machines-and-automation/m02-l07" className="font-medium text-[#2563EB] hover:underline dark:text-blue-400">
+          <Link to="/learn/industrial-machines-automation/l2-06" className="font-medium text-brand hover:underline dark:text-blue-400">
             02.07 Sensor &amp; Aktuator →
           </Link>
-          <Link to="/modules/industrial-machines-and-automation/m02-l08" className="font-medium text-[#2563EB] hover:underline dark:text-blue-400">
+          <Link to="/learn/industrial-machines-automation/l2-07" className="font-medium text-brand hover:underline dark:text-blue-400">
             02.08 Dasar PLC →
           </Link>
-          <Link to="/interactive-lab/refrigerator-process" className="font-medium text-[#2563EB] hover:underline dark:text-blue-400">
+          <Link to="/interactive-lab/refrigerator-process" className="font-medium text-brand hover:underline dark:text-blue-400">
             Simulasi Proses Kulkas →
           </Link>
         </div>

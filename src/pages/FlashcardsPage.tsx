@@ -148,7 +148,7 @@ export function FlashcardsPage() {
           {[
             { label: 'Known (Dikuasai)', val: summary.known, tone: 'text-emerald-600 dark:text-emerald-400' },
             { label: 'Need Review', val: summary.needReview, tone: 'text-amber-600 dark:text-amber-400' },
-            { label: 'Learning', val: summary.learning, tone: 'text-[#2563EB] dark:text-blue-400' },
+            { label: 'Learning', val: summary.learning, tone: 'text-brand' },
             { label: 'Belum Diulas', val: summary.notReviewed, tone: 'text-muted' },
           ].map((m) => (
             <div key={m.label} className="rounded-lg border border-border-subtle bg-surface-muted/40 p-3">
@@ -269,7 +269,7 @@ export function FlashcardsPage() {
             type="button"
             onClick={handleFlip}
             aria-label="Balik kartu flashcard"
-            className="flex min-h-[240px] w-full flex-col items-center justify-center rounded-2xl border border-border-subtle bg-surface p-8 text-center shadow-xs transition-colors hover:border-[#2563EB]/60"
+            className="flex min-h-[240px] w-full flex-col items-center justify-center rounded-2xl border border-border-subtle bg-surface p-8 text-center shadow-xs transition-colors hover:border-brand/60"
           >
             <span className="rounded-full border border-border-subtle bg-surface-muted px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">
               {flipped ? 'Belakang · Definisi & Contoh' : 'Depan · Istilah Teknis'} · Status:{' '}

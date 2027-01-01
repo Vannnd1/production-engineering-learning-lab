@@ -141,36 +141,35 @@ export function LineBalancingPage() {
       <section className="rounded-xl border border-border-subtle bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Link
-            to="/lab"
+            to="/practice"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-heading"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Kembali ke Lab Interaktif</span>
           </Link>
           <Link
-            to="/modules/production-engineering-fundamentals/m03-l08"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#2563EB] hover:bg-[#2563EB] hover:text-white dark:border-blue-900/70 dark:bg-blue-950/50 dark:text-blue-300"
+            to="/learn/production-engineering-fundamentals/l3-07"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand/30 bg-brand-soft px-3 py-1.5 text-xs font-medium text-brand hover:bg-brand-solid hover:text-white"
           >
             <BookOpen className="h-3.5 w-3.5" />
-            <span>Baca Materi 03.08 (Line Balancing)</span>
+            <span>Baca Materi 03.04 (Bottleneck &amp; Line Balancing)</span>
           </Link>
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300">
             <Sliders className="h-3 w-3" />
-            LAB-03 · Aktif
+            LAB-03 · Penyeimbangan Lini
           </span>
         </div>
 
         <h2 className="mt-3 text-2xl font-bold tracking-tight text-heading sm:text-3xl">
-          Simulator Line Balancing (Contoh Lini Kulkas)
+          Simulator Line Balancing
         </h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-body">
-          Ubah waktu kerja tiap stasiun, tambah atau kurangi workstation, dan amati
-          dampak langsung terhadap <strong>Takt Time</strong>,{' '}
-          <strong>Bottleneck</strong>, <strong>Idle Time</strong>,{' '}
-          <strong>Line Efficiency</strong>, serta estimasi output shift.
+        <p className="reading-prose mt-2 text-sm text-body">
+          Ubah lama kerja di tiap stasiun lalu lihat siapa yang paling lambat
+          (<strong>Bottleneck</strong>) menahan seluruh lini. Coba ratakan beban kerjanya
+          agar waktu menganggur (<strong>Idle Time</strong>) turun dan output shift naik!
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -181,7 +180,7 @@ export function LineBalancingPage() {
               setCustomerDemand(500);
               setStations(DEFAULT_STATIONS);
             }}
-            className="rounded-md border border-border-subtle bg-surface-muted px-2.5 py-1 text-xs font-medium text-heading hover:border-[#2563EB]"
+            className="rounded-md border border-border-subtle bg-surface-muted px-2.5 py-1 text-xs font-medium text-heading hover:border-brand"
           >
             Contoh Tidak Seimbang (Bottleneck)
           </button>
@@ -192,7 +191,7 @@ export function LineBalancingPage() {
               setCustomerDemand(500);
               setStations(BALANCED_STATIONS);
             }}
-            className="rounded-md border border-border-subtle bg-surface-muted px-2.5 py-1 text-xs font-medium text-heading hover:border-[#2563EB]"
+            className="rounded-md border border-border-subtle bg-surface-muted px-2.5 py-1 text-xs font-medium text-heading hover:border-brand"
           >
             Contoh Seimbang
           </button>
@@ -230,7 +229,7 @@ export function LineBalancingPage() {
                 min={1}
                 value={availableMinutes}
                 onChange={(e) => setAvailableMinutes(Number(e.target.value) || 0)}
-                className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-surface-muted/50 px-3 font-mono text-sm text-heading focus:border-[#2563EB] focus:bg-surface focus:outline-none"
+                className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-surface-muted/50 px-3 font-mono text-sm text-heading focus:border-brand focus:bg-surface focus:outline-none"
               />
             </div>
             <div>
@@ -246,7 +245,7 @@ export function LineBalancingPage() {
                 min={1}
                 value={customerDemand}
                 onChange={(e) => setCustomerDemand(Number(e.target.value) || 0)}
-                className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-surface-muted/50 px-3 font-mono text-sm text-heading focus:border-[#2563EB] focus:bg-surface focus:outline-none"
+                className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-surface-muted/50 px-3 font-mono text-sm text-heading focus:border-brand focus:bg-surface focus:outline-none"
               />
             </div>
           </div>
@@ -260,7 +259,7 @@ export function LineBalancingPage() {
                 type="button"
                 onClick={addStation}
                 disabled={stations.length >= 10}
-                className="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-surface px-2 py-1 text-[11px] font-medium text-[#2563EB] hover:bg-surface-hover disabled:opacity-45 dark:text-blue-400"
+                className="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-surface px-2 py-1 text-[11px] font-medium text-brand hover:bg-surface-hover disabled:opacity-45 dark:text-blue-400"
               >
                 <Plus className="h-3 w-3" />
                 <span>Tambah</span>
@@ -281,7 +280,7 @@ export function LineBalancingPage() {
                     value={s.name}
                     aria-label={`Nama stasiun ${idx + 1}`}
                     onChange={(e) => updateStation(s.id, { name: e.target.value })}
-                    className="h-8 min-w-[110px] flex-1 rounded border border-border-subtle bg-surface px-2 text-xs text-heading focus:border-[#2563EB] focus:outline-none"
+                    className="h-8 min-w-[110px] flex-1 rounded border border-border-subtle bg-surface px-2 text-xs text-heading focus:border-brand focus:outline-none"
                   />
                   <div className="flex shrink-0 items-center gap-1.5">
                     <input
@@ -294,7 +293,7 @@ export function LineBalancingPage() {
                           timeSeconds: Number(e.target.value) || 0,
                         })
                       }
-                      className="h-8 w-14 rounded border border-border-subtle bg-surface px-2 text-right font-mono text-xs text-heading focus:border-[#2563EB] focus:outline-none"
+                      className="h-8 w-14 rounded border border-border-subtle bg-surface px-2 text-right font-mono text-xs text-heading focus:border-brand focus:outline-none"
                     />
                     <span className="text-[10px] text-muted">dtk</span>
                     <button
@@ -327,7 +326,7 @@ export function LineBalancingPage() {
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
                 <div className="rounded-xl border border-border-subtle bg-surface p-4">
                   <p className="text-[11px] text-muted">Takt Time</p>
-                  <p className="mt-1 font-mono text-lg font-bold text-[#06B6D4] tabular-nums">
+                  <p className="mt-1 font-mono text-lg font-bold text-cyan-accent tabular-nums">
                     {analysis.taktTime.toFixed(1)} dtk
                   </p>
                 </div>
@@ -345,7 +344,7 @@ export function LineBalancingPage() {
                 </div>
                 <div className="rounded-xl border border-border-subtle bg-surface p-4">
                   <p className="text-[11px] text-muted">Line Efficiency</p>
-                  <p className="mt-1 font-mono text-lg font-bold text-[#2563EB] dark:text-blue-400 tabular-nums">
+                  <p className="mt-1 font-mono text-lg font-bold text-brand tabular-nums">
                     {analysis.lineEfficiency.toFixed(1)}%
                   </p>
                 </div>
@@ -404,7 +403,7 @@ export function LineBalancingPage() {
                         {analysis.chartData.map((entry) => (
                           <Cell
                             key={entry.code}
-                            fill={entry.isBottleneck ? '#F59E0B' : '#2563EB'}
+                            fill={entry.isBottleneck ? '#D97706' : '#0F766E'}
                           />
                         ))}
                       </Bar>

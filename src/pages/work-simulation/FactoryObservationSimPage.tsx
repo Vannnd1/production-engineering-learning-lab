@@ -45,7 +45,7 @@ export function FactoryObservationSimPage() {
       <WorkSimSubnav />
 
       <section className="rounded-xl border border-border-subtle bg-surface p-5">
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-brand">
           Modul C · Factory Observation Simulation
         </span>
         <h2 className="mt-1 text-xl font-bold text-heading">
@@ -72,7 +72,7 @@ export function FactoryObservationSimPage() {
       <section className="rounded-xl border border-border-subtle bg-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-semibold text-heading">
-            <Eye className="h-4 w-4 text-[#06B6D4]" />
+            <Eye className="h-4 w-4 text-cyan-accent" />
             <span>Denah Lini Ilustratif (Klik zona untuk memilih skenario)</span>
           </div>
           <span className="font-mono text-[10px] text-muted">
@@ -173,11 +173,11 @@ export function FactoryObservationSimPage() {
                 onClick={() => setSelectedId(sc.id)}
                 className={`rounded-lg border p-3 text-left transition-colors ${
                   active
-                    ? 'border-[#2563EB] bg-[#2563EB]/10 dark:bg-[#2563EB]/20'
+                    ? 'border-brand bg-brand-soft dark:bg-brand-soft'
                     : 'border-border-subtle bg-surface-muted/40 hover:bg-surface-hover'
                 }`}
               >
-                <span className="font-mono text-[10px] font-semibold text-[#2563EB] dark:text-blue-400">
+                <span className="font-mono text-[10px] font-semibold text-brand">
                   {sc.code}
                 </span>
                 <p className="mt-0.5 text-xs font-semibold text-heading">{sc.title}</p>
@@ -204,7 +204,7 @@ export function FactoryObservationSimPage() {
             <ul className="mt-1.5 space-y-1 text-body">
               {current.observableIndicators.map((i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-solid" />
                   <span>{i}</span>
                 </li>
               ))}
@@ -218,7 +218,7 @@ export function FactoryObservationSimPage() {
             <ul className="mt-1.5 space-y-1 text-body">
               {current.dataToCollect.map((i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#06B6D4]" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-accent" />
                   <span>{i}</span>
                 </li>
               ))}

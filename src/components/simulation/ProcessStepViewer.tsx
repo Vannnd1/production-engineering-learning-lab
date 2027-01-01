@@ -33,7 +33,7 @@ export function ProcessStepViewer({
               {stage.transformation.before}
             </span>
           </div>
-          <ArrowRight className="mx-auto hidden h-4 w-4 text-[#2563EB] sm:block" />
+          <ArrowRight className="mx-auto hidden h-4 w-4 text-brand sm:block" />
           <div className="rounded-md border border-blue-200 bg-blue-50/70 px-3 py-2 text-xs text-blue-900 dark:border-blue-900/70 dark:bg-blue-950/40 dark:text-blue-200">
             <span className="block font-mono text-[9.5px] uppercase opacity-75">
               Proses Utama
@@ -76,7 +76,7 @@ export function ProcessStepViewer({
       {/* Active step panel */}
       <div className="lesson-enter rounded-lg border border-border-subtle bg-surface-muted/40 p-4">
         <h5 className="text-sm font-semibold text-heading">
-          <span className="mr-2 font-mono text-[#2563EB] dark:text-blue-400">
+          <span className="mr-2 font-mono text-brand">
             0{step.stepNumber}.
           </span>
           {step.title}
@@ -113,7 +113,7 @@ export function ProcessStepViewer({
             type="button"
             onClick={() => onChangeStep(Math.min(total - 1, safeIndex + 1))}
             disabled={safeIndex >= total - 1}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex items-center gap-1 rounded-lg bg-brand-solid px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand-solid-hover disabled:cursor-not-allowed disabled:opacity-45"
           >
             <span>Langkah Berikutnya</span>
             <ChevronRight className="h-3.5 w-3.5" />

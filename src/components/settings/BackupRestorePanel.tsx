@@ -90,7 +90,7 @@ export function BackupRestorePanel() {
   return (
     <section className="rounded-xl border border-border-subtle bg-surface p-6 space-y-5">
       <div className="flex items-start gap-2.5">
-        <ShieldCheck className="mt-0.5 h-4.5 w-4.5 text-[#2563EB] dark:text-blue-400" />
+        <ShieldCheck className="mt-0.5 h-4.5 w-4.5 text-brand" />
         <div>
           <h3 className="text-base font-semibold text-heading">
             Backup &amp; Restore Data Lokal (JSON)
@@ -130,7 +130,7 @@ export function BackupRestorePanel() {
           <button
             type="button"
             onClick={() => handleExport(BACKUP_CATEGORIES.map((c) => c.key))}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-solid px-3.5 py-2 text-xs font-medium text-white hover:bg-brand-solid-hover"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Export All</span>
@@ -201,7 +201,7 @@ export function BackupRestorePanel() {
                 type="button"
                 disabled={restoreSelected.length === 0}
                 onClick={() => setConfirmOverwrite(true)}
-                className="rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                className="rounded-lg bg-brand-solid px-3.5 py-2 text-xs font-medium text-white hover:bg-brand-solid-hover disabled:opacity-50"
               >
                 Restore Kategori Terpilih ({restoreSelected.length})
               </button>

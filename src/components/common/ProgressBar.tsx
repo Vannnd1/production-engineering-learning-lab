@@ -8,9 +8,9 @@ interface ProgressBarProps {
 }
 
 const TONE_CLASS: Record<NonNullable<ProgressBarProps['tone']>, string> = {
-  brand: 'bg-[#2563EB]',
-  success: 'bg-[#16A34A]',
-  cyan: 'bg-[#06B6D4]',
+  brand: 'bg-brand',
+  success: 'bg-success',
+  cyan: 'bg-cyan-accent',
   neutral: 'bg-slate-400 dark:bg-slate-600',
 };
 
@@ -36,7 +36,7 @@ export function ProgressBar({
       aria-label={label ?? `${clamped} of ${safeMax}`}
     >
       <div
-        className={`h-full rounded-full transition-all duration-300 ease-out ${TONE_CLASS[tone]}`}
+        className={`h-full rounded-full transition-[width] duration-300 ease-out ${TONE_CLASS[tone]}`}
         style={{ width: `${percent}%` }}
       />
     </div>

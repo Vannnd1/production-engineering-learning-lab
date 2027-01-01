@@ -14,7 +14,7 @@ export function ProductionEngineeringInsight({
       className="space-y-4 rounded-xl border border-border-subtle bg-surface p-5"
     >
       <div className="flex items-center gap-2">
-        <Lightbulb className="h-4.5 w-4.5 text-[#2563EB] dark:text-blue-400" />
+        <Lightbulb className="h-4.5 w-4.5 text-brand" />
         <h4 className="text-sm font-semibold text-heading">
           Perspektif Production Engineering
         </h4>
@@ -22,13 +22,13 @@ export function ProductionEngineeringInsight({
 
       <div className="grid gap-3 md:grid-cols-2">
         <div className="rounded-lg border border-border-subtle bg-surface-muted/40 p-3.5">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-brand">
             Apa yang Perlu Diamati?
           </p>
           <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-body">
             {insight.whatToObserve.map((item) => (
               <li key={item} className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]" />
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-solid" />
                 <span>{item}</span>
               </li>
             ))}
@@ -56,7 +56,7 @@ export function ProductionEngineeringInsight({
           <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-body">
             {insight.evaluationData.map((item) => (
               <li key={item} className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#06B6D4]" />
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-accent" />
                 <span>{item}</span>
               </li>
             ))}

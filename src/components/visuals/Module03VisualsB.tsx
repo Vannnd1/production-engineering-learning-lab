@@ -427,7 +427,7 @@ export function KaizenPdcaVisual() {
               onClick={() => setPhase(k)}
               aria-pressed={phase === k}
               className={`rounded-lg border px-3.5 py-1.5 font-mono text-xs font-bold ${
-                phase === k ? 'border-blue-600 bg-blue-600 text-white' : 'border-border-subtle bg-surface text-body'
+                phase === k ? 'border-brand-solid bg-brand-solid text-white' : 'border-border-subtle bg-surface text-body'
               }`}
             >
               {k === 'P' ? '1. Plan' : k === 'D' ? '2. Do' : k === 'C' ? '3. Check' : '4. Act'}

@@ -104,7 +104,7 @@ export function PuFoamingDiagram() {
             aria-pressed={step === s.id}
             className={`rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-colors ${
               step === s.id
-                ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                ? 'border-brand bg-brand-solid text-white'
                 : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
             }`}
           >
@@ -347,7 +347,7 @@ export function PackingFlowDiagram() {
           key={s.n}
           className="rounded-lg border border-border-subtle bg-surface p-3.5 text-center"
         >
-          <span className="font-mono text-[10px] font-semibold text-[#2563EB] dark:text-blue-400">
+          <span className="font-mono text-[10px] font-semibold text-brand">
             STEP {s.n}
           </span>
           <p className="mt-1 text-xs font-semibold text-heading">{s.title}</p>

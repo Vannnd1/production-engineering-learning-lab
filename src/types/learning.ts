@@ -1,5 +1,26 @@
 export type ModuleStatus = 'completed' | 'in_progress' | 'not_started';
 
+export type LevelId =
+  | 'level-0'
+  | 'level-1'
+  | 'level-2'
+  | 'level-3'
+  | 'level-4'
+  | 'level-5';
+
+export type LessonType =
+  | 'conceptual'
+  | 'technical'
+  | 'calculation'
+  | 'process'
+  | 'workplace';
+
+export type LessonProgressStatus =
+  | 'not_started'
+  | 'in_progress'
+  | 'completed'
+  | 'needs_review';
+
 export type LessonStatus = 'completed' | 'introduced' | 'in_progress' | 'planned';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
@@ -20,6 +41,9 @@ export type SourceCategory =
   | 'Technical Documentation';
 
 export type DiagramKey =
+  // Level 0 — Roadmap
+  | 'learning-roadmap'
+  // Module 01 / Level 1 — Refrigerator Manufacturing
   | 'pmi-flow'
   | 'refrigeration-cycle'
   | 'fridge-components'
@@ -33,7 +57,7 @@ export type DiagramKey =
   | 'final-assembly'
   | 'quality-testing'
   | 'packing-flow'
-  // Module 02 — Industrial Machines & Automation
+  // Module 02 / Level 2 — Industrial Machines & Automation
   | 'machine-anatomy'
   | 'machine-classification'
   | 'power-transmission'
@@ -46,7 +70,7 @@ export type DiagramKey =
   | 'automation-layers'
   | 'machine-safety'
   | 'troubleshooting-compare'
-  // Module 03 — Production Engineering Fundamentals
+  // Module 03 / Level 3 — Production Engineering Fundamentals
   | 'pe-sqcd'
   | 'production-flow-wip'
   | 'productivity-efficiency'
@@ -59,7 +83,7 @@ export type DiagramKey =
   | 'kpi-map'
   | 'fishbone-pareto'
   | 'kaizen-pdca'
-  // Module 04 — Production Control & Maintenance
+  // Module 04 / Level 4 — Production Control & Maintenance
   | 'production-control-cycle'
   | 'production-gantt'
   | 'production-monitoring-board'
@@ -112,6 +136,12 @@ export interface WorkflowStep {
   note?: string;
 }
 
+export interface QualityCheckpoint {
+  stage: string;
+  check: string;
+  standard: string;
+}
+
 export interface MachineDetail {
   name: string;
   function: string;
@@ -138,20 +168,123 @@ export interface CauseEffectItem {
   peAnalysis: string;
 }
 
+export interface VisualGalleryItem {
+  key: DiagramKey;
+  label: string;
+  caption: string;
+}
+
+export interface LessonAnalogy {
+  title: string;
+  text: string;
+}
+
+export interface RelatedLabLink {
+  label: string;
+  to: string;
+  description: string;
+}
+
+export interface FormulaItem {
+  name: string;
+  expression: string;
+  variables: string[];
+  unitNote?: string;
+}
+
+export interface WorkedExample {
+  title: string;
+  given: string[];
+  steps: string[];
+  result: string;
+  calculatorLink?: {
+    label: string;
+    to: string;
+  };
+}
+
+export type InlineCalculatorKind = 'oee' | 'ct-tt-lt' | 'productivity' | 'mtbf-mttr';
+
+export interface PracticeChoiceOption {
+  id: string;
+  label: string;
+  feedback: string;
+}
+
+export interface PracticeStepChoice {
+  kind: 'choice';
+  id: string;
+  prompt: string;
+  hint?: string;
+  options: PracticeChoiceOption[];
+  correctOptionId: string;
+}
+
+export interface PracticeStepNumeric {
+  kind: 'numeric';
+  id: string;
+  prompt: string;
+  answer: number;
+  tolerance: number;
+  unit: string;
+  hint?: string;
+  solution: string[];
+}
+
+export type WorkplaceSimKey =
+  | 'dashboard'
+  | 'maintenance'
+  | 'observation'
+  | 'dailyWork'
+  | 'reporting'
+  | 'improvement';
+
+export interface PracticeStepConfirm {
+  kind: 'confirm';
+  id: string;
+  prompt: string;
+  simulationRoute: string;
+  simulationLabel: string;
+  simulationKey?: WorkplaceSimKey;
+  checklist: string[];
+  reflectionPrompt: string;
+}
+
+export type PracticeStep =
+  | PracticeStepChoice
+  | PracticeStepNumeric
+  | PracticeStepConfirm;
+
+export interface GuidedPractice {
+  title: string;
+  instruction: string;
+  steps: PracticeStep[];
+}
+
 export interface LessonContent {
   lessonId: string;
+  lessonType: LessonType;
   sourceLabels: SourceCategory[];
   sourceIds: string[];
   diagramKey: DiagramKey;
   diagramCaption: string;
   secondaryDiagramKey?: DiagramKey;
   secondaryDiagramCaption?: string;
+  visualGallery?: VisualGalleryItem[];
+  tldr?: string[];
+  analogy?: LessonAnalogy;
+  relatedLab?: RelatedLabLink;
   objectives: string[];
   introduction: string[];
   glossary: GlossaryTerm[];
   technicalExplanation: ExplanationBlock[];
   workflow: WorkflowStep[];
+  qualityCheckpoints?: QualityCheckpoint[];
   machines: MachineDetail[];
+  formulas?: FormulaItem[];
+  workedExample?: WorkedExample;
+  inlineCalculator?: InlineCalculatorKind;
+  industrialApplication?: string[];
   panasonicContext: {
     pmiNote?: string;
     globalNote?: string;
@@ -174,12 +307,52 @@ export interface LessonContent {
       steps: string[];
     };
   };
+  guidedPractice: GuidedPractice;
   takeaways: string[];
-  knowledgePreview: {
+  knowledgePreview?: {
     question: string;
     hint: string;
-    kind?: 'Sebab–Akibat' | 'Skenario PE' | 'Diagnosis';
+    kind?:
+      | 'Sebab–Akibat'
+      | 'Skenario PE'
+      | 'Diagnosis'
+      | 'Pemahaman Konsep'
+      | 'Interpretasi Data';
   }[];
+}
+
+export interface LearningLevel {
+  id: LevelId;
+  number: 0 | 1 | 2 | 3 | 4 | 5;
+  slug: string;
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  description: string;
+  outcomes: string[];
+  prerequisiteLevelIds: LevelId[];
+  hasLevelAssessment: boolean;
+}
+
+export interface Lesson {
+  id: string;
+  levelId: LevelId;
+  /** Legacy compatibility field used only during transitional refactor. */
+  moduleId?: string;
+  order: number;
+  code: string;
+  title: string;
+  summary: string;
+  lessonType: LessonType;
+  estimatedMinutes: number;
+  prerequisiteIds: string[];
+  keyConcepts: string[];
+  practiceIds?: string[];
+  sourceLabels?: SourceCategory[];
+  isBacklog?: boolean;
+  /** Legacy compatibility fields kept optional until cleanup finishes. */
+  status?: LessonStatus;
+  stageTag?: 'Stage 1 · Initial Pass' | 'Stage 2 · Full Lesson' | 'Stage 2 · Planned Lesson';
 }
 
 export interface LearningModule {
@@ -193,9 +366,7 @@ export interface LearningModule {
   estimatedMinutes: number;
   topicCount: number;
   status: ModuleStatus;
-  /** Distinguishes initial exposure from full mastery. */
   isInitiallyStudied: boolean;
-  /** True when the module contains full Stage 2 lesson articles. */
   hasFullContent?: boolean;
   statusNote: string;
   schematic: SchematicVariant;
@@ -206,20 +377,6 @@ export interface LearningModule {
     general: string;
     companySpecific: string;
   };
-}
-
-export interface Lesson {
-  id: string;
-  moduleId: string;
-  order: number;
-  code: string;
-  title: string;
-  summary: string;
-  estimatedMinutes: number;
-  status: LessonStatus;
-  stageTag: 'Stage 1 · Initial Pass' | 'Stage 2 · Full Lesson' | 'Stage 2 · Planned Lesson';
-  keyConcepts: string[];
-  sourceLabels?: SourceCategory[];
 }
 
 export interface ModuleProgressSummary {
@@ -233,7 +390,6 @@ export interface ModuleProgressSummary {
   plannedCount: number;
   status: ModuleStatus;
   isInitiallyStudied: boolean;
-  /** Percentage of completed lessons (Stage 2) or initial exposure (Stage 1). */
   exposurePercent: number;
   hasFullContent: boolean;
 }
@@ -265,9 +421,19 @@ export interface KnowledgeFormatItem {
 }
 
 export interface ProgressStorageSchema {
-  version: 2;
+  version: 2 | 3;
   updatedAt: string | null;
   completedLessonIds: string[];
   lastAccessedLessonId: string | null;
   lastAccessedModuleSlug: string | null;
+}
+
+export interface BacklogItem {
+  id: string;
+  levelId: LevelId;
+  lessonId?: string;
+  priority: 'P0' | 'P1' | 'P2';
+  title: string;
+  description: string;
+  reason: string;
 }
