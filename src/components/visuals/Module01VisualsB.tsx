@@ -21,9 +21,11 @@ import { SheetMetalCycleSimulator, type SheetOpId } from './SheetMetalCycleSimul
 
 const SHEET_OPS: {
   id: SheetOpId;
-  stepNum: number;
+  group: 'prep' | 'forming';
+  code: string;
   label: string;
   stageRole: string;
+  targetPart: string;
   machineName: string;
   summary: string;
   assetSrc: string;
@@ -34,14 +36,16 @@ const SHEET_OPS: {
 }[] = [
   {
     id: 'cutting',
-    stepNum: 1,
-    label: '1. Cutting / Shearing',
-    stageRole: 'Tahap 1 · Potong Lembaran Datar',
+    group: 'prep',
+    code: 'A1',
+    label: 'A1. Cutting / Shearing',
+    stageRole: 'Persiapan · Potong Blank',
+    targetPart: 'Semua komponen logam kulkas',
     machineName: 'Mesin Shearing / Guillotine Sheet Metal Cutting',
     summary:
-      'Tahap pertama jalur logam: pisau atas miring turun memotong coil/lembaran baja datar menjadi ukuran blank presisi sebelum dilubangi atau ditekuk.',
+      'Langkah persiapan pertama untuk semua komponen logam: memotong gulungan/lembaran baja datar menjadi blank persegi sesuai ukuran tiap komponen (kabinet, wadah/pintu, atau pelat belakang).',
     assetSrc: INDUSTRIAL_ASSETS.guillotineShear3d,
-    assetBadge: 'Tahap 1 · Guillotine Shear',
+    assetBadge: 'A1 · Guillotine Shear',
     hotspots: [
       { id: 'blade', label: 'Upper Blade', shortCode: '1', xPct: 51, yPct: 39, tone: 'blue', labelAlign: 'right' },
       { id: 'clamps', label: 'Hold-Down', shortCode: '2', xPct: 38, yPct: 46, tone: 'amber', labelAlign: 'left' },
@@ -60,14 +64,16 @@ const SHEET_OPS: {
   },
   {
     id: 'mechanical-press',
-    stepNum: 2,
-    label: '2. Punching / Piercing',
-    stageRole: 'Tahap 2 · Lubangi & Coak Sudut',
+    group: 'prep',
+    code: 'A2',
+    label: 'A2. Punching / Notching',
+    stageRole: 'Persiapan · Lubangi & Coak',
+    targetPart: 'Blank kabinet & rangka siap tekuk',
     machineName: 'Mesin Power Press Mekanis (C-Frame / Eccentric Flywheel)',
     summary:
-      'Tahap kedua: menggunakan flywheel, clutch, dan poros engkol untuk melubangi baut/engsel (piercing) dan mencoak sudut (notching) dengan langkah cepat.',
+      'Langkah persiapan kedua sebelum pelat dilipat: melubangi posisi baut/engsel (piercing) dan mencoak sudut (notching) memakai hentakan cepat flywheel agar sudut tidak bertumpuk saat ditekuk.',
     assetSrc: INDUSTRIAL_ASSETS.mechanicalPress3d,
-    assetBadge: 'Tahap 2 · Mechanical Power Press',
+    assetBadge: 'A2 · Mechanical Power Press',
     hotspots: [
       { id: 'flywheel', label: 'Flywheel', shortCode: '1', xPct: 59, yPct: 19, tone: 'amber', labelAlign: 'left' },
       { id: 'ram', label: 'Ram / Slide', shortCode: '2', xPct: 50, yPct: 39, tone: 'blue', labelAlign: 'left' },
@@ -88,14 +94,16 @@ const SHEET_OPS: {
   },
   {
     id: 'bending',
-    stepNum: 3,
-    label: '3. Bending (Press Brake)',
-    stageRole: 'Tahap 3 · Tekuk Sudut 90°',
+    group: 'forming',
+    code: 'B1',
+    label: 'B1. Bending · Bodi Kabinet',
+    stageRole: 'Jalur Komponen 1 · Outer Cabinet',
+    targetPart: 'Rangka U bodi luar kulkas (ke 01.04)',
     machineName: 'Mesin CNC Press Brake Bending',
     summary:
-      'Tahap ketiga: upper V-punch menekan pelat ke V-die untuk menekuk sudut 90° dinding luar dan flensa pintu kulkas (dengan kompensasi springback).',
+      'Jalur pembentukan bodi luar kulkas: V-punch menekan pelat berlubang dari A2 ke V-die untuk melipat dinding kiri–atas–kanan 90° (dengan kompensasi springback).',
     assetSrc: INDUSTRIAL_ASSETS.cncPressBrake3d,
-    assetBadge: 'Tahap 3 · CNC Press Brake',
+    assetBadge: 'B1 · CNC Press Brake',
     hotspots: [
       { id: 'ram', label: 'Ram Beam', shortCode: '1', xPct: 50, yPct: 38, tone: 'blue', labelAlign: 'left' },
       { id: 'punch', label: 'V-Punch', shortCode: '2', xPct: 42, yPct: 48, tone: 'slate', labelAlign: 'left' },
@@ -114,14 +122,16 @@ const SHEET_OPS: {
   },
   {
     id: 'hydraulic-press',
-    stepNum: 4,
-    label: '4. Deep Drawing (Hydraulic)',
-    stageRole: 'Tahap 4 · Tarik Kontur Dalam',
+    group: 'forming',
+    code: 'B2',
+    label: 'B2. Deep Drawing · Wadah / Cangkang',
+    stageRole: 'Jalur Komponen 2 · Tarik Dalam 3D',
+    targetPart: 'Bak penampung (drain pan) / cangkang komponen & door forming',
     machineName: 'Mesin Press Hidrolik (H-Frame / Twin Cylinder)',
     summary:
-      'Tahap keempat (untuk panel berkontur dalam): oli bertekanan tinggi memberi gaya tekan halus dan rata sepanjang langkah untuk deep drawing kabinet/pintu.',
+      'Jalur pembentukan komponen cekung 3D (berbeda komponen dengan B1): oli bertekanan tinggi mendorong blank polos secara halus agar tertarik dalam menjadi wadah/cangkang mulus tanpa retak.',
     assetSrc: INDUSTRIAL_ASSETS.hydraulicPress3d,
-    assetBadge: 'Tahap 4 · Hydraulic Press',
+    assetBadge: 'B2 · Hydraulic Press',
     hotspots: [
       { id: 'cylinders', label: 'Silinder Hidrolik', shortCode: '1', xPct: 44, yPct: 13, tone: 'amber', labelAlign: 'left' },
       { id: 'tierod', label: 'Guide Tie-Rod', shortCode: '2', xPct: 35, yPct: 40, tone: 'slate', labelAlign: 'left' },
@@ -133,21 +143,23 @@ const SHEET_OPS: {
     keyParts: [
       { id: 'cylinders', num: 1, name: 'Hydraulic Cylinder', desc: 'Silinder oli bertekanan tinggi mendorong ram secara halus.' },
       { id: 'tierod', num: 2, name: 'Guide Tie-Rods', desc: 'Empat kolom pemandu menjaga keselarasan vertikal.' },
-      { id: 'die', num: 3, name: 'Upper & Lower Die', desc: 'Cetakan pembentukan kontur pelat pintu/kabinet.' },
+      { id: 'die', num: 3, name: 'Upper & Lower Die', desc: 'Cetakan penarik kontur cekung tanpa sobek.' },
       { id: 'hpu', num: 4, name: 'HPU & Gauge', desc: 'Tangki, pompa, relief valve, dan pengukur tekanan kerja.' },
       { id: 'console', num: 5, name: 'Two-Hand Console', desc: 'Tombol tekan dua tangan agar tangan operator di luar zona jepit.' },
     ],
   },
   {
     id: 'stamping',
-    stepNum: 5,
-    label: '5. Stamping / Emboss',
-    stageRole: 'Tahap 5 · Rusuk Pengaku & Detail',
+    group: 'forming',
+    code: 'B3',
+    label: 'B3. Stamping · Pelat Belakang',
+    stageRole: 'Jalur Komponen 3 · Pelat Pengaku & Bracket',
+    targetPart: 'Pelat belakang / dudukan mesin berusuk pengaku (ke 01.06)',
     machineName: 'Stamping Die & Embossing Kontur (Progressive Die)',
     summary:
-      'Tahap kelima (pembentukan detail & pengaku): kombinasi piercing dan embossing rusuk penguat secara progresif agar panel tipis kaku dan siap rakit.',
+      'Jalur pembentukan pelat belakang & bracket: progressive die mencetak rusuk timbul pengaku (emboss), lubang baut, dan kisi ventilasi sekaligus pada blank tipis hasil A1.',
     assetSrc: INDUSTRIAL_ASSETS.stampingDieSet3d,
-    assetBadge: 'Tahap 5 · Progressive Die Set',
+    assetBadge: 'B3 · Progressive Die Set',
     hotspots: [
       { id: 'pins', label: 'Guide Pin', shortCode: '1', xPct: 31.5, yPct: 59, tone: 'slate', labelAlign: 'bottom' },
       { id: 'emboss', label: 'Emboss Insert', shortCode: '2', xPct: 51, yPct: 41, tone: 'amber', labelAlign: 'right' },
@@ -198,65 +210,89 @@ export function SheetMetalExpandedVisual() {
 
   return (
     <VisualFrame
-      title="Alur Mesin Sheet Metal (Urutan 1 → 5): 3D Realistis & Animasi Live"
-      subtitle="Ikuti urutan proses dari kiri ke kanan (1. Potong → 2. Lubangi → 3. Tekuk → 4. Tarik Dalam → 5. Emboss). Klik tiap tahap untuk melihat mesin 3D sekaligus animasi siklus geraknya."
-      visualType="Alur Urut 1–5 · 3D Studio & Animasi Live"
+      title="Bengkel Sheet Metal: Persiapan Pelat (A1–A2) & 3 Jalur Komponen Berbeda (B1–B3)"
+      subtitle="Satu gulungan baja dipotong menjadi berbagai komponen kulkas. Grup A menyiapkan pelat datar, lalu Grup B membentuk 3 jenis komponen logam yang berbeda sesuai fungsinya."
+      visualType="Grup A (Persiapan) → Grup B (3 Komponen Berbeda)"
       conceptualBadge="Visual Realistis & Animasi Live"
-      relationshipNote="Presisi blank pada tahap 1 (Cutting) dan 2 (Punching) menentukan apakah sudut tahap 3 (Bending / springback) serta kontur tahap 4–5 (Deep Drawing & Stamping) tepat masuk ke jig perakitan kabinet."
+      relationshipNote="Tidak semua komponen lewat ke-5 mesin. Bodi luar kulkas lewat A1 → A2 → B1 (Bending); komponen wadah/cangkang dalam lewat A1 → B2 (Deep Drawing); pelat belakang/bracket lewat A1 → B3 (Stamping Emboss)."
       controls={
-        <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <div
-            className="flex flex-wrap items-center gap-1.5"
-            role="group"
-            aria-label="Pilih tahapan mesin Sheet Metal secara berurutan"
-          >
-            {SHEET_OPS.map((item, idx) => (
-              <div key={item.id} className="inline-flex items-center gap-1.5">
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-md bg-surface-muted px-2 py-1 font-mono text-xs font-bold text-heading">
+                Grup A · Persiapan Pelat
+              </span>
+              {SHEET_OPS.filter((i) => i.group === 'prep').map((item, idx) => (
+                <div key={item.id} className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectOp(item.id)}
+                    aria-pressed={op === item.id}
+                    className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                      op === item.id
+                        ? 'border-brand-solid bg-brand-solid text-white shadow-xs'
+                        : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:bg-surface-hover hover:text-heading'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                  {idx === 0 && (
+                    <span aria-hidden="true" className="text-sm font-bold text-muted">→</span>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div
+              className="inline-flex w-fit items-center rounded-lg border border-border-subtle bg-surface-muted/70 p-0.5 text-xs"
+              role="group"
+              aria-label="Pilih mode tampilan visual mesin"
+            >
+              {(
+                [
+                  { id: 'split', label: 'Berdampingan' },
+                  { id: '3d', label: '3D Realistis' },
+                  { id: 'animation', label: 'Animasi Live' },
+                ] as const
+              ).map((mode) => (
                 <button
+                  key={mode.id}
                   type="button"
-                  onClick={() => handleSelectOp(item.id)}
-                  aria-pressed={op === item.id}
-                  className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
-                    op === item.id
-                      ? 'border-brand-solid bg-brand-solid text-white shadow-xs'
-                      : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:bg-surface-hover hover:text-heading'
+                  onClick={() => setViewMode(mode.id)}
+                  aria-pressed={viewMode === mode.id}
+                  className={`min-h-[32px] rounded-md px-2.5 py-1 font-semibold transition-colors ${
+                    viewMode === mode.id
+                      ? 'bg-surface text-heading shadow-xs'
+                      : 'text-muted hover:text-heading'
                   }`}
                 >
-                  {item.label}
+                  {mode.label}
                 </button>
-                {idx < SHEET_OPS.length - 1 && (
-                  <span aria-hidden="true" className="hidden text-sm font-bold text-muted sm:inline">
-                    →
-                  </span>
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
           <div
-            className="inline-flex w-fit items-center rounded-lg border border-border-subtle bg-surface-muted/70 p-0.5 text-xs"
+            className="flex flex-wrap items-center gap-2 border-t border-border-subtle/70 pt-2.5"
             role="group"
-            aria-label="Pilih mode tampilan visual mesin"
+            aria-label="Pilih jalur pembentukan komponen logam"
           >
-            {(
-              [
-                { id: 'split', label: 'Berdampingan' },
-                { id: '3d', label: '3D Realistis' },
-                { id: 'animation', label: 'Animasi Live' },
-              ] as const
-            ).map((mode) => (
+            <span className="rounded-md bg-brand-soft px-2 py-1 font-mono text-xs font-bold text-brand">
+              Grup B · 3 Komponen Berbeda
+            </span>
+            {SHEET_OPS.filter((i) => i.group === 'forming').map((item) => (
               <button
-                key={mode.id}
+                key={item.id}
                 type="button"
-                onClick={() => setViewMode(mode.id)}
-                aria-pressed={viewMode === mode.id}
-                className={`min-h-[32px] rounded-md px-2.5 py-1 font-semibold transition-colors ${
-                  viewMode === mode.id
-                    ? 'bg-surface text-heading shadow-xs'
-                    : 'text-muted hover:text-heading'
+                onClick={() => handleSelectOp(item.id)}
+                aria-pressed={op === item.id}
+                className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  op === item.id
+                    ? 'border-brand-solid bg-brand-solid text-white shadow-xs'
+                    : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:bg-surface-hover hover:text-heading'
                 }`}
               >
-                {mode.label}
+                {item.label}
               </button>
             ))}
           </div>
@@ -376,10 +412,17 @@ export function SheetMetalExpandedVisual() {
           </div>
         </div>
 
-        {/* Compact Relay & Branching Flow Map so learners see how output passes between stages */}
-        <div className="rounded-xl border border-border-subtle bg-surface-muted/35 px-4 py-3 text-xs sm:text-sm">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-heading">Alur Estafet Pelat:</span>
+        {/* Clear Component-Branching Map showing why different blanks go to different forming machines */}
+        <div className="rounded-xl border border-border-subtle bg-surface-muted/35 p-4 text-xs sm:text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold text-heading">
+              Beda Komponen, Beda Jalur Mesin:
+            </span>
+            <span className="rounded-md border border-border-subtle bg-surface px-2.5 py-0.5 text-xs font-medium text-brand">
+              Output aktif: {currentOp.targetPart}
+            </span>
+          </div>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => handleSelectOp('cutting')}
@@ -389,7 +432,7 @@ export function SheetMetalExpandedVisual() {
                   : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:text-heading'
               }`}
             >
-              1. Potong Blank
+              A1. Potong Blank
             </button>
             <span aria-hidden="true" className="font-bold text-muted">→</span>
             <button
@@ -401,10 +444,9 @@ export function SheetMetalExpandedVisual() {
                   : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:text-heading'
               }`}
             >
-              2. Lubangi &amp; Coak
+              A2. Lubangi &amp; Coak
             </button>
-            <span aria-hidden="true" className="font-bold text-muted">→</span>
-            <span className="font-medium text-muted">Cabang bentuk 3D:</span>
+            <span aria-hidden="true" className="font-bold text-muted">⇢</span>
             <button
               type="button"
               onClick={() => handleSelectOp('bending')}
@@ -414,7 +456,7 @@ export function SheetMetalExpandedVisual() {
                   : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:text-heading'
               }`}
             >
-              3. Bodi Kabinet (Tekuk 90°)
+              B1. Bodi Kabinet (Bending 90°)
             </button>
             <button
               type="button"
@@ -425,7 +467,7 @@ export function SheetMetalExpandedVisual() {
                   : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:text-heading'
               }`}
             >
-              4. Panel Pintu (Tarik Dalam)
+              B2. Wadah / Cangkang (Deep Drawing)
             </button>
             <button
               type="button"
@@ -436,7 +478,7 @@ export function SheetMetalExpandedVisual() {
                   : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:text-heading'
               }`}
             >
-              5. Pelat Belakang (Emboss)
+              B3. Pelat Belakang (Stamping Emboss)
             </button>
           </div>
         </div>
@@ -444,25 +486,25 @@ export function SheetMetalExpandedVisual() {
         <BeforeAfterComparison
           beforeTitle={
             op === 'cutting'
-              ? 'Sebelum Proses: Lembaran Baja Mentah / Coil Utuh'
+              ? 'Sebelum A1: Lembaran Baja Utuh (Coil)'
               : op === 'mechanical-press'
-                ? 'Sebelum Proses: Blank Hasil Tahap 1 (Masih Polos)'
+                ? 'Sebelum A2: Blank Polos Hasil A1'
                 : op === 'bending'
-                  ? 'Sebelum Proses: Blank Hasil Tahap 2 (Sudah Berlubang & Siap Tekuk)'
+                  ? 'Sebelum B1: Blank Berlubang Hasil A2'
                   : op === 'hydraulic-press'
-                    ? 'Sebelum Proses: Blank Datar Cabang Panel Pintu / Bak'
-                    : 'Sebelum Proses: Blank Datar Cabang Pelat Belakang (Polos)'
+                    ? 'Sebelum B2: Blank Polos Hasil A1 (Tanpa Lubang)'
+                    : 'Sebelum B3: Blank Tipis Polos Hasil A1'
           }
           afterTitle={
             op === 'cutting'
-              ? 'Sesudah Tahap 1: Blank Persegi Presisi'
+              ? 'Sesudah A1: Blank Persegi Presisi'
               : op === 'mechanical-press'
-                ? 'Sesudah Tahap 2: Blank Berlubang & Siap Bentuk 3D'
+                ? 'Sesudah A2: Blank Berlubang Siap Tekuk'
                 : op === 'bending'
-                  ? 'Sesudah Tahap 3 (Jalur Kabinet): Rangka U-Shell 90°'
+                  ? 'Sesudah B1: Rangka U Bodi Luar (90°)'
                   : op === 'hydraulic-press'
-                    ? 'Sesudah Tahap 4 (Jalur Pintu): Panel 3D Cekung Mulus'
-                    : 'Sesudah Tahap 5 (Jalur Pengaku): Pelat Berusuk Timbul (Emboss)'
+                    ? 'Sesudah B2: Wadah / Cangkang 3D Cekung Mulus'
+                    : 'Sesudah B3: Pelat Berusuk Pengaku (Emboss)'
           }
           beforeContent={
             op === 'cutting' ? (
@@ -657,6 +699,20 @@ export function SheetMetalExpandedVisual() {
                             strokeDasharray="3 2"
                           />
                         ))}
+                        {/* Dashed targets for the 3 ventilation louvers */}
+                        {[0, 1, 2].map((i) => (
+                          <line
+                            key={i}
+                            x1={116 + i * 14}
+                            y1={164 + i * 6}
+                            x2={148 + i * 14}
+                            y2={150 + i * 6}
+                            stroke="#0f766e"
+                            strokeWidth="2.2"
+                            strokeDasharray="4 3"
+                            opacity="0.8"
+                          />
+                        ))}
                         <rect x="22" y="20" width="234" height="24" rx="6" fill="#f0fdfa" stroke="#0f766e" strokeWidth="1.2" />
                         <text x="139" y="36" textAnchor="middle" fill="#0f766e" fontSize="10" fontFamily="monospace" fontWeight="700">
                           BLANK TIPIS POLOS · TARGET EMBOSS
@@ -667,13 +723,13 @@ export function SheetMetalExpandedVisual() {
                 </div>
                 <p className="text-center text-xs font-medium text-body sm:text-sm">
                   {op === 'mechanical-press' &&
-                    'Blank persegi hasil Tahap 1 (Cutting) — sudah pas ukurannya, belum ada lubang & slot'}
+                    'Blank persegi hasil A1 (Cutting) — ukuran sudah pas, belum ada lubang & slot'}
                   {op === 'bending' &&
-                    'Pelat datar hasil Tahap 2 yang sudah berlubang — garis putus-putus adalah jalur tekukan 90°'}
+                    'Pelat datar hasil A2 yang sudah berlubang — garis putus-putus adalah jalur tekukan 90°'}
                   {op === 'hydraulic-press' &&
-                    'Blank datar khusus cabang panel pintu / bak 3D — area putus-putus akan ditarik ke bawah'}
+                    'Blank polos langsung dari A1 (belum dilubangi supaya tidak sobek saat ditarik dalam)'}
                   {op === 'stamping' &&
-                    'Blank pelat tipis polos hasil Tahap 1 (cabang pelat belakang) sebelum dicetak rusuk pengaku'}
+                    'Blank pelat tipis polos hasil A1 (cabang pelat belakang/bracket) sebelum dicetak rusuk & ventilasi'}
                 </p>
               </div>
             )
@@ -691,7 +747,7 @@ export function SheetMetalExpandedVisual() {
                   />
                 </div>
                 <p className="text-center text-xs font-semibold text-emerald-700 sm:text-sm dark:text-emerald-300">
-                  Terpotong lurus presisi: blank panel utama + sisa potongan (offcut) → dioper ke Tahap 2 (Punching)
+                  Terpotong lurus sesuai ukuran tiap komponen (blank) → diteruskan ke A2, B2, atau B3
                 </p>
               </div>
             ) : (
@@ -933,11 +989,11 @@ export function SheetMetalExpandedVisual() {
                 </div>
                 <p className="text-center text-xs font-semibold text-emerald-700 sm:text-sm dark:text-emerald-300">
                   {op === 'mechanical-press' &&
-                    'Lubang baut, slot kabel & sisa potongan (slug) selesai → dioper ke cabang 3 (Bending), 4 (Deep Drawing), atau 5 (Stamping)'}
+                    'Lubang baut, slot kabel & sisa potongan (slug) selesai → dioper ke B1 (Bending Bodi Kabinet)'}
                   {op === 'hydraulic-press' &&
-                    'Pelat ditarik dalam jadi cekungan/bak 3D mulus (Deep Drawing) → siap ke Perakitan Pintu (01.05)'}
+                    'Blank polos tertarik dalam jadi wadah/cangkang 3D mulus (misal drain pan / cangkang komponen)'}
                   {op === 'bending' &&
-                    'Pelat berlubang terlipat tajam 90° jadi rangka U-shell bodi luar → siap ke Perakitan Kabinet (01.04)'}
+                    'Pelat berlubang dari A2 terlipat tajam 90° jadi rangka U bodi luar → siap ke Perakitan Kabinet (01.04)'}
                   {op === 'stamping' &&
                     'Muncul rusuk pengaku timbul (Emboss) + lubang baut & ventilasi sekaligus → siap ke Final Assembly (01.06)'}
                 </p>
