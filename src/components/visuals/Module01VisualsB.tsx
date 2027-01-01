@@ -376,24 +376,307 @@ export function SheetMetalExpandedVisual() {
           </div>
         </div>
 
+        {/* Compact Relay & Branching Flow Map so learners see how output passes between stages */}
+        <div className="rounded-xl border border-border-subtle bg-surface-muted/35 px-4 py-3 text-xs sm:text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold text-heading">Alur Estafet Pelat:</span>
+            <button
+              type="button"
+              onClick={() => handleSelectOp('cutting')}
+              className={`rounded-md border px-2.5 py-1 font-medium transition-colors ${
+                op === 'cutting'
+                  ? 'border-brand bg-brand-soft font-bold text-brand'
+                  : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:text-heading'
+              }`}
+            >
+              1. Potong Blank
+            </button>
+            <span aria-hidden="true" className="font-bold text-muted">→</span>
+            <button
+              type="button"
+              onClick={() => handleSelectOp('mechanical-press')}
+              className={`rounded-md border px-2.5 py-1 font-medium transition-colors ${
+                op === 'mechanical-press'
+                  ? 'border-brand bg-brand-soft font-bold text-brand'
+                  : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:text-heading'
+              }`}
+            >
+              2. Lubangi &amp; Coak
+            </button>
+            <span aria-hidden="true" className="font-bold text-muted">→</span>
+            <span className="font-medium text-muted">Cabang bentuk 3D:</span>
+            <button
+              type="button"
+              onClick={() => handleSelectOp('bending')}
+              className={`rounded-md border px-2.5 py-1 font-medium transition-colors ${
+                op === 'bending'
+                  ? 'border-brand bg-brand-soft font-bold text-brand'
+                  : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:text-heading'
+              }`}
+            >
+              3. Bodi Kabinet (Tekuk 90°)
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectOp('hydraulic-press')}
+              className={`rounded-md border px-2.5 py-1 font-medium transition-colors ${
+                op === 'hydraulic-press'
+                  ? 'border-brand bg-brand-soft font-bold text-brand'
+                  : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:text-heading'
+              }`}
+            >
+              4. Panel Pintu (Tarik Dalam)
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectOp('stamping')}
+              className={`rounded-md border px-2.5 py-1 font-medium transition-colors ${
+                op === 'stamping'
+                  ? 'border-brand bg-brand-soft font-bold text-brand'
+                  : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:text-heading'
+              }`}
+            >
+              5. Pelat Belakang (Emboss)
+            </button>
+          </div>
+        </div>
+
         <BeforeAfterComparison
-          beforeTitle="Sebelum Proses: Lembaran Logam Datar (Flat Blank)"
-          afterTitle={`Sesudah Proses: ${currentOp.label}`}
+          beforeTitle={
+            op === 'cutting'
+              ? 'Sebelum Proses: Lembaran Baja Mentah / Coil Utuh'
+              : op === 'mechanical-press'
+                ? 'Sebelum Proses: Blank Hasil Tahap 1 (Masih Polos)'
+                : op === 'bending'
+                  ? 'Sebelum Proses: Blank Hasil Tahap 2 (Sudah Berlubang & Siap Tekuk)'
+                  : op === 'hydraulic-press'
+                    ? 'Sebelum Proses: Blank Datar Cabang Panel Pintu / Bak'
+                    : 'Sebelum Proses: Blank Datar Cabang Pelat Belakang (Polos)'
+          }
+          afterTitle={
+            op === 'cutting'
+              ? 'Sesudah Tahap 1: Blank Persegi Presisi'
+              : op === 'mechanical-press'
+                ? 'Sesudah Tahap 2: Blank Berlubang & Siap Bentuk 3D'
+                : op === 'bending'
+                  ? 'Sesudah Tahap 3 (Jalur Kabinet): Rangka U-Shell 90°'
+                  : op === 'hydraulic-press'
+                    ? 'Sesudah Tahap 4 (Jalur Pintu): Panel 3D Cekung Mulus'
+                    : 'Sesudah Tahap 5 (Jalur Pengaku): Pelat Berusuk Timbul (Emboss)'
+          }
           beforeContent={
-            <div className="space-y-2">
-              <div className="overflow-hidden rounded-lg border border-border-subtle bg-[#eceff3]">
-                <img
-                  src={INDUSTRIAL_ASSETS.sheetBeforeFlat}
-                  alt="Lembaran baja datar sebelum diproses"
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-video w-full object-cover"
-                />
+            op === 'cutting' ? (
+              <div className="space-y-2">
+                <div className="overflow-hidden rounded-lg border border-border-subtle bg-[#eceff3]">
+                  <img
+                    src={INDUSTRIAL_ASSETS.sheetBeforeFlat}
+                    alt="Lembaran baja mentah sebelum dipotong"
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-video w-full object-cover"
+                  />
+                </div>
+                <p className="text-center text-xs font-medium text-body sm:text-sm">
+                  Lembaran baja galvanis utuh dari gulungan (coil) sebelum dipotong sesuai ukuran panel
+                </p>
               </div>
-              <p className="text-center text-xs font-medium text-body sm:text-sm">
-                Pelat baja galvanis datar utuh sebelum masuk mesin
-              </p>
-            </div>
+            ) : (
+              <div className="space-y-2">
+                <div className="overflow-hidden rounded-lg border border-border-subtle bg-[#eceff3]">
+                  <svg
+                    viewBox="0 0 480 270"
+                    className="aspect-video w-full"
+                    role="img"
+                    aria-label={`Kondisi pelat logam sebelum ${currentOp.label}`}
+                  >
+                    <defs>
+                      <linearGradient id="st-pre-bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#f8fafc" />
+                        <stop offset="100%" stopColor="#e8edf3" />
+                      </linearGradient>
+                      <linearGradient id="st-pre-metal" x1="0.1" y1="0" x2="0.9" y2="1">
+                        <stop offset="0%" stopColor="#cfd6df" />
+                        <stop offset="35%" stopColor="#e7ecf2" />
+                        <stop offset="68%" stopColor="#b9c2ce" />
+                        <stop offset="100%" stopColor="#d8dfe7" />
+                      </linearGradient>
+                      <filter id="st-pre-shadow" x="-15%" y="-15%" width="130%" height="140%">
+                        <feDropShadow dx="0" dy="10" stdDeviation="8" floodColor="#1e293b" floodOpacity="0.2" />
+                      </filter>
+                    </defs>
+
+                    <rect width="480" height="270" fill="url(#st-pre-bg)" />
+
+                    {/* Before Stage 2 (Punching): Cut blank from Stage 1 with target punch outlines */}
+                    {op === 'mechanical-press' && (
+                      <g>
+                        <g filter="url(#st-pre-shadow)">
+                          <polygon points="48,144 252,54 416,120 212,216" fill="url(#st-pre-metal)" stroke="#64748b" strokeWidth="1.2" />
+                          <polygon points="48,144 212,216 212,226 48,154" fill="#64748b" />
+                          <polygon points="212,216 416,120 416,130 212,226" fill="#475569" />
+                        </g>
+                        {/* Dashed targets showing where holes & slot will be punched */}
+                        {[
+                          { cx: 146, cy: 132 },
+                          { cx: 244, cy: 90 },
+                          { cx: 228, cy: 168 },
+                          { cx: 326, cy: 124 },
+                        ].map((h, i) => (
+                          <ellipse
+                            key={i}
+                            cx={h.cx}
+                            cy={h.cy}
+                            rx="14"
+                            ry="7.5"
+                            fill="rgba(217, 119, 6, 0.14)"
+                            stroke="#d97706"
+                            strokeWidth="1.8"
+                            strokeDasharray="4 3"
+                          />
+                        ))}
+                        <polygon
+                          points="196,124 254,99 286,113 228,139"
+                          fill="rgba(217, 119, 6, 0.14)"
+                          stroke="#d97706"
+                          strokeWidth="1.8"
+                          strokeDasharray="4 3"
+                        />
+                        <rect x="24" y="20" width="214" height="24" rx="6" fill="#fffbeb" stroke="#f59e0b" strokeWidth="1.2" />
+                        <text x="131" y="36" textAnchor="middle" fill="#92400e" fontSize="10" fontFamily="monospace" fontWeight="700">
+                          BLANK TAHAP 1 · TARGET LUBANG
+                        </text>
+                      </g>
+                    )}
+
+                    {/* Before Stage 3 (Bending): Already punched flat blank from Stage 2 with 90-deg fold lines */}
+                    {op === 'bending' && (
+                      <g>
+                        <g filter="url(#st-pre-shadow)">
+                          <polygon points="44,152 254,54 434,122 224,224" fill="url(#st-pre-metal)" stroke="#64748b" strokeWidth="1.2" />
+                          <polygon points="44,152 224,224 224,234 44,162" fill="#64748b" />
+                          <polygon points="224,224 434,122 434,132 224,234" fill="#475569" />
+                          {/* Existing punched holes from Stage 2 */}
+                          {[
+                            { cx: 112, cy: 146 },
+                            { cx: 238, cy: 88 },
+                            { cx: 224, cy: 186 },
+                            { cx: 356, cy: 124 },
+                          ].map((h, i) => (
+                            <g key={i}>
+                              <ellipse cx={h.cx} cy={h.cy} rx="10" ry="5.5" fill="#334155" />
+                              <ellipse cx={h.cx} cy={h.cy + 1.8} rx="8.5" ry="4" fill="#dfe4eb" />
+                            </g>
+                          ))}
+                          {/* Existing cable slot from Stage 2 */}
+                          <polygon points="204,132 252,110 278,121 230,144" fill="#334155" />
+                          <polygon points="208,134 252,114 274,123 230,143" fill="#dfe4eb" />
+                        </g>
+                        {/* Crisp teal dashed bend lines showing where wings fold up 90 deg */}
+                        <line x1="110" y1="178" x2="320" y2="80" stroke="#0f766e" strokeWidth="2.4" strokeDasharray="7 5" />
+                        <line x1="166" y1="200" x2="376" y2="100" stroke="#0f766e" strokeWidth="2.4" strokeDasharray="7 5" />
+                        {/* Upward fold arrows */}
+                        <path d="M 88 124 Q 98 96 122 92" fill="none" stroke="#0f766e" strokeWidth="2.2" />
+                        <polygon points="118,86 128,92 119,98" fill="#0f766e" />
+                        <path d="M 382 162 Q 368 188 342 192" fill="none" stroke="#0f766e" strokeWidth="2.2" />
+                        <polygon points="346,186 336,192 346,198" fill="#0f766e" />
+                        <rect x="22" y="20" width="234" height="24" rx="6" fill="#f0fdfa" stroke="#0f766e" strokeWidth="1.2" />
+                        <text x="139" y="36" textAnchor="middle" fill="#0f766e" fontSize="10" fontFamily="monospace" fontWeight="700">
+                          HASIL TAHAP 2 · GARIS TEKUK 90°
+                        </text>
+                      </g>
+                    )}
+
+                    {/* Before Stage 4 (Hydraulic Deep Drawing): Flat door/cavity blank with dashed draw zone */}
+                    {op === 'hydraulic-press' && (
+                      <g>
+                        <g filter="url(#st-pre-shadow)">
+                          <polygon points="40,136 246,56 432,124 226,210" fill="url(#st-pre-metal)" stroke="#64748b" strokeWidth="1.2" />
+                          <polygon points="40,136 226,210 226,218 40,144" fill="#64748b" />
+                          <polygon points="226,210 432,124 432,132 226,218" fill="#475569" />
+                        </g>
+                        {/* Dashed amber draw-zone perimeter */}
+                        <polygon
+                          points="98,136 246,78 374,126 226,184"
+                          fill="rgba(217, 119, 6, 0.14)"
+                          stroke="#d97706"
+                          strokeWidth="2.2"
+                          strokeDasharray="7 4"
+                        />
+                        {/* Downward press arrow */}
+                        <line x1="236" y1="68" x2="236" y2="122" stroke="#d97706" strokeWidth="3" />
+                        <polygon points="228,118 244,118 236,132" fill="#d97706" />
+                        <rect x="22" y="20" width="224" height="24" rx="6" fill="#fffbeb" stroke="#f59e0b" strokeWidth="1.2" />
+                        <text x="134" y="36" textAnchor="middle" fill="#92400e" fontSize="10" fontFamily="monospace" fontWeight="700">
+                          BLANK DATAR · AREA TARIK DALAM
+                        </text>
+                      </g>
+                    )}
+
+                    {/* Before Stage 5 (Stamping / Emboss): Thin flat blank with dashed rib & hole guides */}
+                    {op === 'stamping' && (
+                      <g>
+                        <g filter="url(#st-pre-shadow)">
+                          <polygon points="44,148 256,52 436,122 224,224" fill="url(#st-pre-metal)" stroke="#64748b" strokeWidth="1.2" />
+                          <polygon points="44,148 224,224 224,233 44,157" fill="#64748b" />
+                          <polygon points="224,224 436,122 436,131 224,233" fill="#475569" />
+                        </g>
+                        {/* Dashed guide lines where the 4 stiffening ribs will be embossed */}
+                        {[
+                          { x1: 132, y1: 134, x2: 266, y2: 74 },
+                          { x1: 162, y1: 147, x2: 296, y2: 87 },
+                          { x1: 192, y1: 160, x2: 326, y2: 100 },
+                          { x1: 222, y1: 173, x2: 356, y2: 113 },
+                        ].map((r, i) => (
+                          <line
+                            key={i}
+                            x1={r.x1}
+                            y1={r.y1}
+                            x2={r.x2}
+                            y2={r.y2}
+                            stroke="#0f766e"
+                            strokeWidth="2.4"
+                            strokeDasharray="6 4"
+                            opacity="0.8"
+                          />
+                        ))}
+                        {[
+                          { cx: 88, cy: 148 },
+                          { cx: 254, cy: 74 },
+                          { cx: 224, cy: 204 },
+                          { cx: 390, cy: 126 },
+                        ].map((h, i) => (
+                          <ellipse
+                            key={i}
+                            cx={h.cx}
+                            cy={h.cy}
+                            rx="7.5"
+                            ry="4"
+                            fill="rgba(15, 118, 110, 0.14)"
+                            stroke="#0f766e"
+                            strokeWidth="1.5"
+                            strokeDasharray="3 2"
+                          />
+                        ))}
+                        <rect x="22" y="20" width="234" height="24" rx="6" fill="#f0fdfa" stroke="#0f766e" strokeWidth="1.2" />
+                        <text x="139" y="36" textAnchor="middle" fill="#0f766e" fontSize="10" fontFamily="monospace" fontWeight="700">
+                          BLANK TIPIS POLOS · TARGET EMBOSS
+                        </text>
+                      </g>
+                    )}
+                  </svg>
+                </div>
+                <p className="text-center text-xs font-medium text-body sm:text-sm">
+                  {op === 'mechanical-press' &&
+                    'Blank persegi hasil Tahap 1 (Cutting) — sudah pas ukurannya, belum ada lubang & slot'}
+                  {op === 'bending' &&
+                    'Pelat datar hasil Tahap 2 yang sudah berlubang — garis putus-putus adalah jalur tekukan 90°'}
+                  {op === 'hydraulic-press' &&
+                    'Blank datar khusus cabang panel pintu / bak 3D — area putus-putus akan ditarik ke bawah'}
+                  {op === 'stamping' &&
+                    'Blank pelat tipis polos hasil Tahap 1 (cabang pelat belakang) sebelum dicetak rusuk pengaku'}
+                </p>
+              </div>
+            )
           }
           afterContent={
             op === 'cutting' ? (
@@ -408,11 +691,11 @@ export function SheetMetalExpandedVisual() {
                   />
                 </div>
                 <p className="text-center text-xs font-semibold text-emerald-700 sm:text-sm dark:text-emerald-300">
-                  Terpotong lurus presisi: panel utama + strip sisa potongan (offcut)
+                  Terpotong lurus presisi: blank panel utama + sisa potongan (offcut) → dioper ke Tahap 2 (Punching)
                 </p>
               </div>
             ) : (
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <div className="overflow-hidden rounded-lg border border-border-subtle bg-[#eceff3]">
                   <svg
                     viewBox="0 0 480 270"
@@ -552,7 +835,7 @@ export function SheetMetalExpandedVisual() {
                       </g>
                     )}
 
-                    {/* Bending (Press Brake): Crisp 90-degree U-Channel Cabinet Shell */}
+                    {/* Bending (Press Brake): Crisp 90-degree U-Channel Cabinet Shell with Stage 2 holes carried over */}
                     {op === 'bending' && (
                       <g>
                         <g filter="url(#st-floor-shadow)">
@@ -567,6 +850,12 @@ export function SheetMetalExpandedVisual() {
                           {/* Top inward flanges */}
                           <polygon points="80,48 210,18 228,23 98,53" fill="#e2e8f0" stroke="#64748b" strokeWidth="1" />
                           <polygon points="252,99 382,59 396,63 266,104" fill="#e2e8f0" stroke="#64748b" strokeWidth="1" />
+                          {/* Punched bolt holes & cable slot carried over from Stage 2 */}
+                          <ellipse cx="144" cy="78" rx="5" ry="7.5" fill="#334155" />
+                          <ellipse cx="192" cy="66" rx="5" ry="7.5" fill="#334155" />
+                          <ellipse cx="308" cy="144" rx="5" ry="7.5" fill="#334155" />
+                          <ellipse cx="358" cy="128" rx="5" ry="7.5" fill="#334155" />
+                          <polygon points="204,162 246,149 270,157 228,171" fill="#334155" />
                         </g>
                         {/* 90-deg angle marker */}
                         <path d="M 108 148 L 108 134 L 122 130" fill="none" stroke="#0f766e" strokeWidth="2.2" />
@@ -643,10 +932,14 @@ export function SheetMetalExpandedVisual() {
                   </svg>
                 </div>
                 <p className="text-center text-xs font-semibold text-emerald-700 sm:text-sm dark:text-emerald-300">
-                  {op === 'mechanical-press' && 'Lubang baut, slot kabel & kepingan sisa lubang (slug) presisi'}
-                  {op === 'hydraulic-press' && 'Pelat ditarik dalam jadi cekungan/bak 3D mulus (Deep Drawing)'}
-                  {op === 'bending' && 'Pelat ditekuk tajam sudut 90° membentuk rangka U kabinet'}
-                  {op === 'stamping' && 'Pelat tetap datar tapi muncul rusuk pengaku timbul (Emboss) + lubang baut'}
+                  {op === 'mechanical-press' &&
+                    'Lubang baut, slot kabel & sisa potongan (slug) selesai → dioper ke cabang 3 (Bending), 4 (Deep Drawing), atau 5 (Stamping)'}
+                  {op === 'hydraulic-press' &&
+                    'Pelat ditarik dalam jadi cekungan/bak 3D mulus (Deep Drawing) → siap ke Perakitan Pintu (01.05)'}
+                  {op === 'bending' &&
+                    'Pelat berlubang terlipat tajam 90° jadi rangka U-shell bodi luar → siap ke Perakitan Kabinet (01.04)'}
+                  {op === 'stamping' &&
+                    'Muncul rusuk pengaku timbul (Emboss) + lubang baut & ventilasi sekaligus → siap ke Final Assembly (01.06)'}
                 </p>
               </div>
             )
