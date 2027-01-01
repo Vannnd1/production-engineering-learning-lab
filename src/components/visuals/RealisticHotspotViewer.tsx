@@ -102,8 +102,8 @@ export function RealisticHotspotViewer({
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center text-muted">
               <ImageOff className="h-8 w-8 opacity-60" />
-              <p className="text-xs font-semibold text-heading">{alt}</p>
-              <p className="max-w-md text-[11px] leading-relaxed">
+              <p className="text-sm font-semibold text-heading">{alt}</p>
+              <p className="max-w-md text-sm leading-relaxed">
                 {fallbackDescription ??
                   'Aset visual belum dapat dimuat. Gunakan panel informasi di bawah atau coba muat ulang halaman.'}
               </p>
@@ -117,7 +117,7 @@ export function RealisticHotspotViewer({
 
           {/* Subtle asset badge */}
           {assetBadge && !imgError && (
-            <span className="pointer-events-none absolute left-2.5 top-2.5 z-10 rounded-md border border-slate-300/80 bg-white/90 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wide text-slate-700 shadow-xs backdrop-blur-xs dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200">
+            <span className="pointer-events-none absolute left-2.5 top-2.5 z-10 rounded-md border border-slate-300/80 bg-white/90 px-2.5 py-1 font-mono text-xs font-semibold uppercase tracking-wide text-slate-700 shadow-xs backdrop-blur-xs dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200">
               {assetBadge}
             </span>
           )}
@@ -148,7 +148,7 @@ export function RealisticHotspotViewer({
                   style={{ left: `${pin.xPct}%`, top: `${pin.yPct}%` }}
                 >
                   <span
-                    className={`relative flex h-6 w-6 items-center justify-center rounded-full border-2 border-white font-mono text-[9.5px] font-bold text-white shadow-md ring-2 transition-all duration-150 sm:h-6.5 sm:w-6.5 ${
+                    className={`relative flex h-7 w-7 items-center justify-center rounded-full border-2 border-white font-mono text-xs font-bold text-white shadow-md ring-2 transition-all duration-150 ${
                       active ? tone.active : `${tone.dot} group-hover:scale-110`
                     }`}
                   >
@@ -158,7 +158,7 @@ export function RealisticHotspotViewer({
                     <span className="relative">{pin.shortCode ?? idx + 1}</span>
                   </span>
                   <span
-                    className={`pointer-events-none absolute whitespace-nowrap rounded-md border px-1.5 py-0.5 font-mono text-[8.5px] font-semibold shadow-sm transition-all sm:text-[9px] ${alignClass} ${
+                    className={`pointer-events-none absolute whitespace-nowrap rounded-md border px-2 py-0.5 font-mono text-xs font-semibold shadow-sm transition-all ${alignClass} ${
                       active
                         ? 'z-30 block border-blue-400 bg-blue-600 text-white'
                         : 'hidden border-slate-300/90 bg-white/95 text-slate-900 group-hover:border-blue-400 sm:block dark:border-slate-600 dark:bg-slate-900/95 dark:text-slate-100'

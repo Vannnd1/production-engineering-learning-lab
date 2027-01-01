@@ -58,14 +58,14 @@ export function ProcessFlowDiagram({
                 } ${active ? 'ring-2 ring-blue-500/60' : 'hover:border-border-strong'}`}
               >
                 <span
-                  className={`inline-flex w-fit rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${CODE_TONE[tone]}`}
+                  className={`inline-flex w-fit rounded px-1.5 py-0.5 font-mono text-xs font-bold ${CODE_TONE[tone]}`}
                 >
                   {s.code}
                 </span>
-                <span className="mt-1.5 text-xs font-semibold leading-snug text-heading">
+                <span className="mt-1.5 text-sm sm:text-[15px] font-bold leading-snug text-heading">
                   {s.title}
                 </span>
-                <span className="mt-0.5 text-[11px] leading-snug text-body dark:text-slate-300">
+                <span className="mt-0.5 text-sm leading-snug text-body dark:text-slate-300">
                   {s.shortDesc}
                 </span>
               </button>
@@ -78,20 +78,20 @@ export function ProcessFlowDiagram({
       </div>
 
       {loopLabel && (
-        <p className="text-center font-mono text-[10px] text-blue-600 dark:text-blue-400">
+        <p className="text-center font-mono text-xs font-medium text-blue-600 dark:text-blue-400">
           ↺ {loopLabel}
         </p>
       )}
 
       {current && (
-        <div className="rounded-lg border border-border-subtle bg-surface-muted/50 px-3.5 py-2.5 text-xs leading-relaxed text-body">
+        <div className="rounded-lg border border-border-subtle bg-surface-muted/50 px-4 py-3.5 text-[15px] sm:text-base leading-relaxed text-body">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono font-bold text-heading">{current.code}</span>
             <strong className="text-heading">{current.title}</strong>
           </div>
           <p className="mt-1">{current.detail}</p>
           {current.ioNote && (
-            <p className="mt-1 font-mono text-[11px] text-muted">{current.ioNote}</p>
+            <p className="mt-1 font-mono text-sm text-muted">{current.ioNote}</p>
           )}
         </div>
       )}

@@ -39,19 +39,19 @@ const BADGE_TONE: Record<NonNullable<ComponentSpec['tone']>, string> = {
 export function ComponentInfoPanel({ component }: ComponentInfoPanelProps) {
   const tone = component.tone ?? 'blue';
   return (
-    <div className="rounded-xl border border-border-subtle bg-surface-muted/40 p-4 text-xs">
+    <div className="rounded-xl border border-border-subtle bg-surface-muted/40 p-5 text-[15px] sm:text-base">
       <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-2.5">
         <span
-          className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${BADGE_TONE[tone]}`}
+          className={`rounded px-2 py-0.5 font-mono text-xs font-bold uppercase ${BADGE_TONE[tone]}`}
         >
           1. Komponen
         </span>
-        <h5 className="text-sm font-semibold text-heading">{component.name}</h5>
+        <h5 className="text-base sm:text-lg font-bold text-heading">{component.name}</h5>
       </div>
 
       <dl className="mt-3 grid gap-3 sm:grid-cols-2">
         <div className="space-y-0.5">
-          <dt className="flex items-center gap-1.5 font-semibold text-heading">
+          <dt className="flex items-center gap-1.5 text-sm sm:text-[15px] font-bold text-heading">
             <MapPin className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
             2. Bentuk &amp; Lokasi
           </dt>
@@ -59,7 +59,7 @@ export function ComponentInfoPanel({ component }: ComponentInfoPanelProps) {
         </div>
 
         <div className="space-y-0.5">
-          <dt className="flex items-center gap-1.5 font-semibold text-heading">
+          <dt className="flex items-center gap-1.5 text-sm sm:text-[15px] font-bold text-heading">
             <Layers className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
             3. Fungsi Utama
           </dt>
@@ -67,7 +67,7 @@ export function ComponentInfoPanel({ component }: ComponentInfoPanelProps) {
         </div>
 
         <div className="space-y-0.5">
-          <dt className="flex items-center gap-1.5 font-semibold text-heading">
+          <dt className="flex items-center gap-1.5 text-sm sm:text-[15px] font-bold text-heading">
             <Cog className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
             4. Cara Kerja
           </dt>
@@ -75,7 +75,7 @@ export function ComponentInfoPanel({ component }: ComponentInfoPanelProps) {
         </div>
 
         <div className="space-y-0.5">
-          <dt className="flex items-center gap-1.5 font-semibold text-heading">
+          <dt className="flex items-center gap-1.5 text-sm sm:text-[15px] font-bold text-heading">
             <Link2 className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
             5. Hubungan Antarkomponen
           </dt>
@@ -83,7 +83,7 @@ export function ComponentInfoPanel({ component }: ComponentInfoPanelProps) {
         </div>
 
         <div className="space-y-0.5 rounded-lg border border-amber-200 bg-amber-50/50 p-2.5 dark:border-amber-900/60 dark:bg-amber-950/25">
-          <dt className="flex items-center gap-1.5 font-semibold text-amber-900 dark:text-amber-300">
+          <dt className="flex items-center gap-1.5 text-sm sm:text-[15px] font-bold text-amber-900 dark:text-amber-300">
             <AlertTriangle className="h-3.5 w-3.5" />
             6. Potensi Masalah
           </dt>
@@ -91,7 +91,7 @@ export function ComponentInfoPanel({ component }: ComponentInfoPanelProps) {
         </div>
 
         <div className="space-y-0.5 rounded-lg border border-blue-200 bg-blue-50/50 p-2.5 dark:border-blue-900/60 dark:bg-blue-950/25">
-          <dt className="flex items-center gap-1.5 font-semibold text-blue-900 dark:text-blue-300">
+          <dt className="flex items-center gap-1.5 text-sm sm:text-[15px] font-bold text-blue-900 dark:text-blue-300">
             <Wrench className="h-3.5 w-3.5" />
             7. Relevansi Production Engineering
           </dt>
@@ -111,7 +111,7 @@ export function ComponentInfoPanel({ component }: ComponentInfoPanelProps) {
                 className="h-20 w-24 rounded-md object-contain"
               />
               {component.referenceImage.caption && (
-                <p className="max-w-[200px] text-[11px] leading-snug text-body">
+                <p className="max-w-[200px] text-sm leading-relaxed text-body">
                   {component.referenceImage.caption}
                 </p>
               )}
@@ -122,17 +122,17 @@ export function ComponentInfoPanel({ component }: ComponentInfoPanelProps) {
               href={component.officialReference.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-start justify-between gap-2 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-[11px] transition-colors hover:border-blue-400 hover:bg-surface-hover"
+              className="flex items-start justify-between gap-2 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm transition-colors hover:border-blue-400 hover:bg-surface-hover"
             >
               <div>
-                <p className="font-mono text-[9.5px] font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-400">
+                <p className="font-mono text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-400">
                   Referensi Fisik Resmi · {component.officialReference.org}
                 </p>
                 <p className="mt-0.5 font-semibold text-heading">
                   {component.officialReference.label}
                 </p>
                 {component.officialReference.note && (
-                  <p className="mt-0.5 text-[10.5px] text-muted">
+                  <p className="mt-0.5 text-xs sm:text-sm text-muted">
                     {component.officialReference.note}
                   </p>
                 )}

@@ -32,7 +32,7 @@ export function VisualLegend({ items = DEFAULT_LEGEND, compact = false }: Visual
   return (
     <div
       className={`flex flex-wrap items-center gap-x-3.5 gap-y-1.5 ${
-        compact ? 'text-[10px]' : 'text-[11px]'
+        compact ? 'text-xs' : 'text-xs sm:text-[13px]'
       } text-muted`}
       aria-label="Legenda warna visual"
     >

@@ -221,7 +221,7 @@ export function LessonDiagram({ diagramKey, caption }: LessonDiagramProps) {
     <figure className="overflow-hidden rounded-xl border border-border-subtle bg-surface p-4 sm:p-5">
       <Suspense
         fallback={
-          <div className="flex min-h-[140px] items-center justify-center gap-2 text-xs text-muted">
+          <div className="flex min-h-[140px] items-center justify-center gap-2 text-sm text-muted">
             <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
             <span>Memuat visual teknis…</span>
           </div>
@@ -232,7 +232,7 @@ export function LessonDiagram({ diagramKey, caption }: LessonDiagramProps) {
         </div>
       </Suspense>
       {caption && (
-        <figcaption className="mt-3 border-t border-border-subtle pt-2.5 text-xs text-muted">
+        <figcaption className="mt-3 border-t border-border-subtle pt-2.5 text-sm sm:text-[15px] leading-relaxed text-body">
           {caption}
         </figcaption>
       )}
