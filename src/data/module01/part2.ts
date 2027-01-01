@@ -2,563 +2,418 @@ import type { LessonContent } from '../../types/learning';
 
 export const MODULE_01_PART_2: LessonContent[] = [
   {
-    lessonId: 'm01-l04',
-    sourceLabels: ['General Manufacturing Theory'],
-    sourceIds: ['ref-general-theory'],
-    diagramKey: 'vacuum-forming',
-    diagramCaption:
-      'Diagram interaktif lima langkah utama proses Vacuum Forming (Teori Manufaktur Umum). Klik tiap langkah untuk melihat perubahan bentuk lembaran plastik.',
-    objectives: [
-      'Menjelaskan definisi vacuum forming dan prinsip tekanan udara yang membentuk lembaran plastik.',
-      'Mengidentifikasi fungsi mold, sistem pemanas, sistem vakum, dan pendinginan dalam satu siklus mesin.',
-      'Mengenali enam potensi cacat umum vacuum forming beserta penyebab umumnya.',
-      'Memahami bagaimana Production Engineer menyelidiki cacat ketebalan tanpa mengoperasikan mesin secara sembarangan.',
-    ],
-    introduction: [
-      'Pernahkah Anda bertanya-tanya bagaimana satu lembar plastik datar bisa berubah menjadi ruang dalam kulkas yang memiliki lekukan, sudut tajam, dan rel dudukan rak sekaligus? Jawabannya adalah proses Vacuum Forming — salah satu teknik thermoforming paling penting dalam industri kulkas.',
-      'Pada pelajaran teknis utama ini, kita membedah cara kerja fisik vacuum forming dari awal hingga akhir berdasarkan teori manufaktur umum. Tidak ada angka suhu atau tekanan pabrik PMI yang dikarang di sini.',
-    ],
-    glossary: [
-      {
-        term: 'Vacuum Pressure (tekanan vakum)',
-        idMeaning: 'Kondisi tekanan udara di bawah lembaran dibuat lebih rendah dari udara luar sehingga udara atmosfer menekan plastik menempel ke cetakan.',
-        example: 'Saat pompa vakum mengisap udara keluar dari lubang kecil di mold, lembaran lunak langsung tertarik rapat ke dinding cetakan.',
-      },
-      {
-        term: 'Mold (cetakan)',
-        idMeaning: 'Komponen berbentuk ruang 3D yang menentukan geometri akhir inner liner atau inner door.',
-        example: 'Mold yang memiliki lubang ventilasi mikro memungkinkan udara terjebak keluar dengan cepat.',
-      },
-      {
-        term: 'Demolding (pelepasan dari cetakan)',
-        idMeaning: 'Tahap melepas produk plastik yang sudah dingin dan kaku dari permukaan mold.',
-        example: 'Sudut kemiringan dinding mold (draft angle) memudahkan proses demolding tanpa merusak part.',
-      },
-    ],
-    technicalExplanation: [
-      {
-        heading: 'Prinsip Dasar: Udara Luar yang "Mendorong" Plastik',
-        paragraphs: [
-          'Banyak pemula mengira vakum "menarik" plastik secara ajaib. Sebenarnya, ketika pompa vakum mengosongkan udara di rongga antara lembaran panas dan mold, tekanan udara atmosfer di sisi atas lembaran tetap besar. Perbedaan tekanan inilah yang mendorong lembaran plastik melentur dan menempel ketat mengikuti setiap kontur mold.',
-          'Karena lembaran plastik ditarik masuk ke rongga yang lebih dalam dari ukuran awalnya, area sudut atau dasar rongga secara alami mengalami peregangan lebih besar sehingga berpotensi menjadi lebih tipis dibanding area datar. Kontrol distribusi panas sangat krusial agar peregangan berlangsung merata.',
-        ],
-      },
-      {
-        heading: 'Perbandingan Cacat Umum Vacuum Forming (Teori Umum)',
-        paragraphs: [
-          'Berikut enam potensi cacat yang lazim dipelajari dalam teori proses vacuum forming:',
-        ],
-        comparisonTable: {
-          headers: ['Jenis Cacat', 'Ciri Visual', 'Kemungkinan Penyebab Umum'],
-          rows: [
-            ['Uneven thickness (ketebalan tidak merata)', 'Sudut/dasar terlalu tipis, area lain tebal', 'Distribusi panas tidak seragam atau desain tarikan terlalu dalam'],
-            ['Wrinkles (kerutan)', 'Lipatan plastik terutama dekat sudut atau tepi', 'Lembaran terlalu panas/melorot atau penjepitan kurang merata'],
-            ['Incomplete forming (bentuk kurang tajam)', 'Sudut tumpul, kontur detail tidak tercetak penuh', 'Pemanasan kurang atau hisapan vakum/ventilasi terhambat'],
-            ['Surface marks (bekas permukaan)', 'Bintik, garis, atau tekstur tidak halus', 'Debu/kotoran pada mold atau kontaminasi pada lembaran'],
-            ['Cracks (retak)', 'Retakan halus di sudut atau tepi lubang', 'Pendinginan terlalu mendadak, tekanan berlebih saat demold, atau suhu terlalu rendah'],
-            ['Dimensional deviation', 'Ukuran luar atau posisi rel rak bergeser', 'Penyusutan termal tidak seragam atau fixture kurang presisi'],
-          ],
-        },
-      },
-    ],
-    workflow: [
-      {
-        step: '1',
-        title: 'Clamping',
-        input: 'Lembaran plastik datar',
-        process: 'Menjepit seluruh tepi lembaran agar kedap udara dan tidak meleset',
-        output: 'Lembaran terkunci di rangka',
-      },
-      {
-        step: '2',
-        title: 'Heating',
-        input: 'Lembaran terjepit',
-        process: 'Heater memanaskan lembaran secara merata hingga mencapai kondisi lentur',
-        output: 'Lembaran plastis siap dibentuk',
-      },
-      {
-        step: '3',
-        title: 'Vacuum Draw (Forming)',
-        input: 'Lembaran lunak di atas mold',
-        process: 'Mold bertemu lembaran dan sistem vakum mengisap udara keluar',
-        output: 'Plastik menempel rapat ke kontur mold',
-      },
-      {
-        step: '4',
-        title: 'Cooling',
-        input: 'Plastik menempel pada mold',
-        process: 'Pendinginan sampai plastik kembali kaku dan stabil',
-        output: 'Bentuk 3D terkunci',
-      },
-      {
-        step: '5',
-        title: 'Demolding & Trimming',
-        input: 'Part kaku pada mold',
-        process: 'Pelepasan dari mold (kadang dibantu hembusan udara ringan), lalu pemangkasan tepi',
-        output: 'Komponen inner liner/inner door siap inspeksi',
-      },
-    ],
-    machines: [
-      {
-        name: 'Heating System (Elemen Pemanas)',
-        function: 'Melunakkan lembaran plastik secara terkendali dan merata di seluruh luas permukaan.',
-        principle: 'Radiasi panas dari zona pemanas yang dapat diatur merata sesuai kebutuhan geometri.',
-        components: ['Panel heater terbagi dalam zona', 'Pelindung panas', 'Sensor pemantau suhu'],
-        inputOutput: 'Input: lembaran dingin → Output: lembaran lunak siap forming.',
-        considerations: 'Pemanas yang menurun kinerjanya di satu zona dapat langsung menyebabkan ketebalan tidak merata.',
-      },
-      {
-        name: 'Vacuum System & Mold Assembly',
-        function: 'Mengeluarkan udara dari rongga mold dan membentuk kontur presisi produk.',
-        principle: 'Pompa vakum + tangki penampung menghasilkan tarikan cepat melalui lubang ventilasi kecil di mold.',
-        components: ['Pompa vakum', 'Katup/valve', 'Saluran & lubang ventilasi mold', 'Sistem pendingin mold'],
-        inputOutput: 'Input: udara terjebak + sheet lunak → Output: kontur cetak presisi.',
-        considerations: 'Lubang ventilasi kecil dapat tersumbat kotoran sehingga mengurangi ketajaman hasil cetak.',
-      },
-    ],
-    panasonicContext: {
-      generalNote:
-        'Seluruh mekanisme teknis, diagram interaktif, dan daftar cacat pada lesson ini berasal dari teori manufaktur umum proses vacuum forming untuk industri plastik dan peralatan rumah tangga.',
-      limitationNote:
-        'Pengaturan suhu aktual, tekanan vakum, waktu pemanasan, desain mold, serta merek mesin vacuum forming di PT Panasonic Manufacturing Indonesia tidak tersedia secara publik dan sengaja tidak dicantumkan.',
-    },
-    defects: [
-      {
-        name: 'Uneven Thickness (Ketebalan Tidak Merata)',
-        appearance: 'Dinding sudut terasa jauh lebih tipis atau bahkan hampir tembus saat diperiksa.',
-        causes: 'Panas zona heater tidak merata, posisi sheet melorot tidak seimbang, atau rasio tarikan terlalu tinggi.',
-        impact: 'Dinding tipis berisiko retak saat foaming atau pemakaian, terutama saat menahan beban rak.',
-        inspection: 'Pengukuran ketebalan pada titik-titik sampel menggunakan alat ukur ketebalan yang sesuai.',
-        prevention: 'Pemeriksaan konsistensi elemen pemanas dan pemantauan tren pengukuran berkala oleh tim berwenang.',
-        sourceLabel: 'General Manufacturing Theory',
-      },
-      {
-        name: 'Incomplete Forming (Pembentukan Tidak Sempurna)',
-        appearance: 'Sudut cetakan terlihat membulat/dangkal dan detail lekukan kurang tegas.',
-        causes: 'Waktu/energi pemanasan kurang, kebocoran pada rangka jepit, atau lubang ventilasi mold tersumbat.',
-        impact: 'Komponen tidak pas saat dirakit dengan mullion atau kabinet luar.',
-        inspection: 'Pemeriksaan visual dan pengecekan kecocokan ukuran (gauge/jig check).',
-        prevention: 'Inspeksi kerapatan clamping, pembersihan lubang ventilasi, dan pencatatan kondisi mesin.',
-        sourceLabel: 'General Manufacturing Theory',
-      },
-    ],
-    causeEffectAnalysis: [
-      {
-        condition: 'Panas pada salah satu zona heater tidak merata atau menurun kinerjanya',
-        effect: 'Bagian yang lebih panas meregang berlebihan sehingga dinding sudut menipis ekstrem dan rentan retak saat foaming atau menahan beban rak.',
-        detection: 'Pengukuran ketebalan titik sampel (thickness gauge) atau pemeriksaan visual warna/kelenturan sudut.',
-        peAnalysis: 'Petakan titik penipisan pada peta part per shift dan sampaikan ke maintenance untuk pengecekan zona heater terkait.',
-      },
-      {
-        condition: 'Lubang ventilasi mold tersumbat atau rangka clamping bocor ringan',
-        effect: 'Udara terjebak di sudut sehingga vakum tidak mampu menekan plastik penuh → sudut tumpul (incomplete forming).',
-        detection: 'Pemeriksaan visual ketajaman sudut dan uji kecocokan jig/gauge.',
-        peAnalysis: 'Bandingkan apakah cacat hanya terjadi pada satu mold/rongga tertentu lalu jadwal pembersihan ventilasi diperketat bersama tim teknis.',
-      },
-    ],
-    productionEngineering: {
-      summary:
-        'Vacuum forming adalah contoh klasik proses di mana stabilitas parameter (suhu, vakum, waktu siklus) sangat memengaruhi kualitas. Di sini Production Engineer bekerja dengan pendekatan berbasis data.',
-      coreQuestions: {
-        howItWorks: 'Lembaran plastik dijepit, dipanaskan hingga lentur, lalu tekanan udara atmosfer mendorongnya menempel ke mold saat udara di bawahnya diisap oleh sistem vakum, diikuti pendinginan dan trimming.',
-        potentialIssues: 'Uneven thickness (penipisan sudut), kerutan, incomplete forming, bekas permukaan, retak, dan penyimpangan dimensi.',
-        howPeEvaluates: 'Mencatat hasil ukur ketebalan sampel dari waktu ke waktu, mengelompokkan cacat berdasarkan lokasi pada part, serta memantau kestabilan waktu siklus & kondisi mold/heater bersama tim maintenance.',
-      },
-      pillars: [
-        { label: 'Process Consistency', insight: 'Memantau apakah kualitas cetakan konsisten antara awal shift, tengah shift, dan akhir shift.' },
-        { label: 'Cycle Time Stability', insight: 'Waktu pemanasan dan pendinginan mendominasi durasi satu siklus mesin.' },
-        { label: 'Preventive Maintenance', insight: 'Menjaga kebersihan lubang mold dan fungsi pompa vakum mencegah penurunan bertahap.' },
-      ],
-      scenario: {
-        title: 'Skenario Hipotetis: Ketebalan Inner Liner Tidak Merata',
-        situation: 'Pada pemeriksaan sampel, beberapa inner liner menunjukkan dinding sudut yang lebih tipis dari batas acuan.',
-        steps: [
-          'Identifikasi cacat dan catat lokasi spesifik penipisan pada diagram part.',
-          'Pahami urutan proses serta periksa apakah perubahan terjadi pada batch material atau pergantian shift.',
-          'Kumpulkan data produksi relevan (jumlah reject, waktu kejadian, hasil ukur sampel).',
-          'Diskusikan temuan dengan operator dan teknisi berwenang — jangan mengubah setelan mesin sendiri.',
-          'Dukung investigasi penyebab (misalnya cek kondisi zona heater atau kerapatan jepit bersama maintenance).',
-          'Pantau hasil pengukuran pada batch berikutnya setelah tindakan perbaikan disetujui.',
-        ],
-      },
-    },
-    takeaways: [
-      'Pada vacuum forming, tekanan udara luar mendorong lembaran plastik lunak menempel ke mold setelah udara di bawahnya diisap.',
-      'Lima tahap siklus utamanya: Clamping → Heating → Vacuum Draw → Cooling → Demold & Trim.',
-      'Uneven thickness, wrinkles, incomplete forming, surface marks, cracks, dan penyimpangan dimensi adalah cacat umum yang perlu dipahami.',
-      'Arsitektur visual interaktif pada pelajaran ini disiapkan untuk dapat diperluas menjadi simulasi parameter pada tahap berikutnya.',
-    ],
-    knowledgePreview: [
-      {
-        kind: 'Diagnosis',
-        question: 'Sebuah inner liner menunjukkan sudut kanan bawah selalu tumpul sementara sudut lain tajam. Data apa yang lebih dulu Anda periksa sebelum menyimpulkan suhu heater bermasalah?',
-        hint: 'Perhatikan sifat lokalnya (satu sudut saja): kemungkinan penyumbatan lubang ventilasi lokal atau kebocoran clamping di sisi tersebut.',
-      },
-      {
-        kind: 'Sebab–Akibat',
-        question: 'Mengapa penipisan berlebih pada sudut inner liner bisa menjadi masalah besar baru di Tahap 3 (Urethane Foaming)?',
-        hint: 'Pikirkan tekanan mekanis ketika busa PU mengembang di balik dinding plastik tipis tersebut.',
-      },
-    ],
-  },
-  {
     lessonId: 'm01-l05',
     sourceLabels: ['PMI Documentation', 'General Manufacturing Theory'],
     sourceIds: ['ref-pmi-gunadarma', 'ref-general-theory'],
-    diagramKey: 'liner-assembly',
-    diagramCaption:
-      'Alur perakitan komponen pendukung pada inner liner sebelum diintegrasikan ke struktur kabinet luar.',
+    diagramKey: 'door-assembly',
+    diagramCaption: 'Eksplorasi Exploded View 3D realistis 6 lapisan pintu, stasiun jig foaming & pemasangan gasket, lalu klik pin komponen untuk melihat fungsinya.',
+    visualGallery: [
+      {
+        key: 'door-assembly',
+        label: 'Visual 3D Pintu & Stasiun Rakit',
+        caption: '6 komponen penyusun pintu kulkas (3D Studio Exploded) + stasiun Jig Foaming & pemasangan gasket magnet.',
+      },
+    ],
+    tldr: [
+      'Pintu dibuat di jalur paralel dengan prinsip mirip kabinet: panel logam depan + inner door plastik + penutup atas/bawah (door cap) + busa PU.',
+      'Karet magnet di sekeliling pintu (door gasket) adalah penjaga utama agar udara hangat dan lembap tidak masuk.',
+      'Kesejajaran engsel sangat menentukan estetika sekaligus kerapatan tutup pintu.',
+    ],
+    analogy: {
+      title: 'Pintu Mobil yang Harus "Klek" Rapat',
+      text: 'Pintu kulkas persis seperti pintu mobil: permukaannya harus mulus (bagian paling sering dilihat mata), isinya kedap suara/panas, dan karet kelilingnya wajib menutup rata tanpa celah sedikit pun.',
+    },
     objectives: [
-      'Menjelaskan tujuan tahap Inner Liner Assembly sebagai jembatan antara lini plastik dan lini kabinet.',
-      'Mengenali peran komponen pendukung seperti mullion, bracket, pengikat, dan tape/seal.',
-      'Memahami pentingnya posisi, alignment, dan inspeksi sebelum liner masuk ke proses foaming.',
+      'Mengenali lapisan pembentuk pintu kulkas dari luar ke dalam.',
+      'Memahami peran door cap, insulasi pintu, dan gasket magnet.',
+      'Mengetahui cacat paling umum pada pintu: goresan permukaan, gasket celah, dan pintu miring.',
     ],
     introduction: [
-      'Inner liner yang baru keluar dari proses trimming belum langsung siap masuk ke kabinet luar. Pada tahap kedua dokumentasi historis PMI (Inner Liner Assembly), liner dipasangi berbagai bagian pendukung agar kokoh, rapi, dan siap menahan tekanan busa insulasi di tahap berikutnya.',
-      'Mengapa tahap ini dipisah menjadi sub-assembly? Karena pemasangan komponen lebih mudah, cepat, dan aman dilakukan saat bagian dalam maupun bagian belakang liner masih terbuka lebar sebelum tertutup kabinet logam.',
+      'Pintu adalah "wajah" kulkas yang dilihat dan dibuka-tutup konsumen puluhan kali setiap hari. Selain harus tampil mulus tanpa penyok, pintu juga tidak boleh menyisakan celah sekecil kertas pun saat tertutup.',
     ],
     glossary: [
       {
-        term: 'Mullion (pembatas / penyekat depan)',
-        idMeaning: 'Bagian struktur pembatas antara kompartemen (misalnya pembatas freezer dan ruang pendingin) yang ikut menjaga kekakuan bodi.',
-        example: 'Pada kulkas dua pintu, mullion membantu memberi dudukan yang rata bagi kedua gasket pintu.',
+        term: 'Door Cap',
+        idMeaning: 'Tutup plastik di ujung atas dan bawah pintu untuk mengunci panel logam dan menampung lubang engsel.',
+        example: 'Menjaga cairan busa PU tidak keluar saat proses foaming pintu.',
       },
       {
-        term: 'Alignment (kesejajaran)',
-        idMeaning: 'Ketepatan posisi antar komponen terhadap garis acuan sehingga tidak miring atau bergeser.',
-        example: 'Bracket yang miring akan membuat posisi rak miring ketika kulkas sudah selesai dirakit.',
+        term: 'Door Gasket',
+        idMeaning: 'Karet fleksibel berisi strip magnet tipis yang menempel ke bodi logam kabinet.',
+        example: 'Dicek dengan menyelipkan kertas tipis — kertas tidak boleh mudah lolos saat pintu ditutup.',
       },
       {
-        term: 'Fastening (pengencangan / penyambungan)',
-        idMeaning: 'Metode menyatukan dua bagian seperti sekrup, klip, tape perekat, atau pengait mekanis.',
-        example: 'Tape penutup celah membantu mencegah busa PU merembes keluar saat proses injeksi.',
+        term: 'Door Alignment',
+        idMeaning: 'Kesejajaran tinggi dan kemiringan pintu terhadap kabinet (dan antar pintu atas-bawah).',
+        example: 'Pintu miring 3 mm saja langsung terlihat oleh pembeli di toko.',
       },
     ],
     technicalExplanation: [
       {
-        heading: 'Mengapa Inspeksi Sebelum Masuk Kabinet Sangat Mahal Nilainya?',
+        heading: 'Urutan Lapisan Pintu & Tes Kerapatan',
         paragraphs: [
-          'Setelah inner liner digabung dengan outer cabinet dan diisi busa polyurethane, bagian belakang liner akan terkunci permanen di dalam dinding. Artinya, bila ada bracket yang terlewat, kabel tertukar, atau celah yang belum tertutup, perbaikannya sangat sulit dan sering menyebabkan kerugian unit (rework besar atau scrap).',
-          'Oleh karena itu, konsep "Build Quality at the Source" (bangun kualitas sejak proses berlangsung) sangat penting di sub-assembly liner.',
-        ],
-      },
-      {
-        heading: 'Aktivitas Utama di Tahap Inner Liner Assembly',
-        paragraphs: [
-          'Berdasarkan teori umum perakitan sub-komponen kulkas:',
-        ],
-        bullets: [
-          'Penempatan dan pengepasan mullion serta penguat struktur tepi.',
-          'Pemasangan bracket, dudukan komponen, atau saluran udara (sesuai rancangan model).',
-          'Pemasangan perekat/seal atau tape penutup celah di titik rawan rembesan busa.',
-          'Pengecekan kelengkapan komponen dan kerapian sebelum ditransfer ke tahap Cabinet Forming & Assembly.',
+          'Setelah panel logam depan dibentuk di jalur sheet metal, door cap atas-bawah dan inner door plastik dipasang, lalu rongga pintu diisi busa PU di dalam jig khusus pintu agar permukaannya tetap datar sempurna.',
+          'Tahap terakhir di jalur pintu adalah memasang karet gasket magnet dan gagang (handle). Karena permukaan pintu sudah dicat/dilapisi pelindung, penanganan di jalur ini menuntut kehati-hatian ekstra agar tidak tergores.',
         ],
       },
     ],
     workflow: [
       {
         step: '1',
-        title: 'Penerimaan Liner',
-        input: 'Inner liner hasil Tahap 1',
-        process: 'Pengecekan singkat agar part retak atau salah model tidak masuk perakitan',
-        output: 'Liner terverifikasi di meja/fixture assembly',
+        title: 'Rakit Panel Depan + Door Cap + Inner Door',
+        input: 'Panel logam pintu, inner door, door cap',
+        process: 'Gabungkan seluruh rangka pintu dan cek kelurusan sudut.',
+        output: 'Rangka pintu siap isi insulasi.',
       },
       {
         step: '2',
-        title: 'Pemasangan Komponen Pendukung',
-        input: 'Liner, mullion, bracket, klip, tape/seal',
-        process: 'Positioning, alignment, dan fastening sesuai urutan kerja',
-        output: 'Inner liner sub-assembly lengkap',
+        title: 'Injeksi Busa PU Pintu',
+        input: 'Rangka pintu + bahan PU',
+        process: 'Isi insulasi di dalam jig datar supaya pintu kaku dan tidak melengkung.',
+        output: 'Pintu berinsulasi.',
       },
       {
         step: '3',
-        title: 'Inspeksi Pra-Kabinet',
-        input: 'Sub-assembly selesai',
-        process: 'Verifikasi kelengkapan titik pengikat, penutupan celah, dan kondisi visual',
-        output: 'Liner siap dikirim ke Tahap 3 (Cabinet Forming & Assembly)',
+        title: 'Pasang Gasket, Handle & Inspeksi',
+        input: 'Pintu berinsulasi, gasket magnet, handle',
+        process: 'Pasang karet perapat ke alur dengan rata lalu cek tampilan permukaan.',
+        output: 'Pintu siap kirim ke Final Assembly.',
       },
     ],
     machines: [
       {
-        name: 'Fixture / Assembly Jig & Fastening Tools',
-        function: 'Menahan inner liner agar stabil dan membantu operator memasang komponen pada posisi yang tepat.',
-        principle: 'Dudukan mekanis sesuai bentuk liner dikombinasikan dengan alat pengencang manual atau bertenaga ringan.',
-        components: ['Rangka penyangga ergonomis', 'Pin/pembatas posisi', 'Alat pengencang sekrup/klip'],
-        inputOutput: 'Input: inner liner + komponen pendukung → Output: liner sub-assembly siap integrasi.',
-        considerations: 'Ergonomi tinggi meja dan ketersediaan komponen di dekat jangkauan mengurangi waktu gerak dan kelelahan.',
+        name: 'Jig Foaming Pintu & Alat Bantu Pasang Gasket',
+        function: 'Menjaga panel pintu tetap datar selama foaming dan membantu menekan gasket rata ke alur.',
+        principle: 'Permukaan pelat jig datar menahan ekspansi busa agar wajah pintu bebas gelombang.',
+        components: ['Pelat jig datar', 'Klem pengunci cepat', 'Roller penekan gasket'],
+        inputOutput: 'Komponen pintu → Pintu utuh siap pasang.',
+        considerations: 'Kotoran kecil di pelat jig bisa membekas jadi penyok kecil (dent) di wajah pintu.',
       },
     ],
     panasonicContext: {
-      pmiNote:
-        'Tahap Inner Liner Assembly tercatat secara eksplisit sebagai tahap besar kedua pada penelitian historis Hedi Nata (2018/2019) tentang perencanaan produksi di PT Panasonic Manufacturing Indonesia.',
-      generalNote:
-        'Penjelasan mengenai fungsi mullion, teknik penyegelan celah pra-foaming, serta prinsipBuild Quality at the Source merupakan teori perakitan manufaktur umum.',
-      limitationNote:
-        'Detail komponen per model, merek perkakas, dan urutan stasiun spesifik di PMI tidak tersedia di sumber publik.',
+      pmiNote: 'Door Manufacturing and Assembly merupakan Tahap 4 pada dokumentasi historis PMI (2018/2019).',
+      generalNote: 'Struktur lapisan pintu, fungsi gasket magnet, dan pemeriksaan kerapatan merujuk pada teori umum manufaktur kulkas.',
     },
     defects: [
       {
-        name: 'Komponen Pendukung Terlewat atau Salah Pasang',
-        appearance: 'Lubang baut kosong, bracket terbalik, atau tipe komponen tidak sesuai model.',
-        causes: 'Tata letak baki komponen mirip, gangguan fokus, atau perubahan model tanpa verifikasi visual.',
-        impact: 'Hambatan saat perakitan akhir atau produk tidak memenuhi fungsi rak/penyekat.',
-        inspection: 'Checklist visual sederhana atau verifikasi kelengkapan sebelum unit meninggalkan stasiun.',
-        prevention: 'Pemisahan wadah komponen yang jelas, instruksi kerja visual, dan konsep poka-yoke sederhana.',
+        name: 'Celah Gasket (Air Leak)',
+        appearance: 'Karet tidak menempel rapat di salah satu sudut saat pintu ditutup.',
+        causes: 'Pintu sedikit melengkung saat foaming, gasket terpelintir saat dipasang, atau engsel miring.',
+        impact: 'Udara lembap masuk, muncul bunga es/embun, dan konsumsi listrik meningkat.',
+        inspection: 'Uji celah dengan strip kertas tipis atau lampu senter dari dalam di ruang inspeksi.',
+        prevention: 'Pastikan jig foaming pintu rata dan latih pemasangan sudut gasket tanpa ditarik terlalu kencang.',
         sourceLabel: 'General Manufacturing Theory',
-      },
-      {
-        name: 'Penutupan Celah (Sealing) Kurang Rapat',
-        appearance: 'Tape terlipat, lepas, atau tidak menutupi sambungan penuh.',
-        causes: 'Permukaan plastik kotor/lembap atau tekanan penempelan kurang.',
-        impact: 'Potensi busa PU merembes ke sisi dalam saat proses foaming.',
-        inspection: 'Pemeriksaan visual dan rabaan di titik sambungan rawan.',
-        prevention: 'Kebersihan permukaan sebelum penempelan dan standar titik seal yang mudah diikuti.',
-        sourceLabel: 'General Manufacturing Theory',
-      },
-    ],
-    causeEffectAnalysis: [
-      {
-        condition: 'Tape atau seal penutup celah pada sambungan belakang kurang rapat',
-        effect: 'Saat proses foaming berlangsung, busa cair merembes keluar ke sisi dalam ruang kulkas sehingga butuh pembersihan atau reject.',
-        detection: 'Rembesan busa mengeras terlihat pasca-demold pada garis sambungan inner liner.',
-        peAnalysis: 'Telusuri titik rembesan ke instruksi kerja penutupan celah, cek kebersihan permukaan plastik sebelum penempelan.',
-      },
-      {
-        condition: 'Pemasangan mullion atau bracket miring akibat kelonggaran pin fixture',
-        effect: 'Posisi rak atau pembatas miring dan celah gasket pintu menjadi tidak rata di Final Assembly.',
-        detection: 'Cek visual & kecocokan terhadap acuan posisi pada stasiun perakitan akhir.',
-        peAnalysis: 'Audit kondisi fixture perakitan secara berkala dan perkuat titik cek sederhana sebelum liner dilepas ke tahap kabinet.',
       },
     ],
     productionEngineering: {
-      summary:
-        'Pada sub-assembly manual maupun semi-otomatis, ergonomi, tata letak komponen (line-side layout), dan pencegahan salah pasang memberi dampak besar terhadap kecepatan dan mutu.',
-      coreQuestions: {
-        howItWorks: 'Inner liner hasil Tahap 1 ditempatkan di fixture lalu dilengkapi mullion, bracket, pengikat, dan tape/seal penutup celah sebelum dikirim ke perakitan kabinet.',
-        potentialIssues: 'Komponen terlewat atau salah tipe, pemasangan miring, dan penutupan celah pra-foaming yang tidak rapat.',
-        howPeEvaluates: 'Mengukur first-pass yield sebelum foaming, mengamati gerak kerja/ergonomi stasiun, dan merancang pencegahan salah pasang (poka-yoke) berbasis temuan cacat.',
-      },
+      summary: 'Di jalur pintu, fokus PE adalah menjaga kesesuaian pasokan dengan jalur kabinet dan menekan cacat gores kosmetik.',
       pillars: [
-        { label: 'Ergonomics & Motion', insight: 'Menempatkan alat dan komponen dalam jangkauan nyaman memangkas pemborosan gerak.' },
-        { label: 'Poka-Yoke Concept', insight: 'Mendesain dudukan atau penanda visual agar salah pasang sulit terjadi.' },
-        { label: 'First-Pass Yield', insight: 'Menangkap cacat sebelum masuk kabinet menghindari kerugian besar pasca-foaming.' },
+        { label: 'Proteksi Permukaan', insight: 'Goresan kecil di pintu langsung ditolak QC meski mesin dingin sempurna.' },
       ],
       scenario: {
-        title: 'Skenario Hipotetis: Rembesan Busa Muncul di Sudut Liner',
-        situation: 'Tim di area pasca-foaming sesekali menemukan sisa busa keluar di sambungan dalam.',
+        title: 'Kasus Lapangan: Banyak Pintu Ditolak Karena Penyok Halus',
+        situation: 'QC menemukan penyok titik kecil di posisi yang selalu sama pada 12 pintu berturut-turut.',
         steps: [
-          'Kumpulkan foto dan lokasi titik rembesan bersama tim QC.',
-          'Telusuri balik ke tahap Inner Liner Assembly untuk memeriksa area penutupan celah.',
-          'Amati metode kerja dan kebersihan permukaan bersama supervisor lini.',
-          'Usulkan penanda visual atau perbaikan urutan kerja agar penutupan celah konsisten.',
+          'Karena lokasinya identik di semua unit, curigai benda asing atau bekas busa keras menempel di permukaan jig foaming pintu.',
+          'Laporkan ke leader untuk memeriksa dan membersihkan permukaan jig nomor tersebut.',
+          'Tambahkan cek kebersihan jig ke checklist awal shift.',
         ],
       },
     },
     takeaways: [
-      'Inner Liner Assembly (Tahap 2 historis PMI) memasang komponen pendukung sebelum liner tertutup kabinet.',
-      'Kualitas alignment dan sealing di tahap ini krusial karena sisi belakang liner akan terkunci busa permanen.',
-      'Ergonomi dan pencegahan salah pasang (poka-yoke) menjadi fokus utama Production Engineering di sub-assembly.',
-    ],
-    knowledgePreview: [
-      {
-        kind: 'Sebab–Akibat',
-        question: 'Rembesan busa PU muncul berulang kali tepat di sambungan kanan belakang liner. Tahap hulu mana yang perlu diperiksa sebelum menyalahkan mesin foaming?',
-        hint: 'Ingat fungsi tape/seal pra-foaming yang dipasang ketika sisi belakang liner masih terbuka.',
-      },
-      {
-        kind: 'Skenario PE',
-        question: 'Dua model kulkas memakai bracket yang hampir identik dan sering tertukar di meja assembly. Perbaikan berbiaya rendah apa yang bisa diusulkan?',
-        hint: 'Gunakan konsep poka-yoke visual seperti pemisahan warna wadah, kode jelas, atau pengurutan kit per model.',
-      },
-    ],
-  },
-  {
-    lessonId: 'm01-l06',
-    sourceLabels: ['PMI Documentation', 'General Manufacturing Theory'],
-    sourceIds: ['ref-pmi-gunadarma', 'ref-general-theory'],
-    diagramKey: 'sheet-metal',
-    diagramCaption:
-      'Perbandingan tiga operasi dasar pemrosesan sheet metal: Cutting/Shearing, Piercing/Punching, dan Bending/Pressing (Teori Manufaktur Umum).',
-    objectives: [
-      'Menjelaskan konsep dasar pemrosesan lembaran logam (sheet metal) dalam pembuatan kabinet dan pintu kulkas.',
-      'Membedakan fungsi cutting, notching, piercing, rolling, bending, dan pressing.',
-      'Memahami pentingnya inspeksi dimensi dan penanganan permukaan logam berlapis cat/finishing.',
-    ],
-    introduction: [
-      'Jika inner liner adalah "dinding dalam" berbahan plastik, maka rangka luar yang kuat, kokoh, dan rapi pada kulkas dibuat dari lembaran logam tipis atau sheet metal. Lembaran datar inilah yang dipotong, dilubangi, ditekuk, dan dibentuk sehingga menjadi panel kabinet maupun panel pintu.',
-      'Pada pelajaran ini, kita membahas proses dasar sheet metal processing dari teori manufaktur umum beserta kaitannya dengan pembentukan kabinet dan pintu dalam alur historis PMI.',
-    ],
-    glossary: [
-      {
-        term: 'Sheet Metal (lembaran logam)',
-        idMeaning: 'Logam datar tipis yang dapat dipotong dan ditekuk tanpa retak untuk membentuk struktur bodi atau panel.',
-        example: 'Panel samping kabinet dan panel luar pintu kulkas umumnya berawal dari lembaran baja tipis.',
-      },
-      {
-        term: 'Notching & Piercing',
-        idMeaning: 'Notching adalah pemotongan takik di tepi lembaran; piercing adalah pembuatan lubang di dalam area lembaran.',
-        example: 'Lubang untuk baut engsel atau jalur pipa dibuat melalui operasi piercing.',
-      },
-      {
-        term: 'Flange (flensa / tekukan tepi)',
-        idMeaning: 'Lipatan sempit di tepi panel logam yang berfungsi menambah kekakuan sekaligus menjadi area sambungan.',
-        example: 'Flensa pada tepi kabinet menjadi tempat mengaitkan panel belakang atau inner liner.',
-      },
-    ],
-    technicalExplanation: [
-      {
-        heading: 'Enam Operasi Utama dari Lembaran Datar ke Panel Kulkas',
-        paragraphs: [
-          'Berbeda dengan plastik yang dicairkan atau dilunakkan, pembentukan sheet metal kulkas dilakukan dalam kondisi dingin menggunakan gaya mekanis dari mesin potong, punch, roll, atau press.',
-        ],
-        comparisonTable: {
-          headers: ['Operasi', 'Cara Kerja Singkat', 'Contoh Hasil pada Panel Kulkas'],
-          rows: [
-            ['Cutting / Shearing', 'Memotong lurus lembaran menjadi ukuran blank', 'Lembaran ukuran dinding kabinet atau pintu'],
-            ['Notching', 'Membuang bagian kecil berbentuk takik di tepi/sudut', 'Sudut bebas tabrakan saat panel ditekuk'],
-            ['Piercing / Punching', 'Melubangi area tengah lembaran memakai punch & die', 'Lubang sekrup, engsel, atau akses kabel'],
-            ['Rolling', 'Melewatkan lembaran lewat rol untuk membentuk lengkungan halus', 'Lengkungan tepi depan/permukaan tertentu'],
-            ['Bending', 'Menekuk lembaran membentuk sudut tertentu (mis. 90°)', 'Dinding samping U-shape atau lipatan flensa'],
-            ['Pressing / Stamping', 'Menekan lembaran di antara cetakan atas & bawah', 'Kontur panel pintu atau emboss penguat'],
-          ],
-        },
-      },
-      {
-        heading: 'Pentingnya Inspeksi Dimensi & Springback',
-        paragraphs: [
-          'Logam memiliki sifat elastis ringan sehingga setelah ditekuk ia cenderung sedikit "membalik" (dikenal sebagai springback). Selain itu, banyak panel kulkas sudah memiliki lapisan pelindung atau finishing permukaan sehingga goresan sekecil apa pun akan menurunkan tampilan akhir.',
-        ],
-      },
-    ],
-    workflow: [
-      {
-        step: '1',
-        title: 'Persiapan Material Logam',
-        input: 'Sheet / coil logam datar',
-        process: 'Pemeriksaan permukaan, pelindung film (bila ada), dan pemotongan awal',
-        output: 'Blank ukuran standar',
-      },
-      {
-        step: '2',
-        title: 'Notching & Piercing',
-        input: 'Blank logam',
-        process: 'Pembuatan takik sudut dan lubang posisi perakitan',
-        output: 'Panel datar berlubang presisi',
-      },
-      {
-        step: '3',
-        title: 'Rolling / Bending / Pressing',
-        input: 'Panel berlubang',
-        process: 'Pembentukan sudut tekuk, flensa, dan profil 3D',
-        output: 'Komponen kabinet luar atau panel pintu siap rakit',
-      },
-      {
-        step: '4',
-        title: 'Dimensional & Surface Inspection',
-        input: 'Panel hasil bentuk',
-        process: 'Pemeriksaan ukuran, kesikuan sudut, burr tepi, dan kondisi permukaan',
-        output: 'Komponen siap ke Tahap 3 (Cabinet) atau Tahap 4 (Door)',
-      },
-    ],
-    machines: [
-      {
-        name: 'Mesin Shearing / Cutting & Punching',
-        function: 'Memotong ukuran dasar dan membuat lubang maupun takik pada sheet metal.',
-        principle: 'Aksi geser cepat antara pisau/punch atas dan die bawah.',
-        components: ['Pisau/punch & die', 'Pengatur batas posisi (backgauge)', 'Pengaman area potong'],
-        inputOutput: 'Input: sheet datar → Output: blank berlubang.',
-        considerations: 'Celah pisau (clearance) memengaruhi kerapian tepi potong dan munculnya burr.',
-      },
-      {
-        name: 'Mesin Press / Bending (Press Brake / Forming)',
-        function: 'Menekuk dan mencetak profil panel kabinet atau pintu.',
-        principle: 'Gaya tekan mekanis/hidraulis membentuk deformasi plastis mengikuti sudut dies.',
-        components: ['Ram/slider', 'Upper & lower die', 'Sistem keselamatan dua tangan / light curtain (umum)'],
-        inputOutput: 'Input: blank berlubang → Output: panel 3D bersudut presisi.',
-        considerations: 'Peralatan press memiliki risiko keselamatan tinggi — hanya boleh dioperasikan personel terlatih dan berwenang.',
-      },
-    ],
-    panasonicContext: {
-      pmiNote:
-        'Dalam dokumentasi historis PMI (Hedi Nata, 2018/2019), pemrosesan panel logam mendasari tahap Cabinet Forming & Assembly serta Door Manufacturing & Assembly.',
-      generalNote:
-        'Istilah teknis cutting, notching, piercing, rolling, bending, dan pressing beserta penjelasan springback disajikan berdasarkan teori manufaktur lembaran logam umum.',
-      limitationNote:
-        'Spesifikasi ketebalan baja, tonase mesin press, maupun nama/merek mesin di PMI tidak tersedia secara publik dan tidak diasumsikan.',
-    },
-    defects: [
-      {
-        name: 'Burr (Tepi Logam Tajam/Berlebih)',
-        appearance: 'Sisa serpihan tipis dan tajam di pinggir hasil potong atau lubang.',
-        causes: 'Pisau/punch mulai tumpul atau celah (clearance) antar die tidak tepat.',
-        impact: 'Risiko keselamatan luka gores bagi operator serta mengganggu kerapatan sambungan panel.',
-        inspection: 'Pemeriksaan visual dan alat cek khusus (jangan meraba langsung dengan tangan kosong).',
-        prevention: 'Perawatan/pengasahan die terjadwal dan pemantauan umur pakai tooling.',
-        sourceLabel: 'General Manufacturing Theory',
-      },
-      {
-        name: 'Penyimpangan Sudut Tekuk / Springback',
-        appearance: 'Sudut dinding kabinet tidak siku penuh sehingga celah sambungan melebar.',
-        causes: 'Variasi sifat material, keausan die, atau penyetelan langkah tekan berubah.',
-        impact: 'Kabinet sulit dirakit rapi dengan inner liner dan berpotensi memengaruhi cetakan foaming.',
-        inspection: 'Pengukuran sudut dan kesikuan menggunakan fixture/gauge.',
-        prevention: 'Verifikasi sampel awal (first-piece check) setiap pergantian batch atau setelan oleh tim berwenang.',
-        sourceLabel: 'General Manufacturing Theory',
-      },
-    ],
-    causeEffectAnalysis: [
-      {
-        condition: 'Pisau shearing/punch mulai tumpul atau celah die (clearance) tidak tepat',
-        effect: 'Muncul burr tajam pada tepi logam → risiko luka kerja operator sekaligus menghambat kerapatan sambungan panel.',
-        detection: 'Pemeriksaan visual dan alat cek khusus oleh QC (bukan dengan jari telanjang).',
-        peAnalysis: 'Lacak jumlah pukulan/umur pakai die dan jadwalkan pengasahan ulang (preventive tooling maintenance).',
-      },
-      {
-        condition: 'Efek elastis balik logam (springback) atau penyetelan langkah press bergeser',
-        effect: 'Sudut dinding tidak siku penuh sehingga bukaan kabinet melebar dan sulit masuk jig foaming.',
-        detection: 'First-piece check dan pengukuran kesikuan panel dengan gauge.',
-        peAnalysis: 'Bandingkan data ukur awal batch vs akhir batch serta diskusikan dengan teknisi tooling terkait kondisi die.',
-      },
-    ],
-    productionEngineering: {
-      summary:
-        'Lini sheet metal identik dengan tiga hal: keselamatan kerja mesin press, presisi dimensi dies, dan waktu pergantian cetakan (changeover) antar model.',
-      coreQuestions: {
-        howItWorks: 'Lembaran logam datar diproses secara dingin melalui cutting, notching, piercing, rolling, bending, dan pressing untuk membentuk panel kabinet dan pintu.',
-        potentialIssues: 'Burr tajam, penyimpangan sudut tekuk (springback), gores permukaan, risiko keselamatan mesin press, dan lamanya waktu ganti die.',
-        howPeEvaluates: 'Mengawasi hasil first-piece check, tren keausan dies melalui riwayat maintenance, waktu changeover (SMED), dan kepatuhan standar pengamanan mesin.',
-      },
-      pillars: [
-        { label: 'Safety First', insight: 'Area press dan shearing wajib mematuhi prosedur pengamanan dan dilarang dioperasikan tanpa izin.' },
-        { label: 'Tooling Health', insight: 'Kualitas potongan dan tekukan sangat bergantung pada kondisi die (preventive maintenance).' },
-        { label: 'SMED / Changeover', insight: 'Waktu ganti die antar model memengaruhi ketersediaan mesin dan kapasitas lini.' },
-      ],
-      scenario: {
-        title: 'Skenario Hipotetis: Celah Sambungan Kabinet Melebar',
-        situation: 'Operator di area perakitan kabinet melaporkan beberapa panel samping terasa sedikit "menganga" saat dipasang.',
-        steps: [
-          'Ambil sampel panel dan verifikasi ukuran serta sudut menggunakan alat ukur bersama tim QC.',
-          'Catat apakah kondisi terjadi sejak awal batch lembaran baru atau setelah pergantian die.',
-          'Sampaikan laporan data ke teknisi tooling/maintenance untuk pengecekan kondisi die dan setelan.',
-          'Tindak lanjuti dengan verifikasi first-piece pada produksi berikutnya.',
-        ],
-      },
-    },
-    takeaways: [
-      'Sheet metal processing mengubah lembaran datar menjadi panel kabinet dan pintu lewat cutting, notching, piercing, rolling, bending, dan pressing.',
-      'Akurasi dimensi dan ketiadaan burr sangat menentukan kelancaran perakitan kabinet serta keselamatan operator.',
-      'Pengawasan kondisi dies dan prosedur keselamatan adalah prioritas utama Production Engineering di area logam.',
+      'Pintu kulkas juga diisi busa PU agar kaku dan kedap panas, dibuat paralel dengan kabinet.',
+      'Gasket magnet yang rapat dan kesejajaran engsel mencegah kebocoran dingin & bunga es.',
+      'Karena pintu adalah sisi visual utama, kebersihan jig dan cara handling sangat menentukan angka reject kosmetik.',
     ],
     knowledgePreview: [
       {
         kind: 'Diagnosis',
-        question: 'Sudut tekuk panel samping hanya menyimpang sejak pergantian ke coil/batch logam baru, sedangkan die baru saja dirawat. Dugaan apa yang paling masuk akal untuk diinvestigasi?',
-        hint: 'Hubungkan variasi sifat mekanis material (springback) dengan perlunya verifikasi first-piece check.',
+        question: 'Jika penyok halus muncul di titik yang persis sama pada 10 pintu berturut-turut, mana yang lebih mungkin: operator menjatuhkan pintu atau ada kotoran di jig foaming?',
+        hint: 'Pola lokasi yang selalu sama menunjuk pada masalah berulang di alat/jig (systematic cause), bukan kelalaian acak.',
+      },
+    ],
+  },
+
+  {
+    lessonId: 'm01-l06',
+    sourceLabels: ['PMI Documentation', 'Panasonic Global', 'General Manufacturing Theory'],
+    sourceIds: ['ref-pmi-gunadarma', 'ref-panasonic-global-fridge', 'ref-general-theory'],
+    diagramKey: 'final-assembly',
+    diagramCaption: 'Klik 6 zona perakitan akhir untuk melihat komponen apa saja yang dipasang di tiap stasiun.',
+    visualGallery: [
+      {
+        key: 'final-assembly',
+        label: 'Peta 6 Zona Final Assembly',
+        caption: 'Integrasi kompresor, pipa tembaga, pengisian refrigeran, kabel kontrol, pintu, dan rak interior.',
+      },
+    ],
+    tldr: [
+      'Di Final Assembly semua komponen bertemu: kabinet berinsulasi, pintu, kompresor, pipa pendingin, kabel listrik, dan rak interior.',
+      'Proses paling kritis: penyambungan pipa (brazing), pemvakuman udara dari pipa, dan pengisian takaran refrigeran yang tepat.',
+      'Kerapian urutan kerja (workmanship) dan keseimbangan waktu antar stasiun menentukan output harian pabrik.',
+    ],
+    analogy: {
+      title: 'Merakit PC Gaming di Meja Terakhir',
+      text: 'Casing (kabinet) dan penutup samping (pintu) sudah jadi. Di Final Assembly, kita memasang "jantung" (kompresor), menyambung jalur pendingin (pipa), merapikan kabel (wiring harness), lalu menyalakannya untuk pertama kali.',
+    },
+    relatedLab: {
+      label: 'Simulasi Proses Kulkas & Line Balancing',
+      to: '/interactive-lab/line-balancing',
+      description: 'Coba seimbangkan waktu kerja antar stasiun di lini Final Assembly.',
+    },
+    objectives: [
+      'Memetakan 6 kelompok pekerjaan inti di lini Final Assembly.',
+      'Memahami alasan pipa refrigeran harus divakum dulu sebelum diisi refrigeran.',
+      'Menghubungkan kerapian kabel/pipa dengan keamanan dan kecepatan perakitan.',
+    ],
+    introduction: [
+      'Final Assembly adalah jantung lantai pabrik tempat unit kulkas akhirnya "hidup". Karena melibatkan banyak stasiun berurutan di atas konveyor, satu kesalahan kecil atau satu stasiun yang lambat langsung terasa di seluruh lini.',
+    ],
+    glossary: [
+      {
+        term: 'Brazing (Pematrian Pipa)',
+        idMeaning: 'Menyambung pipa tembaga sistem pendingin memakai panas tinggi dan logam pengisi agar 100% kedap gas.',
+        example: 'Kebocoran mikron di sambungan brazing bikin gas refrigeran habis perlahan.',
       },
       {
+        term: 'Vacuum & Charging',
+        idMeaning: 'Menyedot habis udara & uap air dari dalam pipa, lalu mengisi refrigeran dengan berat takaran presisi.',
+        example: 'Uap air yang tertinggal di pipa bisa membeku dan menyumbat pipa kapiler.',
+      },
+      {
+        term: 'Wiring Harness',
+        idMeaning: 'Bundel kabel kelistrikan terpadu yang menghubungkan kompresor, kipas, lampu, dan papan kontrol.',
+        example: 'Konektor warna/bentuk berbeda (poka-yoke) mencegah kabel terbalik saat dipasang cepat.',
+      },
+    ],
+    technicalExplanation: [
+      {
+        heading: 'Urutan Kritis Sistem Pendingin',
+        paragraphs: [
+          'Setelah kompresor dibaut ke dudukan karet peredam getaran di belakang bawah kabinet, pipa-pipa tembaga disambung (brazing) membentuk lingkaran tertutup bersama kondensor dan evaporator.',
+          'Sebelum refrigeran dimasukkan, seluruh isi pipa wajib disedot vakum dulu. Kenapa? Karena udara dan uap air yang tersisa di dalam pipa akan mengganggu tekanan kerja dan bisa membeku menyumbat saluran kapiler yang sangat sempit.',
+        ],
+      },
+    ],
+    workflow: [
+      {
+        step: '1',
+        title: 'Pasang Kompresor & Sambung Pipa',
+        input: 'Kabinet berinsulasi, kompresor, pipa tembaga',
+        process: 'Pasang kompresor di dudukan peredam, lalu sambung pipa dan cek kebocoran awal.',
+        output: 'Sirkuit pipa pendingin tersambung.',
+      },
+      {
+        step: '2',
+        title: 'Vakum & Isi Refrigeran',
+        input: 'Sirkuit pipa rapat + refrigeran',
+        process: 'Tarik vakum udara/lembap, suntikkan refrigeran sesuai gram standar, lalu tutup segel pipa.',
+        output: 'Sistem pendingin siap menyala.',
+      },
+      {
+        step: '3',
+        title: 'Kelistrikan, Pintu & Aksesori',
+        input: 'Wiring harness, PCB kontrol, pintu, rak & laci',
+        process: 'Colok konektor kelistrikan, pasang pintu & setel engsel, lengkapi rak dalam.',
+        output: 'Unit kulkas utuh siap uji kualitas.',
+      },
+    ],
+    machines: [
+      {
+        name: 'Stasiun Vacuum & Refrigerant Charging',
+        function: 'Memastikan sirkuit pipa bebas udara/uap air dan terisi refrigeran tepat takaran.',
+        principle: 'Pompa vakum menurunkan tekanan ke level target, lalu mesin pengisi menyuntikkan massa refrigeran otomatis.',
+        components: ['Pompa Vakum', 'Sensor Tekanan', 'Mesin Charging Presisi', 'Detektor Kebocoran'],
+        inputOutput: 'Sirkuit pipa kosong → Sirkuit terisi refrigeran terukur.',
+        considerations: 'Waktu vakum sering menjadi salah satu stasiun terlama di Final Assembly.',
+      },
+    ],
+    panasonicContext: {
+      pmiNote: 'Final Assembly & Packing merupakan Tahap 5 pada dokumentasi historis PMI (2018/2019).',
+      globalNote: 'Liputan Panasonic Global menyoroti kerapian sambungan pipa tembaga dan ketahanan getaran sebagai standar keandalan.',
+      generalNote: 'Urutan brazing, vakum, charging, dan perakitan akhir mengacu pada praktik standar manufaktur kulkas.',
+    },
+    defects: [
+      {
+        name: 'Kebocoran Pipa / Salah Takaran Refrigeran',
+        appearance: 'Kulkas menyala tetapi tidak dingin maksimal atau kompresor panas terus-menerus.',
+        causes: 'Sambungan brazing berpori kecil atau kebocoran saat penutupan pipa setelah charging.',
+        impact: 'Unit gagal uji dingin di akhir lini dan harus masuk perbaikan besar.',
+        inspection: 'Detektor kebocoran gas elektronik (leak detector) dan pantauan kurva suhu saat uji nyala.',
+        prevention: 'Sertifikasi operator brazing dan kalibrasi rutin mesin charging serta leak detector.',
+        sourceLabel: 'General Manufacturing Theory',
+      },
+    ],
+    productionEngineering: {
+      summary: 'Final Assembly adalah tempat utama PE menerapkan Line Balancing, Poka-Yoke (anti-salah), dan pengamatan ergonomi operator.',
+      pillars: [
+        { label: 'Poka-Yoke', insight: 'Konektor kabel berbeda bentuk mencegah salah colok saat lini berjalan cepat.' },
+      ],
+      scenario: {
+        title: 'Kasus Lapangan: Stasiun Pasang Pintu Sering Tertinggal 8 Detik',
+        situation: 'Saat konveyor berjalan normal, operator pasang pintu sering harus melangkah keluar zona kerjanya.',
+        steps: [
+          'Ukur waktu tiap gerakan kecil (ambil pintu, pasang engsel, kencangkan baut, cek lurus).',
+          'Lihat apakah jarak ambil pintu terlalu jauh atau baut sulit dijangkau.',
+          'Usulkan penataan ulang rak suplai pintu agar lebih dekat dan ergonomis.',
+        ],
+      },
+    },
+    takeaways: [
+      'Final Assembly menggabungkan seluruh sub-rakitan menjadi unit fungsional di atas konveyor.',
+      'Pipa pendingin wajib divakum tuntas sebelum diisi refrigeran agar uap air tidak menyumbat sistem.',
+      'Keseimbangan waktu antar stasiun dan desain anti-salah (poka-yoke) menjaga output tetap lancar dan aman.',
+    ],
+    knowledgePreview: [
+      {
         kind: 'Sebab–Akibat',
-        question: 'Mengapa membiarkan burr tipis pada tepi panel logam tidak hanya berbahaya bagi operator, tetapi juga merugikan kualitas produk akhir?',
-        hint: 'Bayangkan permukaan kontak ketika dua panel dirapatkan atau saat kabel melewati lubang logam.',
+        question: 'Kenapa refrigeran tidak boleh langsung disuntikkan ke pipa tanpa proses vakum lebih dulu?',
+        hint: 'Udara dan uap air yang terjebak di dalam pipa akan mengganggu tekanan kerja dan bisa membeku menyumbat saluran kapiler.',
+      },
+    ],
+  },
+
+  {
+    lessonId: 'm01-l07',
+    sourceLabels: ['PMI Documentation', 'Panasonic Global', 'General Manufacturing Theory'],
+    sourceIds: ['ref-pmi-gunadarma', 'ref-panasonic-global-fridge', 'ref-panasonic-quality', 'ref-general-theory'],
+    diagramKey: 'quality-testing',
+    diagramCaption: 'Bandingkan pengujian wajib 100% di lini pabrik dengan 5 pengujian ketahanan resmi Panasonic Global.',
+    visualGallery: [
+      {
+        key: 'quality-testing',
+        label: 'Uji Lini & 5 Uji Panasonic',
+        caption: 'Perbedaan uji cepat 100% di lini produksi vs uji sampel ekstrem di laboratorium kualitas.',
+      },
+      {
+        key: 'packing-flow',
+        label: 'Alur Packing & Gudang FIFO',
+        caption: 'Pembersihan, pelindung benturan, label seri untuk pelacakan, hingga penyimpanan FIFO.',
+      },
+    ],
+    tldr: [
+      'Ada 2 level tes kualitas: Uji Lini (100% setiap unit dicek aman listrik, bocor gas, dingin, & mulus) dan Uji Lab/Sampling (uji ekstrem keandalan).',
+      '5 uji keandalan resmi Panasonic Global: Distribusi Suhu, Uji Benturan, Uji Kebisingan, Uji Kemiringan, dan Ketahanan Pipa Tembaga.',
+      'Tahap Packing melindungi kulkas sepanjang perjalanan dengan pelindung sudut, karton, nomor seri (traceability), dan aturan gudang FIFO.',
+    ],
+    analogy: {
+      title: 'Cek Kesehatan Rutin vs Uji Ketahanan Atlet',
+      text: 'Uji lini itu seperti cek tensi & suhu badan yang wajib dilakukan ke SEMUA penumpang sebelum naik pesawat. Uji lab (5 uji Panasonic) seperti uji ketahanan ekstrem pada beberapa sampel untuk membuktikan desainnya kuat bertahun-tahun.',
+    },
+    objectives: [
+      'Membedakan tujuan Uji Lini (100% unit) dan Uji Laboratorium (sampling).',
+      'Mengenal 5 uji keandalan produk yang dipublikasikan Panasonic Global.',
+      'Memahami peran pelabelan nomor seri (traceability) dan sistem gudang FIFO.',
+    ],
+    introduction: [
+      'Kulkas yang sudah menyala dingin belum tentu boleh langsung dikirim ke toko. Setiap unit melewati gerbang pengujian ketat, lalu dikemas dengan rapi supaya tiba di rumah pembeli dalam kondisi sempurna.',
+    ],
+    glossary: [
+      {
+        term: 'Uji Keamanan Listrik (Hi-Pot / Earth)',
+        idMeaning: 'Pemeriksaan wajib 100% unit untuk memastikan tidak ada arus bocor ke bodi logam.',
+        example: 'Menjamin pembeli tidak tersetrum saat menyentuh bodi kulkas.',
+      },
+      {
+        term: 'Traceability (Nomor Seri)',
+        idMeaning: 'Kode unik pada produk dan dus agar pabrik bisa melacak tanggal, shift, dan batch pembuatannya.',
+        example: 'Bila ditemukan komponen bermasalah di pasar, pabrik tahu persis lot mana yang terdampak.',
+      },
+      {
+        term: 'FIFO (First-In, First-Out)',
+        idMeaning: 'Aturan gudang: barang yang diproduksi lebih dulu dikirim keluar lebih dulu.',
+        example: 'Mencegah stok lama menumpuk terlalu lama di pojok gudang.',
+      },
+    ],
+    technicalExplanation: [
+      {
+        heading: 'Lima Pengujian Kualitas Resmi Panasonic Global',
+        paragraphs: [
+          'Selain inspeksi 100% di lini (keamanan listrik, kebocoran, fungsi dingin, dan tampilan visual), Panasonic Global memublikasikan 5 pengujian keandalan sampel produk:',
+        ],
+        bullets: [
+          'Distribusi Suhu: memantau kerataan dingin di semua rak dalam berbagai kondisi suhu ruangan.',
+          'Uji Benturan (Impact Test): mensimulasikan guncangan saat pengangkutan agar kemasan dan bodi tetap aman.',
+          'Uji Kebisingan (Noise Test): mengukur suara kompresor dan aliran refrigeran di ruang kedap suara.',
+          'Uji Kemiringan (Tilt Test): memastikan kulkas tetap stabil dan tidak mudah terguling.',
+          'Ketahanan Pipa Tembaga: menguji kekuatan sambungan pipa terhadap getaran jangka panjang.',
+        ],
+      },
+    ],
+    workflow: [
+      {
+        step: '1',
+        title: 'Uji Keamanan Listrik & Fungsi Lini (100%)',
+        input: 'Unit selesai Final Assembly',
+        process: 'Uji kebocoran arus, uji nyala & penurunan suhu, serta cek visual bodi & aksesori.',
+        output: 'Unit lulus QC (Pass) atau ditahan (Hold).',
+      },
+      {
+        step: '2',
+        title: 'Pembersihan & Proteksi Kemasan',
+        input: 'Unit lulus QC + bantalan pelindung & karton',
+        process: 'Kunci rak agar tidak bergeser saat kirim, pasang pelindung sudut, masukkan karton, dan tempel label seri.',
+        output: 'Unit terkemas siap simpan.',
+      },
+      {
+        step: '3',
+        title: 'Penyimpanan Gudang FIFO & Pengiriman',
+        input: 'Unit terkemas berlabel barcode',
+        process: 'Pindai masuk gudang, susun sesuai batas tumpukan aman, dan kirim mengikuti urutan FIFO.',
+        output: 'Produk dikirim ke distributor/pelanggan.',
+      },
+    ],
+    machines: [
+      {
+        name: 'Electrical Safety Tester & Ruang Uji Kebisingan/Suhu',
+        function: 'Memverifikasi keamanan listrik 100% unit di lini dan keandalan performa sampel di lab.',
+        principle: 'Tester lini memberi tegangan uji terukur dalam hitungan detik; ruang uji lab merekam sensor suhu & desibel suara.',
+        components: ['Hi-Pot & Ground Continuity Tester', 'Sensor Suhu Multi-Titik', 'Ruang Kedap Suara (Anechoic)'],
+        inputOutput: 'Unit rakitan → Data Pass/Fail terverifikasi.',
+        considerations: 'Unit yang gagal uji keamanan listrik tidak pernah boleh diloloskan tanpa perbaikan & uji ulang penuh.',
+      },
+    ],
+    panasonicContext: {
+      pmiNote: 'Packing dan penyimpanan barang jadi adalah bagian penutup Tahap 5 dokumentasi historis PMI (2018/2019).',
+      globalNote: 'Lima uji produk (distribusi suhu, benturan, kebisingan, kemiringan, ketahanan pipa tembaga) berasal dari publikasi kualitas resmi Panasonic Global.',
+      generalNote: 'Konsep pengujian listrik lini 100%, traceability barcode, dan aturan gudang FIFO adalah praktik standar industri manufaktur.',
+    },
+    defects: [
+      {
+        name: 'Salah Label / Kemasan Rusak Saat Distribusi',
+        appearance: 'Nomor seri di dus tidak cocok dengan di bodi, atau pojok kulkas penyok saat tiba di toko.',
+        causes: 'Pemindaian barcode terlewat atau bantalan pelindung terpasang tidak pas.',
+        impact: 'Traceability putus dan klaim retur dari distributor meningkat.',
+        inspection: 'Pemindaian cocok silang (barcode matching) otomatis antara unit dan dus.',
+        prevention: 'Gunakan scanner sistem yang menolak mencetak label dus jika kode unit tidak cocok.',
+        sourceLabel: 'General Manufacturing Theory',
+      },
+    ],
+    productionEngineering: {
+      summary: 'PE menganalisis data gagal uji akhir (First Pass Yield) untuk melacak sumber cacat kembali ke stasiun pembuatnya.',
+      pillars: [
+        { label: 'First Pass Yield', insight: 'Semakin banyak unit lolos sekali uji tanpa perbaikan ulang, semakin sehat proses hulu.' },
+      ],
+      scenario: {
+        title: 'Kasus Lapangan: 5 Unit Gagal Uji Visual Goresan di Akhir Lini',
+        situation: 'Selama dua hari, angka perbaikan kosmetik di pos akhir naik karena goresan di sisi bawah pintu.',
+        steps: [
+          'Bandingkan posisi goresan pada kelima unit apakah sama.',
+          'Telusuri jalur pemindahan dari stasiun pasang pintu sampai area packing.',
+          'Cek apakah ada rel konveyor, troli, atau alat bantu yang bergesekan lalu laporkan untuk diberi pelindung lunak.',
+        ],
+      },
+    },
+    takeaways: [
+      'Uji lini memeriksa 100% unit (aman listrik, dingin, mulus); 5 uji Panasonic Global menguji keandalan sampel lebih ekstrem.',
+      'Barcode nomor seri menjaga traceability dari gudang hingga ke tangan konsumen.',
+      'Packing yang rapi dan aturan FIFO melindungi kualitas produk sampai tujuan akhir.',
+    ],
+    knowledgePreview: [
+      {
+        kind: 'Pemahaman Konsep',
+        question: 'Mengapa uji benturan (impact test) dilakukan secara sampling di lab, bukan ke 100% kulkas di lini produksi?',
+        hint: 'Uji keandalan ekstrem memakan waktu lama dan berisiko merusak produk, sehingga cukup dilakukan pada sampel representatif sementara uji aman listrik dilakukan 100%.',
       },
     ],
   },

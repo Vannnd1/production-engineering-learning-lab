@@ -1197,24 +1197,120 @@ export function PuFoamingAnimatedVisual() {
   );
 }
 
+type DoorVisualMode = 'exploded-3d' | 'station-3d' | 'schematic';
+
+const DOOR_EXPLODED_HOTSPOTS: HotspotPin[] = [
+  { id: 'door-handle', label: 'Handle Pintu', shortCode: '1', xPct: 20.5, yPct: 52, tone: 'blue', labelAlign: 'left' },
+  { id: 'door-cap', label: 'Door Cap & Engsel', shortCode: '2', xPct: 31.5, yPct: 11, tone: 'green', labelAlign: 'right' },
+  { id: 'door-panel', label: 'Door Panel (Logam)', shortCode: '3', xPct: 31.5, yPct: 48, tone: 'slate', labelAlign: 'bottom' },
+  { id: 'door-foam', label: 'Busa Insulasi PU', shortCode: '4', xPct: 48, yPct: 50, tone: 'amber', labelAlign: 'top' },
+  { id: 'door-liner', label: 'Door Liner (Plastik)', shortCode: '5', xPct: 64, yPct: 50, tone: 'blue', labelAlign: 'bottom' },
+  { id: 'door-gasket', label: 'Door Gasket Magnet', shortCode: '6', xPct: 79, yPct: 23, tone: 'slate', labelAlign: 'top' },
+];
+
+const DOOR_STATION_HOTSPOTS: HotspotPin[] = [
+  { id: 'door-panel', label: 'Panel di Jig Foaming', shortCode: '1', xPct: 26, yPct: 32, tone: 'slate', labelAlign: 'top' },
+  { id: 'door-foam', label: 'Injeksi Busa PU', shortCode: '2', xPct: 39, yPct: 46, tone: 'amber', labelAlign: 'bottom' },
+  { id: 'door-cap', label: 'Door Cap & Pin Engsel', shortCode: '3', xPct: 57, yPct: 47, tone: 'green', labelAlign: 'bottom' },
+  { id: 'door-liner', label: 'Inner Door (Menghadap Atas)', shortCode: '4', xPct: 71, yPct: 34, tone: 'blue', labelAlign: 'top' },
+  { id: 'door-gasket', label: 'Pasang Gasket + Roller', shortCode: '5', xPct: 77, yPct: 42, tone: 'slate', labelAlign: 'right' },
+];
+
 /**
- * m01-l09 — Door Manufacturing 3D Isometric Exploded View (Clickable 6 Parts)
- * Fixed geometry, back-to-front painter's order, hollow magnetic gasket frame,
- * true top/bottom door caps with hinge pins, flush assembled handle, fixed
- * non-overlapping callout strip, dark-mode contrast, and responsive mobile scaling.
+ * m01-l05 — Realistic 3D Studio Door Exploded View + Foaming/Gasket Station + Interactive Schematic
  */
 export function DoorExplodedVisual() {
+  const [viewMode, setViewMode] = useState<DoorVisualMode>('exploded-3d');
+
   return (
     <VisualFrame
-      title="Exploded View 3D Isometrik Pintu Kulkas (6 Komponen Utama)"
-      subtitle="Gunakan tombol terurai/terpasang, zoom/pan, dan klik setiap lapisan pintu untuk mengenali bentuk fisik dan hubungan antarbagian."
-      visualType="Isometric 3D Exploded · Interactive"
-      conceptualBadge="Visual Teknis Edukatif"
-      relationshipNote="Door Panel, Insulation Foam, dan Door Liner membentuk struktur kaku, sedangkan Cap & Hinge, Handle, dan Door Gasket memastikan poros engsel, ergonomi, serta kerapatan udara."
+      title="Visual 3D Realistis Pembuatan & Perakitan Pintu Kulkas (6 Komponen Utama)"
+      subtitle="Amati susunan 6 lapisan pintu dalam 3D realistis, lihat langsung stasiun Jig Foaming & pemasangan gasket, dan klik setiap pin komponen untuk penjelasan detail."
+      visualType="3D Studio Render · Foaming & Gasket Station · Interactive"
+      conceptualBadge="Visual 3D Realistis"
+      relationshipNote="Door Panel, Insulation Foam, dan Door Liner membentuk struktur pintu yang kaku dan kedap panas, sedangkan Cap & Hinge, Handle, serta Door Gasket memastikan engsel sejajar dan pintu menutup rapat tanpa celah."
+      controls={
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Pilih sudut tampilan visual pintu kulkas"
+        >
+          {(
+            [
+              { id: 'exploded-3d', label: '1. Exploded 3D Realistis' },
+              { id: 'station-3d', label: '2. Stasiun Foaming & Gasket 3D' },
+              { id: 'schematic', label: '3. Skematik Terurai / Terpasang' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setViewMode(tab.id)}
+              aria-pressed={viewMode === tab.id}
+              className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                viewMode === tab.id
+                  ? 'border-brand-solid bg-brand-solid text-white shadow-xs'
+                  : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:bg-surface-hover hover:text-heading'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      }
     >
       <InteractiveComponentDiagram
         components={DOOR_COMPONENT_SPECS}
-        renderGraphic={(selectedId, onSelect) => (
+        renderGraphic={(selectedId, onSelect) => {
+          if (viewMode === 'exploded-3d') {
+            return (
+              <RealisticHotspotViewer
+                src={INDUSTRIAL_ASSETS.doorExploded3d}
+                alt="Exploded view 3D realistis 6 komponen penyusun pintu kulkas"
+                title="Exploded View 3D Pintu Kulkas (Urutan Luar → Dalam)"
+                assetBadge="3D Studio · Exploded View Pintu"
+                aspectRatio="16 / 9"
+                objectFit="contain"
+                hotspots={DOOR_EXPLODED_HOTSPOTS}
+                selectedId={selectedId}
+                onSelect={onSelect}
+              />
+            );
+          }
+
+          if (viewMode === 'station-3d') {
+            return (
+              <div className="space-y-2.5">
+                <RealisticHotspotViewer
+                  src={INDUSTRIAL_ASSETS.doorAssemblyStation3d}
+                  alt="Stasiun 3D jig foaming pintu kulkas dan meja pemasangan karet gasket magnet"
+                  title="Stasiun Foaming Pintu (Kiri) & Pemasangan Gasket + Engsel (Kanan)"
+                  assetBadge="3D Studio · Jig Foaming & Meja Gasket"
+                  aspectRatio="16 / 9"
+                  objectFit="contain"
+                  hotspots={DOOR_STATION_HOTSPOTS}
+                  selectedId={selectedId}
+                  onSelect={onSelect}
+                />
+                <div className="grid gap-2.5 text-xs sm:grid-cols-2 sm:text-sm">
+                  <div className="rounded-lg border border-border-subtle bg-surface-muted/45 px-3.5 py-2.5">
+                    <p className="font-bold text-heading">Kiri · Jig Foaming Pintu Datar</p>
+                    <p className="mt-0.5 leading-relaxed text-body">
+                      Panel logam + inner door dikunci klem cepat pada pelat jig datar, lalu cairan busa PU disuntikkan lewat mix head agar wajah pintu rata sempurna.
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border-subtle bg-surface-muted/45 px-3.5 py-2.5">
+                    <p className="font-bold text-heading">Kanan · Meja Pasang Gasket &amp; Engsel</p>
+                    <p className="mt-0.5 leading-relaxed text-body">
+                      Pintu diletakkan di atas alas kain pelindung (anti-gores), karet gasket magnet ditekan rata pakai roller, dan bracket engsel dipasang pada door cap.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          return (
           <ExplodedView
             views={[{ id: 'door', label: 'Susunan Pintu Kulkas' }]}
             showExplodeControl
@@ -1717,7 +1813,8 @@ export function DoorExplodedVisual() {
               );
             }}
           />
-        )}
+          );
+        }}
       />
     </VisualFrame>
   );

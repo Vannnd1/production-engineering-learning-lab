@@ -9,12 +9,22 @@
  */
 
 export const INDUSTRIAL_ASSETS = {
-  // Module 01 — Refrigerator Manufacturing (5 aset lokal terverifikasi)
+  // Module 01 — Refrigerator Manufacturing (10 aset lokal terverifikasi)
   fridgeFront: '/assets/industrial/fridge-front.jpg',
   fridgeRear: '/assets/industrial/fridge-rear.jpg',
   fridgeCutaway: '/assets/industrial/fridge-cutaway.jpg',
   fridgeExploded: '/assets/industrial/fridge-exploded.jpg',
   compressorCutaway: '/assets/industrial/compressor-cutaway.jpg',
+  mechanicalPress3d: '/assets/industrial/mechanical-press-3d.jpg',
+  hydraulicPress3d: '/assets/industrial/hydraulic-press-3d.jpg',
+  guillotineShear3d: '/assets/industrial/guillotine-shear-3d.jpg',
+  cncPressBrake3d: '/assets/industrial/cnc-press-brake-3d.jpg',
+  stampingDieSet3d: '/assets/industrial/stamping-die-set-3d.jpg',
+  finalAssemblyStation3d: '/assets/industrial/final-assembly-station-3d.jpg',
+  doorExploded3d: '/assets/industrial/door-exploded-3d.jpg',
+  doorAssemblyStation3d: '/assets/industrial/door-assembly-station-3d.jpg',
+  sheetBeforeFlat: '/assets/industrial/sheet-before-flat.jpg',
+  sheetAfterCutting: '/assets/industrial/sheet-after-cutting.jpg',
 
   // Module 02 — Industrial Machines & Automation (4 aset lokal terverifikasi)
   electricMotorCutaway: '/assets/industrial/electric-motor-cutaway.jpg',
