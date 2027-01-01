@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -25,7 +25,12 @@ import { LessonDiagram } from '../components/diagrams/LessonDiagram';
 import { LessonContentView } from '../components/learning/LessonContentView';
 import { LessonList } from '../components/learning/LessonList';
 import { ModuleDetailHeader } from '../components/learning/ModuleDetailHeader';
-import { getLessonById, getLessonsByModuleId } from '../data/lessons';
+import {
+  getLessonById,
+  getLessonRouteById,
+  getLessonsByModuleId,
+  resolveLessonId,
+} from '../data/lessons';
 import { getModuleBySlug, getModuleNeighbors } from '../data/modules';
 import {
   getCachedAnyLessonContent,
@@ -42,7 +47,7 @@ export function ModuleDetailPage() {
   const { isLessonCompleted, toggleLessonComplete, recordLessonAccess, getModuleSummary } =
     useProgress();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [railCollapsed, setRailCollapsed] = useState(false);
+  const [railCollapsed, setRailCollapsed] = useState(true);
 
   const activeLesson = lessonId ? getLessonById(lessonId) : undefined;
   const shouldLoadContent = Boolean(
@@ -109,7 +114,7 @@ export function ModuleDetailPage() {
           action={
             <Link
               to="/modules"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-solid px-4 py-2 text-sm font-medium text-white hover:bg-brand-solid-hover"
             >
               <ArrowLeft className="h-4 w-4" />
               Kembali ke Modul Belajar
@@ -128,6 +133,14 @@ export function ModuleDetailPage() {
 
   // Tampilan Baca Materi (Tahap 2)
   if (lessonId) {
+    const canonicalId = resolveLessonId(lessonId);
+    if (canonicalId && (canonicalId !== lessonId || !activeLesson || activeLesson.moduleId !== module.id)) {
+      const targetRoute = getLessonRouteById(canonicalId);
+      if (targetRoute) {
+        return <Navigate to={targetRoute} replace />;
+      }
+    }
+
     if (!activeLesson || activeLesson.moduleId !== module.id || !module.hasFullContent) {
       return (
         <div className="py-8">
@@ -138,7 +151,7 @@ export function ModuleDetailPage() {
             action={
               <Link
                 to={`/modules/${module.slug}`}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8]"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-solid px-4 py-2 text-sm font-medium text-white hover:bg-brand-solid-hover"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Kembali ke Modul {module.number}
@@ -158,9 +171,9 @@ export function ModuleDetailPage() {
         <div className="flex items-center justify-between gap-2 border-b border-border-subtle pb-3">
           <Link
             to={`/modules/${module.slug}`}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-heading"
+            className="inline-flex min-h-[38px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-heading"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" />
             Ringkasan Modul {module.number}
           </Link>
           <button
@@ -168,13 +181,13 @@ export function ModuleDetailPage() {
             onClick={() => setRailCollapsed(true)}
             aria-label="Sembunyikan daftar materi"
             title="Sembunyikan daftar materi untuk membaca lebih luas"
-            className="hidden rounded-md p-1 text-muted transition-colors hover:bg-surface-hover hover:text-heading lg:inline-flex"
+            className="hidden min-h-[38px] min-w-[38px] items-center justify-center rounded-md p-1.5 text-muted transition-colors hover:bg-surface-hover hover:text-heading lg:inline-flex"
           >
-            <PanelLeftClose className="h-3.5 w-3.5" />
+            <PanelLeftClose className="h-4 w-4" />
           </button>
         </div>
         <div className="border-b border-border-subtle pb-3 pt-2">
-          <p className="text-xs font-semibold text-heading">{module.title}</p>
+          <p className="text-sm font-semibold text-heading">{module.title}</p>
           <div className="mt-2 space-y-1">
             <ProgressBar
               value={summary.completedCount}
@@ -182,7 +195,7 @@ export function ModuleDetailPage() {
               tone={summary.status === 'completed' ? 'success' : 'brand'}
               label="Progres penyelesaian modul"
             />
-            <p className="font-mono text-[11px] text-muted tabular-nums">
+            <p className="font-mono text-xs text-muted tabular-nums">
               {summary.completedCount}/{summary.totalTopics} selesai ({summary.exposurePercent}%)
             </p>
           </div>
@@ -200,23 +213,23 @@ export function ModuleDetailPage() {
                 key={item.id}
                 to={`/modules/${module.slug}/${item.id}`}
                 onClick={() => setDrawerOpen(false)}
-                className={`flex items-start gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors ${
+                className={`flex items-start gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                   active
-                    ? 'bg-[#2563EB]/10 font-semibold text-[#2563EB] dark:bg-[#2563EB]/20 dark:text-blue-400'
+                    ? 'bg-brand-soft font-semibold text-brand'
                     : 'text-body hover:bg-surface-hover hover:text-heading'
                 }`}
               >
                 {done ? (
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 ) : (
                   <Circle
-                    className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                      active ? 'text-[#2563EB] dark:text-blue-400' : 'text-slate-400'
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${
+                      active ? 'text-brand' : 'text-slate-400'
                     }`}
                   />
                 )}
                 <span className="min-w-0 flex-1 leading-snug">
-                  <span className="mr-1 font-mono text-[10px] opacity-75">
+                  <span className="mr-1.5 font-mono text-xs opacity-75">
                     {item.code}
                   </span>
                   {item.title}
@@ -233,17 +246,17 @@ export function ModuleDetailPage() {
         <div className="flex items-center justify-between lg:hidden">
           <Link
             to={`/modules/${module.slug}`}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-heading"
+            className="inline-flex min-h-[38px] items-center gap-1.5 text-sm font-medium text-muted hover:text-heading"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Modul {module.number}</span>
           </Link>
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-heading"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-sm font-medium text-heading"
           >
-            <Menu className="h-3.5 w-3.5" />
+            <Menu className="h-4 w-4" />
             <span>Daftar Materi ({lessons.length})</span>
           </button>
         </div>
@@ -273,26 +286,26 @@ export function ModuleDetailPage() {
         )}
 
         {railCollapsed && (
-          <div className="hidden flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface px-3.5 py-2 lg:flex">
+          <div className="hidden flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface px-4 py-2 lg:flex">
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setRailCollapsed(false)}
                 aria-label="Tampilkan daftar materi"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-muted/60 px-2.5 py-1.5 text-xs font-medium text-heading transition-colors hover:bg-surface-hover"
+                className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-border-subtle bg-surface-muted/60 px-3.5 py-2 text-sm font-medium text-heading transition-colors hover:bg-surface-hover"
               >
-                <PanelLeftOpen className="h-3.5 w-3.5" />
+                <PanelLeftOpen className="h-4 w-4" />
                 <span>Daftar Materi ({lessons.length})</span>
               </button>
               <Link
                 to={`/modules/${module.slug}`}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-heading"
+                className="inline-flex min-h-[38px] items-center gap-1.5 text-sm font-medium text-muted hover:text-heading"
               >
-                <ArrowLeft className="h-3.5 w-3.5" />
+                <ArrowLeft className="h-4 w-4" />
                 <span>Ringkasan Modul {module.number}</span>
               </Link>
             </div>
-            <span className="font-mono text-[11px] text-muted tabular-nums">
+            <span className="font-mono text-xs text-muted tabular-nums">
               {summary.completedCount}/{summary.totalTopics} selesai ({summary.exposurePercent}%)
             </span>
           </div>
@@ -318,7 +331,7 @@ export function ModuleDetailPage() {
                 role="status"
                 aria-live="polite"
               >
-                <Loader2 className="h-4.5 w-4.5 animate-spin text-[#2563EB]" />
+                <Loader2 className="h-4.5 w-4.5 animate-spin text-brand" />
                 <span>Memuat materi {activeLesson.code}…</span>
               </div>
             ) : (
@@ -356,7 +369,7 @@ export function ModuleDetailPage() {
         {module.hasFullContent && firstIncompleteLesson && (
           <Link
             to={`/modules/${module.slug}/${firstIncompleteLesson.id}`}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8]"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover dark:text-slate-950"
           >
             <PlayCircle className="h-4 w-4" />
             <span>
@@ -390,10 +403,10 @@ export function ModuleDetailPage() {
             className="scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-5"
           >
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface-muted text-[#2563EB] dark:text-blue-400">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface-muted text-brand">
                 <Target className="h-4 w-4" />
               </div>
-              <h3 className="text-base font-semibold text-heading">
+              <h3 className="text-lg font-bold text-heading">
                 Tujuan Pembelajaran
               </h3>
             </div>
@@ -401,9 +414,9 @@ export function ModuleDetailPage() {
               {module.learningObjectives.map((objective) => (
                 <li
                   key={objective}
-                  className="flex items-start gap-2.5 text-sm leading-relaxed text-body"
+                  className="flex items-start gap-2.5 text-[15px] leading-relaxed text-body sm:text-base"
                 >
-                  <span className="mt-1 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#2563EB] dark:bg-blue-950/60 dark:text-blue-400">
+                  <span className="mt-1 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-brand dark:bg-blue-950/60 dark:text-blue-400">
                     <Check className="h-3 w-3" />
                   </span>
                   <span>{objective}</span>
@@ -414,16 +427,16 @@ export function ModuleDetailPage() {
 
           <section id="lessons" className="scroll-mt-24 space-y-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface text-[#2563EB] dark:text-blue-400">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface text-brand">
                 <ListOrdered className="h-4 w-4" />
               </div>
               <div>
-                <h3 className="text-base font-semibold text-heading">
+                <h3 className="text-lg font-bold text-heading">
                   {module.hasFullContent
                     ? `Daftar Materi (${lessons.length} Materi Lengkap)`
                     : 'Daftar Topik Modul'}
                 </h3>
-                <p className="text-xs text-muted">
+                <p className="text-sm text-muted">
                   {module.hasFullContent
                     ? 'Klik materi mana pun untuk membaca penjelasan lengkap, diagram teknis, dan menandai progres.'
                     : 'Materi lengkap berbahasa Indonesia untuk modul ini dijadwalkan pada tahap pengembangan berikutnya.'}
@@ -439,12 +452,12 @@ export function ModuleDetailPage() {
                     <li key={lesson.id} id={`lesson-${lesson.id}`} className="flex">
                       <Link
                         to={`/modules/${module.slug}/${lesson.id}`}
-                        className="group flex w-full flex-col justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-4 transition-colors hover:border-[#2563EB]/50 hover:bg-surface-muted/40"
+                        className="group flex w-full flex-col justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-4 transition-colors hover:border-brand/50 hover:bg-surface-muted/40"
                       >
                         <div className="min-w-0">
                           <div className="flex items-center justify-between gap-2">
                             <span
-                              className={`inline-flex h-6 shrink-0 items-center justify-center rounded-md border px-2 font-mono text-[11px] font-semibold tabular-nums ${
+                              className={`inline-flex h-6 shrink-0 items-center justify-center rounded-md border px-2 font-mono text-xs font-semibold tabular-nums ${
                                 done
                                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300'
                                   : 'border-border-subtle bg-surface-muted text-heading'
@@ -453,23 +466,23 @@ export function ModuleDetailPage() {
                               {lesson.code}
                             </span>
                             {done ? (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300">
-                                <CheckCircle2 className="h-3 w-3" />
+                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300">
+                                <CheckCircle2 className="h-3.5 w-3.5" />
                                 Selesai
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted tabular-nums">
-                                <Clock className="h-3 w-3" />
+                              <span className="inline-flex items-center gap-1 font-mono text-xs text-muted tabular-nums">
+                                <Clock className="h-3.5 w-3.5" />
                                 {lesson.estimatedMinutes} mnt
                               </span>
                             )}
                           </div>
 
-                          <h4 className="mt-2.5 text-sm font-semibold leading-snug text-heading group-hover:text-[#2563EB] dark:group-hover:text-blue-400">
+                          <h4 className="mt-2.5 text-base font-bold leading-snug text-heading group-hover:text-brand">
                             {lesson.title}
                           </h4>
 
-                          <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-body">
+                          <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-body">
                             {lesson.summary}
                           </p>
                         </div>
@@ -480,8 +493,8 @@ export function ModuleDetailPage() {
                               <SourceBadge key={lbl} category={lbl} compact />
                             ))}
                           </div>
-                          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#2563EB] dark:text-blue-400">
-                            Buka <ArrowRight className="h-3 w-3" />
+                          <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand">
+                            Buka <ArrowRight className="h-3.5 w-3.5" />
                           </span>
                         </div>
                       </Link>
@@ -499,28 +512,28 @@ export function ModuleDetailPage() {
             className="scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-5"
           >
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface-muted text-[#06B6D4]">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface-muted text-cyan-accent">
                 <Scale className="h-4 w-4" />
               </div>
-              <h3 className="text-base font-semibold text-heading">
+              <h3 className="text-lg font-bold text-heading">
                 Catatan Ruang Lingkup &amp; Akurasi
               </h3>
             </div>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div className="rounded-lg border border-border-subtle bg-surface-muted/40 p-4">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                   Pengetahuan Manufaktur Umum
                 </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-body">
+                <p className="mt-1.5 text-sm leading-relaxed text-body sm:text-[15px]">
                   {module.scopeNote.general}
                 </p>
               </div>
               <div className="rounded-lg border border-border-subtle bg-surface-muted/40 p-4">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                   Detail Khusus Perusahaan
                 </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-body">
+                <p className="mt-1.5 text-sm leading-relaxed text-body sm:text-[15px]">
                   {module.scopeNote.companySpecific}
                 </p>
               </div>
@@ -531,7 +544,7 @@ export function ModuleDetailPage() {
         {/* Sticky Daftar Isi */}
         <aside className="space-y-3 lg:sticky lg:top-20">
           <div className="rounded-xl border border-border-subtle bg-surface p-4">
-            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
+            <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted">
               Daftar Isi
             </h3>
             <nav aria-label="Daftar isi modul" className="mt-3 space-y-1 text-sm">
@@ -553,17 +566,17 @@ export function ModuleDetailPage() {
                     {module.hasFullContent ? (
                       <Link
                         to={`/modules/${module.slug}/${lesson.id}`}
-                        className="block truncate rounded px-1.5 py-1 text-xs text-muted transition-colors hover:bg-surface-hover hover:text-heading"
+                        className="block truncate rounded px-1.5 py-1 text-sm text-muted transition-colors hover:bg-surface-hover hover:text-heading"
                       >
-                        <span className="mr-1.5 font-mono text-[11px]">{lesson.code}</span>
+                        <span className="mr-1.5 font-mono text-xs">{lesson.code}</span>
                         {lesson.title}
                       </Link>
                     ) : (
                       <a
                         href={`#lesson-${lesson.id}`}
-                        className="block truncate rounded px-1.5 py-1 text-xs text-muted transition-colors hover:bg-surface-hover hover:text-heading"
+                        className="block truncate rounded px-1.5 py-1 text-sm text-muted transition-colors hover:bg-surface-hover hover:text-heading"
                       >
-                        <span className="mr-1.5 font-mono text-[11px]">{lesson.code}</span>
+                        <span className="mr-1.5 font-mono text-xs">{lesson.code}</span>
                         {lesson.title}
                       </a>
                     )}
@@ -579,8 +592,8 @@ export function ModuleDetailPage() {
             </nav>
           </div>
 
-          <div className="rounded-xl border border-border-subtle bg-surface p-4 text-xs">
-            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
+          <div className="rounded-xl border border-border-subtle bg-surface p-4 text-sm">
+            <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted">
               Ringkasan Modul
             </h3>
             <dl className="mt-3 space-y-2.5">
@@ -627,10 +640,10 @@ export function ModuleDetailPage() {
           >
             <ArrowLeft className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:-translate-x-0.5 group-hover:text-heading" />
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
+              <p className="font-mono text-xs uppercase tracking-wider text-muted">
                 Sebelumnya · Modul {previous.number}
               </p>
-              <p className="truncate text-sm font-semibold text-heading">{previous.title}</p>
+              <p className="truncate text-base font-semibold text-heading">{previous.title}</p>
             </div>
           </Link>
         ) : (
@@ -643,10 +656,10 @@ export function ModuleDetailPage() {
             className="group flex items-center justify-end gap-3 rounded-xl border border-border-subtle bg-surface p-4 text-right transition-colors hover:border-border-strong"
           >
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
+              <p className="font-mono text-xs uppercase tracking-wider text-muted">
                 Berikutnya · Modul {next.number}
               </p>
-              <p className="truncate text-sm font-semibold text-heading">{next.title}</p>
+              <p className="truncate text-base font-semibold text-heading">{next.title}</p>
             </div>
             <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-heading" />
           </Link>
@@ -656,10 +669,10 @@ export function ModuleDetailPage() {
             className="group flex items-center justify-end gap-3 rounded-xl border border-border-subtle bg-surface p-4 text-right transition-colors hover:border-border-strong"
           >
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
+              <p className="font-mono text-xs uppercase tracking-wider text-muted">
                 Akhir Kurikulum
               </p>
-              <p className="truncate text-sm font-semibold text-heading">
+              <p className="truncate text-base font-semibold text-heading">
                 Lihat Progres Belajar
               </p>
             </div>

@@ -26,10 +26,10 @@ export function ModuleDetailHeader({ module, summary }: ModuleDetailHeaderProps)
       <div className="grid lg:grid-cols-[1fr_280px] xl:grid-cols-[1fr_320px]">
         <div className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded-md bg-[#0F172A] px-2.5 py-0.5 font-mono text-xs font-semibold text-white dark:bg-[#2563EB]">
-              MODUL {module.number}
+            <span className="rounded-md bg-brand px-2.5 py-0.5 font-mono text-xs font-semibold text-white sm:text-sm dark:text-slate-950">
+              Modul {module.number}
             </span>
-            <span className="text-xs font-medium text-muted">{module.category}</span>
+            <span className="text-xs font-medium text-muted sm:text-sm">{module.category}</span>
             <ModuleStatusBadge
               status={summary.status}
               isInitiallyStudied={summary.isInitiallyStudied}
@@ -40,7 +40,7 @@ export function ModuleDetailHeader({ module, summary }: ModuleDetailHeaderProps)
             {module.title}
           </h2>
 
-          <p className="mt-2.5 text-sm leading-relaxed text-body sm:text-[15px]">
+          <p className="reading-prose mt-2.5 text-base leading-relaxed text-body">
             {module.overview}
           </p>
 
@@ -56,7 +56,7 @@ export function ModuleDetailHeader({ module, summary }: ModuleDetailHeaderProps)
           </div>
 
           <div className="mt-4 max-w-lg space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between text-sm">
               <span className="font-medium text-heading">
                 {summary.hasFullContent
                   ? 'Progres Penyelesaian Materi'
@@ -78,8 +78,8 @@ export function ModuleDetailHeader({ module, summary }: ModuleDetailHeaderProps)
             />
           </div>
 
-          <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-border-subtle bg-surface-muted/60 px-3.5 py-2 text-xs leading-relaxed text-body">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#06B6D4]" />
+          <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-border-subtle bg-surface-muted/60 px-3.5 py-2.5 text-sm leading-relaxed text-body">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-cyan-accent" />
             <span>{module.statusNote}</span>
           </div>
         </div>

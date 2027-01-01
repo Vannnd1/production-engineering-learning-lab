@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock, Layers } from 'lucide-react';
 import type { LearningModule } from '../../types/learning';
 import { formatDuration } from '../../utils/progress';
+import { ProgressBar } from '../common/ProgressBar';
 
 interface WelcomeSectionProps {
   continueTarget: LearningModule;
@@ -24,99 +25,89 @@ export function WelcomeSection({
   continueLessonTitle,
   completedStage2Lessons,
   totalStage2Lessons,
-  completedModules,
-  totalModules,
-  inProgressModules,
-  notStartedModules,
   totalEstimatedMinutes,
 }: WelcomeSectionProps) {
+  const percent =
+    totalStage2Lessons > 0
+      ? Math.round((completedStage2Lessons / totalStage2Lessons) * 100)
+      : 0;
+
   return (
-    <section className="overflow-hidden rounded-xl border border-border-subtle bg-surface">
-      <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
-        <div className="max-w-2xl">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface-muted px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-muted sm:px-3 sm:text-[11px]">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#06B6D4]" aria-hidden="true" />
-            <span className="whitespace-nowrap">Tahap 6 · Modul 01–04 Lengkap</span>
+    <section className="relative overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+      <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.35fr_0.95fr] lg:items-center">
+        <div className="max-w-2xl space-y-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface-muted/80 px-3 py-1 text-xs font-medium text-body sm:text-sm">
+            <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
+            <span>Kurikulum Ringkas · Visual-First · {totalStage2Lessons} Materi Inti</span>
           </div>
 
-          <h2 className="text-2xl font-bold tracking-tight text-heading sm:text-3xl">
-            Selamat Datang di Engineering Learning Lab
+          <h2 className="text-2xl font-bold tracking-tight text-heading sm:text-3xl lg:text-[34px] lg:leading-[1.15]">
+            Belajar Production Engineering lewat visual, bukan dinding teks.
           </h2>
 
-          <p className="mt-3 text-sm leading-relaxed text-body sm:text-base">
-            Pahami sistem manufaktur, jelajahi otomasi industri, dan bangun dasar
-            pengetahuan praktis Production Engineering secara terstruktur.
+          <p className="reading-prose text-base leading-relaxed text-body sm:text-[17px]">
+            Dirancang supaya Anda cepat kebayang cara kerja pabrik kulkas, otomasi mesin,
+            metrik OEE, dan perawatan mesin — cukup 5–7 menit per materi, lalu langsung praktik di lab.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
               to={continueHref}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#1D4ED8]"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover active:scale-[0.99] dark:text-slate-950"
             >
-              <span>Lanjutkan Belajar</span>
+              <span>{completedStage2Lessons > 0 ? 'Lanjutkan Belajar' : 'Mulai Belajar Sekarang'}</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
 
             <Link
               to="/modules"
-              className="inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-surface px-4 py-2.5 text-sm font-medium text-heading transition-colors hover:bg-surface-hover"
+              className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-sm font-medium text-heading transition-colors hover:bg-surface-hover"
             >
               <BookOpen className="h-4 w-4 text-muted" />
-              <span>Lihat Semua Modul</span>
+              <span>Lihat 4 Modul</span>
             </Link>
           </div>
         </div>
 
-        {/* Next-up reference block */}
-        <div className="w-full rounded-xl border border-border-subtle bg-surface-muted/60 p-4 lg:w-72">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
-            Langkah Berikutnya
-          </p>
-          <p className="mt-2 font-mono text-xs font-semibold text-[#2563EB] dark:text-blue-400">
-            Modul {continueTarget.number}
-          </p>
-          <p className="mt-0.5 text-sm font-semibold text-heading">
-            {continueLessonTitle}
-          </p>
-          <p className="mt-2 text-xs text-muted tabular-nums">
-            {continueTarget.title}
-          </p>
-          <div className="mt-3 border-t border-border-subtle pt-3 text-[11px] text-muted">
-            Modul 01–04 memuat 48 materi lengkap berbahasa Indonesia, 3 laboratorium
-            interaktif, dan Uji Pengetahuan terpadu.
+        {/* Focused Continue Card */}
+        <div className="flex flex-col justify-between gap-4 rounded-xl border border-border-subtle bg-surface-muted/55 p-5">
+          <div className="space-y-1.5">
+            <p className="text-sm font-medium text-muted">
+              Langkah Berikutnya · Modul {continueTarget.number}
+            </p>
+            <p className="text-lg font-bold leading-snug text-heading">
+              {continueLessonTitle}
+            </p>
+            <p className="text-sm text-muted">{continueTarget.title}</p>
+          </div>
+
+          <div className="space-y-2 border-t border-border-subtle pt-3.5">
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-medium text-heading">Progres Kurikulum</span>
+              <span className="font-mono font-semibold text-brand tabular-nums">
+                {completedStage2Lessons}/{totalStage2Lessons} ({percent}%)
+              </span>
+            </div>
+            <ProgressBar
+              value={completedStage2Lessons}
+              max={totalStage2Lessons}
+              tone={percent === 100 ? 'success' : 'brand'}
+              size="md"
+              label="Progres keseluruhan kurikulum"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-muted sm:text-sm">
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                <Layers className="h-3.5 w-3.5" />
+                {totalStage2Lessons} materi · 48 visual interaktif
+              </span>
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                <Clock className="h-3.5 w-3.5" />
+                ~{formatDuration(totalEstimatedMinutes)}
+              </span>
+            </div>
           </div>
         </div>
       </div>
-
-      {/* Compact metric strip */}
-      <dl className="grid grid-cols-2 divide-x divide-y divide-border-subtle border-t border-border-subtle bg-surface-muted/35 sm:grid-cols-4 sm:divide-y-0">
-        <div className="px-5 py-4">
-          <dt className="text-xs text-muted">Materi Lengkap Selesai</dt>
-          <dd className="mt-1 flex items-baseline gap-1.5 font-mono text-lg font-semibold text-heading tabular-nums">
-            {completedStage2Lessons}
-            <span className="text-xs font-normal text-muted">/ {totalStage2Lessons}</span>
-          </dd>
-        </div>
-        <div className="px-5 py-4">
-          <dt className="text-xs text-muted">Modul Selesai</dt>
-          <dd className="mt-1 flex items-baseline gap-1.5 font-mono text-lg font-semibold text-heading tabular-nums">
-            {completedModules}
-            <span className="text-xs font-normal text-muted">/ {totalModules}</span>
-          </dd>
-        </div>
-        <div className="px-5 py-4">
-          <dt className="text-xs text-muted">Berjalan / Belum Mulai</dt>
-          <dd className="mt-1 font-mono text-lg font-semibold text-heading tabular-nums">
-            {inProgressModules} / {notStartedModules}
-          </dd>
-        </div>
-        <div className="px-5 py-4">
-          <dt className="text-xs text-muted">Est. Total Kurikulum</dt>
-          <dd className="mt-1 font-mono text-lg font-semibold text-heading tabular-nums">
-            {formatDuration(totalEstimatedMinutes)}
-          </dd>
-        </div>
-      </dl>
     </section>
   );
 }
