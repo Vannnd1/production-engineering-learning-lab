@@ -48,6 +48,7 @@ export function LessonContentView({
   }));
   const deckTopRef = useRef<HTMLElement | null>(null);
   const outlineRef = useRef<HTMLDivElement | null>(null);
+  const outlineButtonRef = useRef<HTMLButtonElement | null>(null);
   const outlinePanelId = useId();
 
   const rawIndex = deckState.lessonId === lesson.id ? deckState.index : 0;
@@ -94,8 +95,13 @@ export function LessonContentView({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) {
+        return;
+      }
+
       if (e.key === 'Escape' && outlineOpen) {
         setOutlineOpen(false);
+        outlineButtonRef.current?.focus();
         return;
       }
 
@@ -149,7 +155,6 @@ export function LessonContentView({
   return (
     <article
       ref={deckTopRef}
-      key={lesson.id}
       className="@container lesson-enter scroll-mt-20 w-full space-y-5 pb-8"
     >
       {/* Top Presentation Control Bar */}
@@ -173,6 +178,7 @@ export function LessonContentView({
           <div className="flex flex-wrap items-center gap-2">
             <div ref={outlineRef} className="relative">
               <button
+                ref={outlineButtonRef}
                 type="button"
                 aria-expanded={outlineOpen}
                 aria-controls={outlinePanelId}
@@ -263,7 +269,7 @@ export function LessonContentView({
                 aria-current={isActive ? 'step' : undefined}
                 title={`Slide ${idx + 1}: ${s.navLabel}`}
                 onClick={() => goToSlide(idx)}
-                className="group flex flex-1 items-center py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                className="group flex flex-1 items-center py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               >
                 <span
                   className={`block h-2 w-full rounded-full transition-colors ${

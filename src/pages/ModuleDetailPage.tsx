@@ -275,7 +275,7 @@ export function ModuleDetailPage() {
                   type="button"
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Tutup"
-                  className="rounded p-1 text-muted hover:text-heading"
+                  className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg text-muted hover:text-heading"
                 >
                   <X className="h-4.5 w-4.5" />
                 </button>
@@ -336,6 +336,7 @@ export function ModuleDetailPage() {
               </div>
             ) : (
               <LessonContentView
+                key={activeLesson.id}
                 module={module}
                 lesson={activeLesson}
                 content={activeContent}
@@ -416,7 +417,7 @@ export function ModuleDetailPage() {
                   key={objective}
                   className="flex items-start gap-2.5 text-[15px] leading-relaxed text-body sm:text-base"
                 >
-                  <span className="mt-1 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-brand dark:bg-blue-950/60 dark:text-blue-400">
+                  <span className="mt-1 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
                     <Check className="h-3 w-3" />
                   </span>
                   <span>{objective}</span>

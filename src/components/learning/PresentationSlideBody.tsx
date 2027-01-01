@@ -122,7 +122,11 @@ export function PresentationSlideBody({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
                 <Eye className="h-3.5 w-3.5 shrink-0" />
-                <span>{slide.visual.label}</span>
+                <span>
+                  {!hasBottomExplanation && slide.title === slide.visual.label
+                    ? 'Visual Pendukung'
+                    : slide.visual.label}
+                </span>
               </span>
             </div>
             {!hasBottomExplanation && (
@@ -146,9 +150,9 @@ export function PresentationSlideBody({
               <Lightbulb className="h-4.5 w-4.5 shrink-0" />
               <span>Bayangkan Seperti Ini</span>
             </div>
-            <h3 className="mt-2 text-lg font-bold leading-snug text-heading sm:text-xl">
+            <p className="mt-2 text-lg font-bold leading-snug text-heading sm:text-xl">
               {slide.analogy.title}
-            </h3>
+            </p>
             <p className="reading-prose mt-2.5 text-base leading-[1.75] text-body sm:text-[18px]">
               {slide.analogy.text}
             </p>
