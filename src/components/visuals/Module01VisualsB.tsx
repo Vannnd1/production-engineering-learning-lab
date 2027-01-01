@@ -13,339 +13,366 @@ import {
   InteractiveVisualViewport,
   MachineAnimation,
   ProcessFlowDiagram,
+  RealisticHotspotViewer,
   VisualFrame,
+  type HotspotPin,
 } from './index';
-
-type SheetOpId = 'mechanical-press' | 'hydraulic-press' | 'cutting' | 'bending' | 'stamping';
+import { SheetMetalCycleSimulator, type SheetOpId } from './SheetMetalCycleSimulator';
 
 const SHEET_OPS: {
   id: SheetOpId;
+  stepNum: number;
   label: string;
+  stageRole: string;
   machineName: string;
   summary: string;
-  keyParts: { num: number; name: string; desc: string }[];
+  assetSrc: string;
+  assetBadge: string;
+  hotspots: HotspotPin[];
+  phaseHotspotIds: string[]; // maps cycle phase 0..3 -> active hotspot id
+  keyParts: { id: string; num: number; name: string; desc: string }[];
 }[] = [
   {
-    id: 'mechanical-press',
-    label: 'Mechanical Power Press',
-    machineName: 'Mesin Power Press Mekanis (C-Frame / Eccentric Flywheel)',
-    summary: 'Menggunakan flywheel, clutch, dan poros engkol untuk langkah cepat dan konsisten pada pemotongan atau punching volume tinggi.',
-    keyParts: [
-      { num: 1, name: 'Flywheel & Motor', desc: 'Menyimpan energi kinetik putar untuk torsi hentakan tekan.' },
-      { num: 2, name: 'Ram / Slide', desc: 'Bergerak vertikal turun-naik membawa upper die.' },
-      { num: 3, name: 'Upper & Lower Die', desc: 'Cetakan baja keras sesuai geometri panel/lubang.' },
-      { num: 4, name: 'Bolster Plate', desc: 'Meja baja tebal ber-T-slot penahan lower die.' },
-      { num: 5, name: 'Light Curtain & Guard', desc: 'Sensor pengaman optik menghentikan ram jika tangan melintas.' },
-    ],
-  },
-  {
-    id: 'hydraulic-press',
-    label: 'Hydraulic Press',
-    machineName: 'Mesin Press Hidrolik (H-Frame / Twin Cylinder)',
-    summary: 'Menggunakan oli bertekanan tinggi untuk gaya tekan besar yang rata di seluruh langkah — ideal untuk deep drawing & forming kabinet.',
-    keyParts: [
-      { num: 1, name: 'Hydraulic Cylinder', desc: 'Silinder oli bertekanan tinggi mendorong ram secara halus.' },
-      { num: 2, name: 'Guide Tie-Rods', desc: 'Empat kolom pemandu menjaga keselarasan vertikal.' },
-      { num: 3, name: 'Upper & Lower Die', desc: 'Cetakan pembentukan kontur pelat pintu/kabinet.' },
-      { num: 4, name: 'HPU & Gauge', desc: 'Tangki, pompa, relief valve, dan pengukur tekanan kerja.' },
-      { num: 5, name: 'Two-Hand Console', desc: 'Tombol tekan dua tangan agar tangan operator di luar zona jepit.' },
-    ],
-  },
-  {
     id: 'cutting',
-    label: 'Cutting / Shearing',
+    stepNum: 1,
+    label: '1. Cutting / Shearing',
+    stageRole: 'Tahap 1 · Potong Lembaran Datar',
     machineName: 'Mesin Shearing / Guillotine Sheet Metal Cutting',
-    summary: 'Pisau atas miring turun memotong coil/lembaran baja menjadi blank berukuran presisi sebelum proses tekuk.',
+    summary:
+      'Tahap pertama jalur logam: pisau atas miring turun memotong coil/lembaran baja datar menjadi ukuran blank presisi sebelum dilubangi atau ditekuk.',
+    assetSrc: INDUSTRIAL_ASSETS.guillotineShear3d,
+    assetBadge: 'Tahap 1 · Guillotine Shear',
+    hotspots: [
+      { id: 'blade', label: 'Upper Blade', shortCode: '1', xPct: 51, yPct: 39, tone: 'blue', labelAlign: 'right' },
+      { id: 'clamps', label: 'Hold-Down', shortCode: '2', xPct: 38, yPct: 46, tone: 'amber', labelAlign: 'left' },
+      { id: 'backgauge', label: 'Backgauge', shortCode: '3', xPct: 60, yPct: 29, tone: 'amber', labelAlign: 'top' },
+      { id: 'bed', label: 'Support Bed', shortCode: '4', xPct: 44, yPct: 67, tone: 'slate', labelAlign: 'bottom' },
+      { id: 'hpu', label: 'Unit Hidrolik', shortCode: '5', xPct: 81, yPct: 52, tone: 'slate', labelAlign: 'bottom' },
+    ],
+    phaseHotspotIds: ['backgauge', 'clamps', 'blade', 'bed'],
     keyParts: [
-      { num: 1, name: 'Upper Shear Blade', desc: 'Pisau baja tajam bersudut miring untuk potong halus.' },
-      { num: 2, name: 'Hold-Down Clamps', desc: 'Silinder penjepit mencegah pelat bergeser saat dipotong.' },
-      { num: 3, name: 'Backgauge', desc: 'Pembatas belakang otomatis penentu panjang potongan.' },
-      { num: 4, name: 'Lower Blade & Bed', desc: 'Landasan pisau bawah; clearance menentukan bebas burr.' },
+      { id: 'blade', num: 1, name: 'Upper Shear Blade', desc: 'Pisau baja tajam bersudut miring untuk potong halus.' },
+      { id: 'clamps', num: 2, name: 'Hold-Down Clamps', desc: 'Silinder penjepit mencegah pelat bergeser saat dipotong.' },
+      { id: 'backgauge', num: 3, name: 'Backgauge', desc: 'Pembatas belakang otomatis penentu panjang potongan.' },
+      { id: 'bed', num: 4, name: 'Lower Blade & Bed', desc: 'Landasan pisau bawah; clearance menentukan bebas burr.' },
+      { id: 'hpu', num: 5, name: 'Hydraulic Motor Unit', desc: 'Penggerak hidrolik untuk tenaga potong dan penjepitan stabil.' },
+    ],
+  },
+  {
+    id: 'mechanical-press',
+    stepNum: 2,
+    label: '2. Punching / Piercing',
+    stageRole: 'Tahap 2 · Lubangi & Coak Sudut',
+    machineName: 'Mesin Power Press Mekanis (C-Frame / Eccentric Flywheel)',
+    summary:
+      'Tahap kedua: menggunakan flywheel, clutch, dan poros engkol untuk melubangi baut/engsel (piercing) dan mencoak sudut (notching) dengan langkah cepat.',
+    assetSrc: INDUSTRIAL_ASSETS.mechanicalPress3d,
+    assetBadge: 'Tahap 2 · Mechanical Power Press',
+    hotspots: [
+      { id: 'flywheel', label: 'Flywheel', shortCode: '1', xPct: 59, yPct: 19, tone: 'amber', labelAlign: 'left' },
+      { id: 'ram', label: 'Ram / Slide', shortCode: '2', xPct: 50, yPct: 39, tone: 'blue', labelAlign: 'left' },
+      { id: 'die', label: 'Die & Blank', shortCode: '3', xPct: 50, yPct: 55, tone: 'blue', labelAlign: 'left' },
+      { id: 'bolster', label: 'Bolster T-Slot', shortCode: '4', xPct: 49, yPct: 68, tone: 'slate', labelAlign: 'bottom' },
+      { id: 'curtain', label: 'Light Curtain', shortCode: '5', xPct: 61.7, yPct: 49, tone: 'green', labelAlign: 'right' },
+      { id: 'console', label: 'Panel Kontrol', shortCode: '6', xPct: 69, yPct: 61, tone: 'slate', labelAlign: 'bottom' },
+    ],
+    phaseHotspotIds: ['curtain', 'flywheel', 'die', 'ram'],
+    keyParts: [
+      { id: 'flywheel', num: 1, name: 'Flywheel & Motor', desc: 'Menyimpan energi kinetik putar untuk torsi hentakan tekan.' },
+      { id: 'ram', num: 2, name: 'Ram / Slide', desc: 'Bergerak vertikal turun-naik membawa upper die.' },
+      { id: 'die', num: 3, name: 'Upper & Lower Die', desc: 'Cetakan baja keras sesuai geometri panel/lubang.' },
+      { id: 'bolster', num: 4, name: 'Bolster Plate', desc: 'Meja baja tebal ber-T-slot penahan lower die.' },
+      { id: 'curtain', num: 5, name: 'Light Curtain & Guard', desc: 'Sensor pengaman optik menghentikan ram jika tangan melintas.' },
+      { id: 'console', num: 6, name: 'Panel Kontrol Operator', desc: 'Tombol start dua tangan & emergency stop terintegrasi.' },
     ],
   },
   {
     id: 'bending',
-    label: 'Bending (Press Brake)',
+    stepNum: 3,
+    label: '3. Bending (Press Brake)',
+    stageRole: 'Tahap 3 · Tekuk Sudut 90°',
     machineName: 'Mesin CNC Press Brake Bending',
-    summary: 'Upper V-punch menekan pelat ke V-die untuk membentuk sudut 90° dinding luar dan flensa pintu kulkas.',
+    summary:
+      'Tahap ketiga: upper V-punch menekan pelat ke V-die untuk menekuk sudut 90° dinding luar dan flensa pintu kulkas (dengan kompensasi springback).',
+    assetSrc: INDUSTRIAL_ASSETS.cncPressBrake3d,
+    assetBadge: 'Tahap 3 · CNC Press Brake',
+    hotspots: [
+      { id: 'ram', label: 'Ram Beam', shortCode: '1', xPct: 50, yPct: 38, tone: 'blue', labelAlign: 'left' },
+      { id: 'punch', label: 'V-Punch', shortCode: '2', xPct: 42, yPct: 48, tone: 'slate', labelAlign: 'left' },
+      { id: 'vdie', label: 'Multi-V Die', shortCode: '3', xPct: 51, yPct: 60, tone: 'blue', labelAlign: 'right' },
+      { id: 'arms', label: 'Support Arm', shortCode: '4', xPct: 62, yPct: 69, tone: 'slate', labelAlign: 'bottom' },
+      { id: 'pendant', label: 'CNC Pendant', shortCode: '5', xPct: 79, yPct: 43, tone: 'green', labelAlign: 'bottom' },
+    ],
+    phaseHotspotIds: ['arms', 'punch', 'vdie', 'ram'],
     keyParts: [
-      { num: 1, name: 'Ram Beam', desc: 'Balok penekan atas yang dikendalikan silinder kiri-kanan.' },
-      { num: 2, name: 'Segmented V-Punch', desc: 'Pisau tekuk modular sesuai lebar kabinet.' },
-      { num: 3, name: 'Multi-V Lower Die', desc: 'Alur V penentu radius tekuk dan sudut springback.' },
-      { num: 4, name: 'Sheet Support Arms', desc: 'Penopang lembaran depan agar pelat panjang tetap rata.' },
+      { id: 'ram', num: 1, name: 'Ram Beam', desc: 'Balok penekan atas yang dikendalikan silinder kiri-kanan.' },
+      { id: 'punch', num: 2, name: 'Segmented V-Punch', desc: 'Pisau tekuk modular sesuai lebar kabinet.' },
+      { id: 'vdie', num: 3, name: 'Multi-V Lower Die', desc: 'Alur V penentu radius tekuk dan sudut springback.' },
+      { id: 'arms', num: 4, name: 'Sheet Support Arms', desc: 'Penopang lembaran depan agar pelat panjang tetap rata.' },
+      { id: 'pendant', num: 5, name: 'CNC Control Pendant', desc: 'Panel lengan ayun untuk pengaturan sudut & urutan tekuk.' },
+    ],
+  },
+  {
+    id: 'hydraulic-press',
+    stepNum: 4,
+    label: '4. Deep Drawing (Hydraulic)',
+    stageRole: 'Tahap 4 · Tarik Kontur Dalam',
+    machineName: 'Mesin Press Hidrolik (H-Frame / Twin Cylinder)',
+    summary:
+      'Tahap keempat (untuk panel berkontur dalam): oli bertekanan tinggi memberi gaya tekan halus dan rata sepanjang langkah untuk deep drawing kabinet/pintu.',
+    assetSrc: INDUSTRIAL_ASSETS.hydraulicPress3d,
+    assetBadge: 'Tahap 4 · Hydraulic Press',
+    hotspots: [
+      { id: 'cylinders', label: 'Silinder Hidrolik', shortCode: '1', xPct: 44, yPct: 13, tone: 'amber', labelAlign: 'left' },
+      { id: 'tierod', label: 'Guide Tie-Rod', shortCode: '2', xPct: 35, yPct: 40, tone: 'slate', labelAlign: 'left' },
+      { id: 'die', label: 'Deep-Draw Die', shortCode: '3', xPct: 50, yPct: 57, tone: 'blue', labelAlign: 'left' },
+      { id: 'hpu', label: 'HPU & Gauge', shortCode: '4', xPct: 77, yPct: 68, tone: 'amber', labelAlign: 'top' },
+      { id: 'console', label: 'Two-Hand Console', shortCode: '5', xPct: 25.5, yPct: 64, tone: 'green', labelAlign: 'bottom' },
+    ],
+    phaseHotspotIds: ['console', 'cylinders', 'die', 'hpu'],
+    keyParts: [
+      { id: 'cylinders', num: 1, name: 'Hydraulic Cylinder', desc: 'Silinder oli bertekanan tinggi mendorong ram secara halus.' },
+      { id: 'tierod', num: 2, name: 'Guide Tie-Rods', desc: 'Empat kolom pemandu menjaga keselarasan vertikal.' },
+      { id: 'die', num: 3, name: 'Upper & Lower Die', desc: 'Cetakan pembentukan kontur pelat pintu/kabinet.' },
+      { id: 'hpu', num: 4, name: 'HPU & Gauge', desc: 'Tangki, pompa, relief valve, dan pengukur tekanan kerja.' },
+      { id: 'console', num: 5, name: 'Two-Hand Console', desc: 'Tombol tekan dua tangan agar tangan operator di luar zona jepit.' },
     ],
   },
   {
     id: 'stamping',
-    label: 'Stamping / Emboss',
-    machineName: 'Stamping Die & Embossing Kontur',
-    summary: 'Kombinasi forming, piercing, dan embossing rusuk penguat dalam satu atau beberapa tahapan progressive die.',
+    stepNum: 5,
+    label: '5. Stamping / Emboss',
+    stageRole: 'Tahap 5 · Rusuk Pengaku & Detail',
+    machineName: 'Stamping Die & Embossing Kontur (Progressive Die)',
+    summary:
+      'Tahap kelima (pembentukan detail & pengaku): kombinasi piercing dan embossing rusuk penguat secara progresif agar panel tipis kaku dan siap rakit.',
+    assetSrc: INDUSTRIAL_ASSETS.stampingDieSet3d,
+    assetBadge: 'Tahap 5 · Progressive Die Set',
+    hotspots: [
+      { id: 'pins', label: 'Guide Pin', shortCode: '1', xPct: 31.5, yPct: 59, tone: 'slate', labelAlign: 'bottom' },
+      { id: 'emboss', label: 'Emboss Insert', shortCode: '2', xPct: 51, yPct: 41, tone: 'amber', labelAlign: 'right' },
+      { id: 'punches', label: 'Piercing Punch', shortCode: '3', xPct: 39, yPct: 45, tone: 'blue', labelAlign: 'left' },
+      { id: 'stripper', label: 'Stripper & Springs', shortCode: '4', xPct: 68, yPct: 32, tone: 'blue', labelAlign: 'top' },
+      { id: 'strip', label: 'Metal Strip', shortCode: '5', xPct: 66, yPct: 55, tone: 'green', labelAlign: 'bottom' },
+    ],
+    phaseHotspotIds: ['strip', 'stripper', 'emboss', 'pins'],
     keyParts: [
-      { num: 1, name: 'Die Set Guide Pins', desc: 'Pin pemandu memastikan posisi upper/lower die presisi.' },
-      { num: 2, name: 'Embossing Rib Insert', desc: 'Membentuk rusuk pengaku agar panel tipis tidak melendut.' },
-      { num: 3, name: 'Piercing Punches', desc: 'Membuat lubang baut engsel dan slot kabel presisi.' },
-      { num: 4, name: 'Stripper Plate', desc: 'Melepaskan panel logam rata setelah langkah tekan selesai.' },
+      { id: 'pins', num: 1, name: 'Die Set Guide Pins', desc: 'Pin pemandu memastikan posisi upper/lower die presisi.' },
+      { id: 'emboss', num: 2, name: 'Embossing Rib Insert', desc: 'Membentuk rusuk pengaku agar panel tipis tidak melendut.' },
+      { id: 'punches', num: 3, name: 'Piercing Punches', desc: 'Membuat lubang baut engsel dan slot kabel presisi.' },
+      { id: 'stripper', num: 4, name: 'Stripper Plate & Springs', desc: 'Melepaskan panel logam rata setelah langkah tekan selesai.' },
+      { id: 'strip', num: 5, name: 'Progressive Strip', desc: 'Lembaran yang bergerak bertahap dari lubang ke kontur emboss.' },
     ],
   },
 ];
 
+type SheetViewMode = 'split' | '3d' | 'animation';
+
 /**
- * m01-l06 — Realistic Sheet Metal Industrial Machines + Labeled Parts + Before/After
+ * m01-l03 — Photorealistic 3D Sheet Metal Machines + Live Mechanical Cycle Animation + Before/After
+ * Ordered chronologically by production flow: 1. Cutting -> 2. Punching -> 3. Bending -> 4. Deep Drawing -> 5. Stamping/Emboss
  */
 export function SheetMetalExpandedVisual() {
-  const [op, setOp] = useState<SheetOpId>('mechanical-press');
+  const [op, setOp] = useState<SheetOpId>('cutting');
+  const [viewMode, setViewMode] = useState<SheetViewMode>('split');
+  const [selectedPartId, setSelectedPartId] = useState<string>('blade');
+  const [activePhase, setActivePhase] = useState<number>(0);
+
   const currentOp = SHEET_OPS.find((o) => o.id === op) ?? SHEET_OPS[0];
+  const activeHotspotId =
+    currentOp.hotspots.find((h) => h.id === selectedPartId)?.id ??
+    currentOp.phaseHotspotIds[activePhase] ??
+    currentOp.hotspots[0]?.id;
+  const activePhasePin = currentOp.hotspots.find(
+    (h) => h.id === currentOp.phaseHotspotIds[activePhase],
+  );
 
-  const renderMachineIllustration = (id: SheetOpId, showLabels: boolean) => {
-    const pin = (n: number, x: number, y: number, lbl: string, align: 'start' | 'end' = 'start') =>
-      showLabels ? (
-        <g key={`${id}-${n}`}>
-          <circle cx={x} cy={y} r="9" className="fill-blue-600 stroke-white" strokeWidth="1.8" />
-          <text x={x} y={y + 3.2} textAnchor="middle" className="fill-white font-mono text-[8.5px] font-bold">{n}</text>
-          <rect
-            x={align === 'start' ? x + 13 : x - 13 - lbl.length * 5.2 - 10}
-            y={y - 8}
-            width={lbl.length * 5.2 + 10}
-            height="16"
-            rx="4"
-            className="fill-white/95 stroke-slate-300 dark:fill-slate-900/95 dark:stroke-slate-600"
-            strokeWidth="0.9"
-          />
-          <text
-            x={align === 'start' ? x + 18 : x - 18}
-            y={y + 3}
-            textAnchor={align}
-            className="fill-slate-900 font-mono text-[8px] font-semibold dark:fill-slate-100"
-          >
-            {lbl}
-          </text>
-        </g>
-      ) : null;
-
-    return (
-      <svg viewBox="0 0 640 285" className="h-auto w-full" role="img" aria-label={currentOp.machineName}>
-        <IndustrialSvgDefs prefix={`sm-${id}`} />
-        {/* Floor perspective shadow */}
-        <ellipse cx="320" cy="260" rx="220" ry="14" className="fill-slate-900/15 dark:fill-black/40" />
-
-        {id === 'mechanical-press' && (
-          <g filter={`url(#sm-${id}-shadow)`}>
-            {/* C-Frame industrial body */}
-            <path d="M220 250 L220 42 L404 42 L404 108 L296 108 L296 184 L414 184 L414 250 Z" fill={`url(#sm-${id}-machine-blue)`} stroke="#10253a" strokeWidth="2" strokeLinejoin="round" />
-            {/* Side depth bevel */}
-            <path d="M404 42 L434 54 L434 118 L404 108 Z" fill="#18324a" />
-            <path d="M414 184 L444 192 L444 250 L414 250 Z" fill="#18324a" />
-            {/* Flywheel side wheel */}
-            <circle cx="212" cy="76" r="34" fill={`url(#sm-${id}-cast-dark)`} stroke="#94a3b8" strokeWidth="3" />
-            <circle cx="212" cy="76" r="14" fill={`url(#sm-${id}-steel)`} />
-            <circle cx="212" cy="76" r="5" fill="#1e293b" />
-            {/* Slide / Ram */}
-            <rect x="304" y="108" width="90" height="36" rx="2" fill={`url(#sm-${id}-steel)`} stroke="#334155" strokeWidth="1.4" />
-            <rect x="300" y="108" width="8" height="44" fill={`url(#sm-${id}-brass)`} />
-            <rect x="390" y="108" width="8" height="44" fill={`url(#sm-${id}-brass)`} />
-            {/* Upper & Lower die + Sheet */}
-            <rect x="312" y="144" width="74" height="14" fill={`url(#sm-${id}-cast-dark)`} />
-            <rect x="292" y="160" width="114" height="4" fill="#38bdf8" />
-            <rect x="312" y="165" width="74" height="16" fill={`url(#sm-${id}-cast-dark)`} />
-            {/* T-slot bolster plate */}
-            <rect x="288" y="181" width="128" height="14" fill={`url(#sm-${id}-steel)`} stroke="#334155" strokeWidth="1.2" />
-            <line x1="288" y1="186" x2="416" y2="186" stroke="#334155" strokeWidth="1" />
-            {/* Light curtain yellow bar */}
-            <rect x="424" y="114" width="10" height="72" rx="2" fill="#eab308" stroke="#854d0e" strokeWidth="1.2" />
-            {[124, 138, 152, 166, 178].map((y) => (
-              <line key={y} x1="424" y1={y} x2="298" y2={y} stroke="#ef4444" strokeWidth="0.9" strokeDasharray="3 3" opacity="0.7" />
-            ))}
-            {/* Control pedestal */}
-            <rect x="478" y="168" width="12" height="86" fill={`url(#sm-${id}-cast-dark)`} />
-            <rect x="462" y="156" width="46" height="22" rx="4" fill={`url(#sm-${id}-steel)`} stroke="#334155" strokeWidth="1.2" />
-            <circle cx="474" cy="167" r="4" fill="#22c55e" />
-            <circle cx="485" cy="167" r="4.5" fill="#dc2626" />
-            <circle cx="496" cy="167" r="4" fill="#22c55e" />
-            {pin(1, 182, 74, 'Flywheel & Clutch', 'end')}
-            {pin(2, 350, 124, 'Ram / Slide (Gibs)', 'start')}
-            {pin(3, 352, 162, 'Upper & Lower Die', 'end')}
-            {pin(4, 344, 191, 'Bolster T-Slot', 'end')}
-            {pin(5, 434, 134, 'Safety Light Curtain', 'start')}
-          </g>
-        )}
-
-        {id === 'hydraulic-press' && (
-          <g filter={`url(#sm-${id}-shadow)`}>
-            {/* H-Frame Crown + Base */}
-            <rect x="196" y="42" width="248" height="44" rx="4" fill={`url(#sm-${id}-machine-blue)`} stroke="#10253a" strokeWidth="2" />
-            <rect x="196" y="206" width="248" height="48" rx="4" fill={`url(#sm-${id}-machine-blue)`} stroke="#10253a" strokeWidth="2" />
-            {/* 4 Chrome Tie-Rods */}
-            <rect x="212" y="86" width="18" height="120" fill={`url(#sm-${id}-chrome)`} stroke="#475569" strokeWidth="1" />
-            <rect x="410" y="86" width="18" height="120" fill={`url(#sm-${id}-chrome)`} stroke="#475569" strokeWidth="1" />
-            {/* Dual hydraulic cylinders above crown */}
-            <rect x="262" y="16" width="40" height="44" rx="3" fill={`url(#sm-${id}-cast-dark)`} stroke="#1e293b" strokeWidth="1.5" />
-            <rect x="338" y="16" width="40" height="44" rx="3" fill={`url(#sm-${id}-cast-dark)`} stroke="#1e293b" strokeWidth="1.5" />
-            <rect x="275" y="60" width="14" height="58" fill={`url(#sm-${id}-chrome)`} />
-            <rect x="351" y="60" width="14" height="58" fill={`url(#sm-${id}-chrome)`} />
-            {/* Moving platen & deep-draw die */}
-            <rect x="234" y="116" width="172" height="26" rx="2" fill={`url(#sm-${id}-steel)`} stroke="#334155" strokeWidth="1.4" />
-            <path d="M256 142 H384 V156 H356 V172 H284 V156 H256 Z" fill={`url(#sm-${id}-cast-dark)`} />
-            <path d="M248 173 H282 V186 H358 V173 H392" fill="none" stroke="#38bdf8" strokeWidth="4" />
-            <path d="M254 176 H280 V189 H360 V176 H386 V206 H254 Z" fill={`url(#sm-${id}-cast-dark)`} />
-            {/* Side HPU tank + gauge */}
-            <rect x="466" y="146" width="84" height="106" rx="4" fill={`url(#sm-${id}-cast-dark)`} stroke="#1e293b" strokeWidth="1.6" />
-            <rect x="480" y="182" width="10" height="42" rx="2" fill={`url(#sm-${id}-oil)`} />
-            <circle cx="508" cy="128" r="13" fill="#f8fafc" stroke="#334155" strokeWidth="2" />
-            <line x1="508" y1="128" x2="516" y2="121" stroke="#dc2626" strokeWidth="2" />
-            <path d="M484 146 V32 H378" fill="none" stroke="#1e293b" strokeWidth="3.5" />
-            {/* Two-hand operator box */}
-            <rect x="132" y="176" width="44" height="78" fill={`url(#sm-${id}-steel)`} stroke="#475569" strokeWidth="1.2" />
-            <rect x="122" y="168" width="64" height="16" rx="3" fill={`url(#sm-${id}-cast-dark)`} />
-            <circle cx="136" cy="176" r="4" fill="#22c55e" />
-            <circle cx="172" cy="176" r="4" fill="#22c55e" />
-            {pin(1, 282, 34, 'Hydraulic Cylinder', 'end')}
-            {pin(2, 221, 134, 'Guide Tie-Rod', 'end')}
-            {pin(3, 322, 166, 'Deep-Draw Die', 'start')}
-            {pin(4, 508, 128, 'HPU & Gauge', 'start')}
-            {pin(5, 154, 176, 'Two-Hand Control', 'end')}
-          </g>
-        )}
-
-        {id === 'cutting' && (
-          <g filter={`url(#sm-${id}-shadow)`}>
-            {/* Guillotine Shear housing */}
-            <rect x="180" y="64" width="290" height="186" rx="6" fill={`url(#sm-${id}-machine-blue)`} stroke="#10253a" strokeWidth="2" />
-            <rect x="200" y="138" width="250" height="44" rx="2" fill="#0f172a" opacity="0.45" />
-            {/* Front support bed */}
-            <path d="M168 182 L482 182 L462 214 L188 214 Z" fill={`url(#sm-${id}-steel)`} stroke="#334155" strokeWidth="1.5" />
-            {/* Angled shear blade */}
-            <path d="M210 130 L440 156 L440 142 L210 116 Z" fill={`url(#sm-${id}-chrome)`} stroke="#334155" strokeWidth="1.4" />
-            {/* Hold-down clamps */}
-            {[232, 276, 320, 364, 408].map((x) => (
-              <g key={x}>
-                <rect x={x - 7} y="148" width="14" height="22" rx="2" fill={`url(#sm-${id}-brass)`} stroke="#78350f" strokeWidth="1" />
-                <rect x={x - 10} y="170" width="20" height="5" fill="#1e293b" />
-              </g>
-            ))}
-            {/* Sheet metal blank being sheared */}
-            <rect x="190" y="175" width="248" height="6" fill="#38bdf8" stroke="#0369a1" strokeWidth="1" />
-            {/* Backgauge rail hint */}
-            <rect x="218" y="190" width="214" height="8" fill="#eab308" opacity="0.85" />
-            {/* Guard */}
-            <rect x="200" y="158" width="250" height="6" fill={`url(#sm-${id}-hazard)`} />
-            {pin(1, 318, 134, 'Upper Shear Blade', 'start')}
-            {pin(2, 232, 160, 'Hold-Down Clamps', 'end')}
-            {pin(3, 412, 194, 'Backgauge Stop', 'start')}
-            {pin(4, 240, 210, 'Support Bed & Lower Blade', 'end')}
-          </g>
-        )}
-
-        {id === 'bending' && (
-          <g filter={`url(#sm-${id}-shadow)`}>
-            {/* CNC Press Brake Side Frames */}
-            <rect x="166" y="42" width="44" height="212" rx="4" fill={`url(#sm-${id}-machine-blue)`} stroke="#10253a" strokeWidth="2" />
-            <rect x="430" y="42" width="44" height="212" rx="4" fill={`url(#sm-${id}-machine-blue)`} stroke="#10253a" strokeWidth="2" />
-            {/* Upper hydraulic ram beam */}
-            <rect x="192" y="54" width="256" height="62" rx="3" fill={`url(#sm-${id}-steel-v)`} stroke="#334155" strokeWidth="1.6" />
-            <rect x="176" y="34" width="24" height="44" rx="2" fill={`url(#sm-${id}-cast-dark)`} />
-            <rect x="440" y="34" width="24" height="44" rx="2" fill={`url(#sm-${id}-cast-dark)`} />
-            {/* Segmented V-Punch */}
-            <path d="M226 116 H414 V142 L320 174 L226 142 Z" fill={`url(#sm-${id}-cast-dark)`} stroke="#0f172a" strokeWidth="1.4" />
-            {/* Bent Sheet Metal Panel */}
-            <path d="M226 142 L320 180 L414 142" fill="none" stroke="#38bdf8" strokeWidth="7" strokeLinejoin="round" />
-            {/* Lower Multi-V Die */}
-            <path d="M214 186 H286 L320 198 L354 186 H426 V226 H214 Z" fill={`url(#sm-${id}-cast-dark)`} stroke="#0f172a" strokeWidth="1.6" />
-            {/* Front support arms */}
-            <rect x="242" y="218" width="16" height="36" fill={`url(#sm-${id}-steel)`} stroke="#475569" />
-            <rect x="382" y="218" width="16" height="36" fill={`url(#sm-${id}-steel)`} stroke="#475569" />
-            {/* Swing arm CNC console */}
-            <line x1="474" y1="84" x2="522" y2="84" stroke="#475569" strokeWidth="5" />
-            <rect x="514" y="92" width="58" height="46" rx="4" fill="#1e293b" stroke="#64748b" strokeWidth="2" />
-            <rect x="520" y="98" width="46" height="28" rx="2" fill="#0ea5e9" opacity="0.3" />
-            {pin(1, 320, 82, 'Upper Ram Beam', 'start')}
-            {pin(2, 260, 144, 'Segmented V-Punch', 'end')}
-            {pin(3, 392, 200, 'Lower Multi-V Die', 'start')}
-            {pin(4, 248, 242, 'Sheet Support Arm', 'end')}
-          </g>
-        )}
-
-        {id === 'stamping' && (
-          <g filter={`url(#sm-${id}-shadow)`}>
-            {/* Upper Die Shoe */}
-            <rect x="190" y="42" width="260" height="28" rx="3" fill={`url(#sm-${id}-steel)`} stroke="#334155" strokeWidth="1.6" />
-            {/* Precision Guide Pins */}
-            <rect x="210" y="70" width="14" height="114" fill={`url(#sm-${id}-chrome)`} stroke="#475569" />
-            <rect x="416" y="70" width="14" height="114" fill={`url(#sm-${id}-chrome)`} stroke="#475569" />
-            {/* Embossing Rib Insert & Piercing Punches */}
-            <rect x="256" y="70" width="128" height="38" fill={`url(#sm-${id}-cast-dark)`} stroke="#0f172a" />
-            <rect x="284" y="108" width="72" height="18" rx="3" fill={`url(#sm-${id}-brass)`} />
-            <rect x="240" y="108" width="12" height="30" fill="#0f172a" />
-            <rect x="388" y="108" width="12" height="30" fill="#0f172a" />
-            {/* Stripper Plate */}
-            <rect x="228" y="138" width="184" height="12" fill={`url(#sm-${id}-steel)`} stroke="#334155" />
-            {/* Stamped Metal Sheet */}
-            <path d="M168 172 H246 L268 158 H372 L394 172 H472" fill="none" stroke="#38bdf8" strokeWidth="6" strokeLinejoin="round" />
-            {/* Lower Die Shoe & Cavity */}
-            <path d="M190 184 H240 L262 170 H378 L400 184 H450 V228 H190 Z" fill={`url(#sm-${id}-cast-dark)`} stroke="#0f172a" strokeWidth="1.6" />
-            <rect x="178" y="228" width="284" height="20" rx="3" fill={`url(#sm-${id}-steel)`} stroke="#334155" />
-            {pin(1, 217, 94, 'Die Guide Pin', 'end')}
-            {pin(2, 320, 114, 'Emboss Rib Insert', 'start')}
-            {pin(3, 394, 122, 'Piercing Punch', 'start')}
-            {pin(4, 240, 144, 'Stripper Plate', 'end')}
-          </g>
-        )}
-      </svg>
-    );
+  const handleSelectOp = (nextOp: SheetOpId) => {
+    setOp(nextOp);
+    const meta = SHEET_OPS.find((o) => o.id === nextOp);
+    if (meta?.keyParts[0]) {
+      setSelectedPartId(meta.keyParts[0].id);
+    }
+    setActivePhase(0);
   };
 
   return (
     <VisualFrame
-      title="Mesin Sheet Metal Industri & Perbandingan Sebelum/Sesudah Proses"
-      subtitle="Pilih jenis mesin industri untuk mengenali komponen fisik utamanya, lalu bandingkan profil lembaran logam sebelum dan sesudah dibentuk."
-      visualType="Industrial Machine · Before/After"
-      conceptualBadge="Ilustrasi Teknis 3D-Shaded"
-      relationshipNote="Presisi blank pada Cutting & Punching menentukan apakah flensa saat Bending dan kontur Stamping tepat masuk ke jig perakitan kabinet."
+      title="Alur Mesin Sheet Metal (Urutan 1 → 5): 3D Realistis & Animasi Live"
+      subtitle="Ikuti urutan proses dari kiri ke kanan (1. Potong → 2. Lubangi → 3. Tekuk → 4. Tarik Dalam → 5. Emboss). Klik tiap tahap untuk melihat mesin 3D sekaligus animasi siklus geraknya."
+      visualType="Alur Urut 1–5 · 3D Studio & Animasi Live"
+      conceptualBadge="Visual Realistis & Animasi Live"
+      relationshipNote="Presisi blank pada tahap 1 (Cutting) dan 2 (Punching) menentukan apakah sudut tahap 3 (Bending / springback) serta kontur tahap 4–5 (Deep Drawing & Stamping) tepat masuk ke jig perakitan kabinet."
       controls={
-        <div className="flex flex-wrap gap-1">
-          {SHEET_OPS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setOp(item.id)}
-              aria-pressed={op === item.id}
-              className={`rounded-md border px-2 py-1 font-mono text-[10px] font-medium transition-colors ${
-                op === item.id
-                  ? 'border-blue-600 bg-blue-600 text-white'
-                  : 'border-border-subtle bg-surface text-body hover:bg-surface-hover'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="Pilih tahapan mesin Sheet Metal secara berurutan"
+          >
+            {SHEET_OPS.map((item, idx) => (
+              <div key={item.id} className="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleSelectOp(item.id)}
+                  aria-pressed={op === item.id}
+                  className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                    op === item.id
+                      ? 'border-brand-solid bg-brand-solid text-white shadow-xs'
+                      : 'border-border-subtle bg-surface text-body hover:border-brand/50 hover:bg-surface-hover hover:text-heading'
+                  }`}
+                >
+                  {item.label}
+                </button>
+                {idx < SHEET_OPS.length - 1 && (
+                  <span aria-hidden="true" className="hidden text-sm font-bold text-muted sm:inline">
+                    →
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div
+            className="inline-flex w-fit items-center rounded-lg border border-border-subtle bg-surface-muted/70 p-0.5 text-xs"
+            role="group"
+            aria-label="Pilih mode tampilan visual mesin"
+          >
+            {(
+              [
+                { id: 'split', label: 'Berdampingan' },
+                { id: '3d', label: '3D Realistis' },
+                { id: 'animation', label: 'Animasi Live' },
+              ] as const
+            ).map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                onClick={() => setViewMode(mode.id)}
+                aria-pressed={viewMode === mode.id}
+                className={`min-h-[32px] rounded-md px-2.5 py-1 font-semibold transition-colors ${
+                  viewMode === mode.id
+                    ? 'bg-surface text-heading shadow-xs'
+                    : 'text-muted hover:text-heading'
+                }`}
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
         </div>
       }
     >
-      <div className="space-y-4">
-        <InteractiveVisualViewport
-          title={currentOp.machineName}
-          enable3dTilt
-          surfaceClassName="bg-[#f4f6f9] dark:bg-slate-900"
+      <div className="@container space-y-4">
+        <div
+          className={
+            viewMode === 'split'
+              ? 'grid gap-4 @[980px]:grid-cols-2 @[980px]:items-start'
+              : 'space-y-4'
+          }
         >
-          {({ showLabels }) => (
-            <div className="p-2">{renderMachineIllustration(op, showLabels)}</div>
-          )}
-        </InteractiveVisualViewport>
-
-        <div className="rounded-xl border border-border-subtle bg-surface-muted/40 p-3.5 text-xs">
-          <p className="font-semibold text-heading">{currentOp.machineName}</p>
-          <p className="mt-0.5 text-body">{currentOp.summary}</p>
-          <div className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {currentOp.keyParts.map((p) => (
-              <div key={p.num} className="flex items-start gap-2 rounded-lg border border-border-subtle bg-surface p-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 font-mono text-[9.5px] font-bold text-white">
-                  {p.num}
+          {viewMode !== 'animation' && (
+            <div className="min-w-0 space-y-2">
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <span className="font-mono text-xs font-semibold uppercase tracking-wide text-muted">
+                  Tampilan 3D Realistis (Klik Hotspot / Zoom)
                 </span>
-                <div>
-                  <p className="font-semibold text-heading">{p.name}</p>
-                  <p className="text-[10.5px] text-muted">{p.desc}</p>
-                </div>
+                <span className="font-mono text-xs font-medium text-brand">
+                  {currentOp.stageRole}
+                </span>
               </div>
-            ))}
+              <RealisticHotspotViewer
+                src={currentOp.assetSrc}
+                alt={currentOp.machineName}
+                title={currentOp.machineName}
+                assetBadge={currentOp.assetBadge}
+                aspectRatio="16 / 9"
+                objectFit="cover"
+                hotspots={currentOp.hotspots}
+                selectedId={activeHotspotId}
+                onSelect={(id) => setSelectedPartId(id)}
+                svgOverlay={
+                  activePhasePin ? (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-amber-400/90 bg-amber-400/15 shadow-[0_0_20px_rgba(251,191,36,0.45)] transition-all duration-300"
+                      style={{
+                        left: `${activePhasePin.xPct}%`,
+                        top: `${activePhasePin.yPct}%`,
+                      }}
+                    />
+                  ) : undefined
+                }
+              />
+            </div>
+          )}
+
+          {viewMode !== '3d' && (
+            <div className="min-w-0 space-y-2">
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <span className="font-mono text-xs font-semibold uppercase tracking-wide text-muted">
+                  Simulasi Animasi Cara Kerja Mesin
+                </span>
+                <span className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  60 FPS · Interaktif
+                </span>
+              </div>
+              <SheetMetalCycleSimulator op={op} onPhaseChange={setActivePhase} />
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-xl border border-border-subtle bg-surface-muted/40 p-4 sm:p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-base font-bold text-heading sm:text-lg">{currentOp.machineName}</p>
+            <span className="text-xs font-medium text-muted">
+              Klik kartu komponen untuk menyorot lokasi pada gambar 3D
+            </span>
+          </div>
+          <p className="mt-1.5 text-sm leading-relaxed text-body sm:text-[15px]">
+            {currentOp.summary}
+          </p>
+          <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2 @[900px]:grid-cols-3">
+            {currentOp.keyParts.map((p) => {
+              const selected = p.id === activeHotspotId;
+              const isPhaseActive = currentOp.phaseHotspotIds[activePhase] === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedPartId(p.id);
+                    if (viewMode === 'animation') setViewMode('split');
+                  }}
+                  aria-pressed={selected}
+                  className={`flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors ${
+                    selected
+                      ? 'border-brand bg-brand-soft'
+                      : isPhaseActive
+                        ? 'border-amber-400/70 bg-amber-50/40 dark:border-amber-600/60 dark:bg-amber-950/25'
+                        : 'border-border-subtle bg-surface hover:bg-surface-hover'
+                  }`}
+                >
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold text-white ${
+                      selected
+                        ? 'bg-brand-solid'
+                        : isPhaseActive
+                          ? 'bg-amber-500'
+                          : 'bg-slate-600'
+                    }`}
+                  >
+                    {p.num}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-heading">{p.name}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-body sm:text-sm">
+                      {p.desc}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -353,53 +380,276 @@ export function SheetMetalExpandedVisual() {
           beforeTitle="Sebelum Proses: Lembaran Logam Datar (Flat Blank)"
           afterTitle={`Sesudah Proses: ${currentOp.label}`}
           beforeContent={
-            <svg viewBox="0 0 300 120" className="h-auto w-full min-w-[220px]" role="img" aria-label="Lembaran baja datar sebelum diproses">
-              <IndustrialSvgDefs prefix="sm-bef" />
-              <polygon points="36,64 134,26 264,54 166,94" fill="url(#sm-bef-steel)" stroke="#475569" strokeWidth="1.6" />
-              <polygon points="36,64 166,94 166,100 36,70" fill="#64748b" />
-              <polygon points="166,94 264,54 264,60 166,100" fill="#475569" />
-              <text x="150" y="114" textAnchor="middle" className="fill-slate-600 font-mono text-[8.5px] dark:fill-slate-300">
-                Flat Galvanized / Pre-Coated Steel Blank
-              </text>
-            </svg>
+            <div className="space-y-2">
+              <div className="overflow-hidden rounded-lg border border-border-subtle bg-[#eceff3]">
+                <img
+                  src={INDUSTRIAL_ASSETS.sheetBeforeFlat}
+                  alt="Lembaran baja datar sebelum diproses"
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-video w-full object-cover"
+                />
+              </div>
+              <p className="text-center text-xs font-medium text-body sm:text-sm">
+                Pelat baja galvanis datar utuh sebelum masuk mesin
+              </p>
+            </div>
           }
           afterContent={
-            <svg viewBox="0 0 300 120" className="h-auto w-full min-w-[220px]" role="img" aria-label={`Hasil sheet metal setelah ${currentOp.label}`}>
-              <IndustrialSvgDefs prefix="sm-aft" />
-              {op === 'cutting' && (
-                <g>
-                  <polygon points="24,62 96,34 176,52 104,80" fill="url(#sm-aft-steel)" stroke="#0284c7" strokeWidth="1.8" />
-                  <polygon points="148,70 218,44 274,56 204,84" fill="#fef3c7" stroke="#d97706" strokeWidth="1.4" strokeDasharray="3 2" />
-                  <line x1="126" y1="22" x2="178" y2="96" stroke="#ef4444" strokeWidth="2" strokeDasharray="4 2" />
-                  <text x="150" y="112" textAnchor="middle" className="fill-emerald-700 font-mono text-[8.5px] font-semibold dark:fill-emerald-300">Blank Presisi Terpotong + Sisa Offcut</text>
-                </g>
-              )}
-              {op === 'mechanical-press' && (
-                <g>
-                  <polygon points="36,64 134,26 264,54 166,94" fill="url(#sm-aft-steel)" stroke="#0284c7" strokeWidth="1.8" />
-                  <ellipse cx="118" cy="52" rx="10" ry="5" fill="#0f172a" />
-                  <ellipse cx="188" cy="68" rx="10" ry="5" fill="#0f172a" />
-                  <polygon points="128,60 158,48 182,53 152,65" fill="#0f172a" />
-                  <text x="150" y="112" textAnchor="middle" className="fill-emerald-700 font-mono text-[8.5px] font-semibold dark:fill-emerald-300">Lubang Baut, Slot Kabel &amp; Bukaan Presisi</text>
-                </g>
-              )}
-              {op === 'bending' && (
-                <g>
-                  <path d="M56 32 L56 76 L176 102 L248 64 L248 24 L176 62 L56 32" fill="url(#sm-aft-steel)" stroke="#0284c7" strokeWidth="1.8" strokeLinejoin="round" />
-                  <path d="M56 76 L56 82 L176 108 L248 70 L248 64" fill="none" stroke="#475569" strokeWidth="2" />
-                  <text x="150" y="116" textAnchor="middle" className="fill-emerald-700 font-mono text-[8.5px] font-semibold dark:fill-emerald-300">Flensa U / Tekukan 90° Rangka Kabinet</text>
-                </g>
-              )}
-              {(op === 'stamping' || op === 'hydraulic-press') && (
-                <g>
-                  <polygon points="36,68 134,30 264,58 166,96" fill="url(#sm-aft-steel)" stroke="#0284c7" strokeWidth="1.8" />
-                  <polygon points="74,62 138,38 220,56 156,82" fill="url(#sm-aft-steel-v)" stroke="#1d4ed8" strokeWidth="1.5" />
-                  <line x1="100" y1="62" x2="148" y2="44" stroke="#64748b" strokeWidth="4" strokeLinecap="round" />
-                  <line x1="126" y1="70" x2="174" y2="52" stroke="#64748b" strokeWidth="4" strokeLinecap="round" />
-                  <text x="150" y="112" textAnchor="middle" className="fill-emerald-700 font-mono text-[8.5px] font-semibold dark:fill-emerald-300">Kontur 3D &amp; Rusuk Penguat (Emboss)</text>
-                </g>
-              )}
-            </svg>
+            op === 'cutting' ? (
+              <div className="space-y-2">
+                <div className="overflow-hidden rounded-lg border border-border-subtle bg-[#eceff3]">
+                  <img
+                    src={INDUSTRIAL_ASSETS.sheetAfterCutting}
+                    alt="Pelat baja setelah dipotong lurus mesin shearing"
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-video w-full object-cover"
+                  />
+                </div>
+                <p className="text-center text-xs font-semibold text-emerald-700 sm:text-sm dark:text-emerald-300">
+                  Terpotong lurus presisi: panel utama + strip sisa potongan (offcut)
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <div className="overflow-hidden rounded-lg border border-border-subtle bg-[#eceff3]">
+                  <svg
+                    viewBox="0 0 480 270"
+                    className="aspect-video w-full"
+                    role="img"
+                    aria-label={`Hasil 3D sheet metal setelah ${currentOp.label}`}
+                  >
+                    <defs>
+                      <linearGradient id="st-bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#f3f5f8" />
+                        <stop offset="100%" stopColor="#e5e9ef" />
+                      </linearGradient>
+                      <linearGradient id="st-metal-top" x1="0.1" y1="0" x2="0.9" y2="1">
+                        <stop offset="0%" stopColor="#cfd6df" />
+                        <stop offset="35%" stopColor="#e7ecf2" />
+                        <stop offset="68%" stopColor="#b9c2ce" />
+                        <stop offset="100%" stopColor="#d8dfe7" />
+                      </linearGradient>
+                      <linearGradient id="st-metal-wall-l" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#7c8796" />
+                        <stop offset="100%" stopColor="#525d6b" />
+                      </linearGradient>
+                      <linearGradient id="st-metal-wall-r" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#adb7c4" />
+                        <stop offset="100%" stopColor="#7d8897" />
+                      </linearGradient>
+                      <linearGradient id="st-cavity-floor" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#9aa5b4" />
+                        <stop offset="55%" stopColor="#cdd5df" />
+                        <stop offset="100%" stopColor="#aeb8c5" />
+                      </linearGradient>
+                      <linearGradient id="st-rib-top" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#f8fafc" />
+                        <stop offset="50%" stopColor="#cbd5e1" />
+                        <stop offset="100%" stopColor="#64748b" />
+                      </linearGradient>
+                      <filter id="st-floor-shadow" x="-15%" y="-15%" width="130%" height="140%">
+                        <feDropShadow dx="0" dy="10" stdDeviation="8" floodColor="#1e293b" floodOpacity="0.22" />
+                      </filter>
+                    </defs>
+
+                    <rect width="480" height="270" fill="url(#st-bg)" />
+
+                    {/* Mechanical Power Press: Punched holes + rectangular slot + slugs */}
+                    {op === 'mechanical-press' && (
+                      <g>
+                        <g filter="url(#st-floor-shadow)">
+                          {/* Main punched flat plate */}
+                          <polygon points="48,144 252,54 416,120 212,216" fill="url(#st-metal-top)" stroke="#64748b" strokeWidth="1.2" />
+                          <polygon points="48,144 212,216 212,226 48,154" fill="#64748b" />
+                          <polygon points="212,216 416,120 416,130 212,226" fill="#475569" />
+
+                          {/* Crisp punched bolt holes showing floor + inner metal rim */}
+                          {[
+                            { cx: 146, cy: 132, rx: 14, ry: 7.5 },
+                            { cx: 244, cy: 90, rx: 14, ry: 7.5 },
+                            { cx: 228, cy: 168, rx: 14, ry: 7.5 },
+                            { cx: 326, cy: 124, rx: 14, ry: 7.5 },
+                          ].map((h, i) => (
+                            <g key={i}>
+                              <ellipse cx={h.cx} cy={h.cy} rx={h.rx} ry={h.ry} fill="#334155" />
+                              <ellipse cx={h.cx} cy={h.cy + 2.4} rx={h.rx - 1.5} ry={h.ry - 1.6} fill="#dfe4eb" />
+                            </g>
+                          ))}
+
+                          {/* Rectangular cable slot */}
+                          <polygon points="196,124 254,99 286,113 228,139" fill="#334155" />
+                          <polygon points="200,127 254,103 282,115 228,138" fill="#dfe4eb" />
+                        </g>
+
+                        {/* Punched-out scrap slugs lying beside the plate */}
+                        <g filter="url(#st-floor-shadow)">
+                          <ellipse cx="386" cy="196" rx="13" ry="6.5" fill="url(#st-metal-top)" stroke="#64748b" strokeWidth="1" />
+                          <ellipse cx="418" cy="182" rx="13" ry="6.5" fill="url(#st-metal-top)" stroke="#64748b" strokeWidth="1" />
+                          <polygon points="334,212 372,196 392,205 354,221" fill="url(#st-metal-top)" stroke="#64748b" strokeWidth="1" />
+                        </g>
+                      </g>
+                    )}
+
+                    {/* Hydraulic Press: Deep Drawn 3D Seamless Recessed Basin / Shell */}
+                    {op === 'hydraulic-press' && (
+                      <g>
+                        <defs>
+                          <clipPath id="st-hydraulic-cavity-clip">
+                            <polygon points="98,114 246,56 374,104 226,162" />
+                          </clipPath>
+                        </defs>
+                        <g filter="url(#st-floor-shadow)">
+                          {/* Outer deep bottom body visible below front flange (parallel isometric skirt) */}
+                          <polygon points="82,136 82,191 226,248 226,193" fill="url(#st-metal-wall-l)" stroke="#475569" strokeWidth="1" />
+                          <polygon points="226,193 226,248 388,180 388,125" fill="url(#st-metal-wall-r)" stroke="#475569" strokeWidth="1" />
+
+                          {/* Outer flat flange rim around the top */}
+                          <polygon points="40,114 246,34 432,102 226,188" fill="url(#st-metal-top)" stroke="#64748b" strokeWidth="1.2" />
+                          <polygon points="40,114 226,188 226,195 40,121" fill="#7c8796" />
+                          <polygon points="226,188 432,102 432,109 226,195" fill="#525d6b" />
+
+                          {/* Deep recessed inner cavity (strictly clipped to opening parallelogram) */}
+                          <g clipPath="url(#st-hydraulic-cavity-clip)">
+                            {/* Cavity bottom floor dropped 46px vertically */}
+                            <polygon points="98,160 246,102 374,150 226,208" fill="url(#st-cavity-floor)" />
+                            {/* Inner back-left vertical wall (shaded) */}
+                            <polygon points="98,114 246,56 246,102 98,160" fill="url(#st-metal-wall-l)" />
+                            {/* Inner back-right vertical wall (lit) */}
+                            <polygon points="246,56 374,104 374,150 246,102" fill="url(#st-metal-wall-r)" />
+                            {/* Soft vertical & floor crease highlights */}
+                            <line x1="246" y1="56" x2="246" y2="102" stroke="#475569" strokeWidth="1" opacity="0.65" />
+                            <polyline points="98,160 246,102 374,150" fill="none" stroke="#64748b" strokeWidth="1" opacity="0.55" />
+                          </g>
+
+                          {/* Clean metallic draw-radius bevel along cavity opening */}
+                          <polygon
+                            points="98,114 246,56 374,104 226,162"
+                            fill="none"
+                            stroke="#475569"
+                            strokeWidth="1.4"
+                            strokeLinejoin="round"
+                          />
+                          <polygon
+                            points="98,114 246,56 374,104 226,162"
+                            fill="none"
+                            stroke="#f8fafc"
+                            strokeWidth="1.4"
+                            strokeLinejoin="round"
+                            opacity="0.7"
+                          />
+                        </g>
+
+                        {/* Clean depth cue on right */}
+                        <line x1="402" y1="125" x2="402" y2="180" stroke="#d97706" strokeWidth="2.2" />
+                        <line x1="395" y1="125" x2="409" y2="125" stroke="#d97706" strokeWidth="2" />
+                        <line x1="395" y1="180" x2="409" y2="180" stroke="#d97706" strokeWidth="2" />
+                        <rect x="406" y="141" width="70" height="22" rx="5" fill="#fffbeb" stroke="#f59e0b" strokeWidth="1" />
+                        <text x="441" y="155" textAnchor="middle" fill="#b45309" fontSize="8.5" fontFamily="monospace" fontWeight="700">
+                          TARIK DALAM
+                        </text>
+                      </g>
+                    )}
+
+                    {/* Bending (Press Brake): Crisp 90-degree U-Channel Cabinet Shell */}
+                    {op === 'bending' && (
+                      <g>
+                        <g filter="url(#st-floor-shadow)">
+                          {/* Left vertical bent wall (inner face) */}
+                          <polygon points="88,46 218,16 218,118 88,154" fill="url(#st-metal-wall-r)" stroke="#64748b" strokeWidth="1.2" />
+                          {/* Flat bottom base */}
+                          <polygon points="88,154 218,118 392,168 262,216" fill="url(#st-cavity-floor)" stroke="#64748b" strokeWidth="1.2" />
+                          {/* Right vertical bent wall (outer & inner faces) */}
+                          <polygon points="262,102 392,62 392,168 262,216" fill="url(#st-metal-top)" stroke="#64748b" strokeWidth="1.2" />
+                          {/* Left wall outer thickness & crisp 90-deg front edge */}
+                          <polygon points="80,48 88,46 88,154 262,216 262,102 270,100 270,224 80,160" fill="#525d6b" />
+                          {/* Top inward flanges */}
+                          <polygon points="80,48 210,18 228,23 98,53" fill="#e2e8f0" stroke="#64748b" strokeWidth="1" />
+                          <polygon points="252,99 382,59 396,63 266,104" fill="#e2e8f0" stroke="#64748b" strokeWidth="1" />
+                        </g>
+                        {/* 90-deg angle marker */}
+                        <path d="M 108 148 L 108 134 L 122 130" fill="none" stroke="#0f766e" strokeWidth="2.2" />
+                        <rect x="114" y="108" width="38" height="20" rx="5" fill="#f0fdfa" stroke="#0f766e" strokeWidth="1.2" />
+                        <text x="133" y="122" textAnchor="middle" fill="#0f766e" fontSize="10" fontFamily="monospace" fontWeight="700">
+                          90°
+                        </text>
+                      </g>
+                    )}
+
+                    {/* Stamping / Emboss: Flat appliance plate with raised 3D stiffening ribs + bolt holes + vents */}
+                    {op === 'stamping' && (
+                      <g>
+                        <g filter="url(#st-floor-shadow)">
+                          {/* Flat plate (NOT a deep tray!) */}
+                          <polygon points="44,148 256,52 436,122 224,224" fill="url(#st-metal-top)" stroke="#64748b" strokeWidth="1.2" />
+                          <polygon points="44,148 224,224 224,233 44,157" fill="#64748b" />
+                          <polygon points="224,224 436,122 436,131 224,233" fill="#475569" />
+
+                          {/* 4 Raised 3D Embossed Stiffening Ribs (clearly protruding upward!) */}
+                          {[
+                            { x1: 132, y1: 134, x2: 266, y2: 74 },
+                            { x1: 162, y1: 147, x2: 296, y2: 87 },
+                            { x1: 192, y1: 160, x2: 326, y2: 100 },
+                            { x1: 222, y1: 173, x2: 356, y2: 113 },
+                          ].map((r, i) => (
+                            <g key={i}>
+                              {/* Rib cast shadow */}
+                              <line x1={r.x1 + 3} y1={r.y1 + 5} x2={r.x2 + 3} y2={r.y2 + 5} stroke="#475569" strokeWidth="11" strokeLinecap="round" opacity="0.45" />
+                              {/* Rib dark metallic side wall */}
+                              <line x1={r.x1} y1={r.y1 + 1.5} x2={r.x2} y2={r.y2 + 1.5} stroke="#64748b" strokeWidth="11" strokeLinecap="round" />
+                              {/* Rib raised top ridge */}
+                              <line x1={r.x1} y1={r.y1 - 1.5} x2={r.x2} y2={r.y2 - 1.5} stroke="url(#st-rib-top)" strokeWidth="8.5" strokeLinecap="round" />
+                              {/* Specular top highlight */}
+                              <line x1={r.x1 + 2} y1={r.y1 - 3.5} x2={r.x2 - 2} y2={r.y2 - 3.5} stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" />
+                            </g>
+                          ))}
+
+                          {/* Corner mounting bolt holes */}
+                          {[
+                            { cx: 88, cy: 148 },
+                            { cx: 254, cy: 74 },
+                            { cx: 224, cy: 204 },
+                            { cx: 390, cy: 126 },
+                          ].map((h, i) => (
+                            <g key={i}>
+                              <ellipse cx={h.cx} cy={h.cy} rx="7.5" ry="4" fill="#334155" />
+                              <ellipse cx={h.cx} cy={h.cy + 1.2} rx="6" ry="2.8" fill="#dfe4eb" />
+                            </g>
+                          ))}
+
+                          {/* Neat stamped ventilation louvers on lower-left */}
+                          {[0, 1, 2].map((i) => (
+                            <line
+                              key={i}
+                              x1={116 + i * 14}
+                              y1={164 + i * 6}
+                              x2={148 + i * 14}
+                              y2={150 + i * 6}
+                              stroke="#334155"
+                              strokeWidth="3.5"
+                              strokeLinecap="round"
+                            />
+                          ))}
+                        </g>
+
+                        {/* Callout badge pointing to raised emboss ribs */}
+                        <rect x="304" y="42" width="142" height="22" rx="5" fill="#f0fdfa" stroke="#0f766e" strokeWidth="1.2" />
+                        <text x="375" y="56" textAnchor="middle" fill="#0f766e" fontSize="9.5" fontFamily="monospace" fontWeight="700">
+                          RUSUK TIMBUL (EMBOSS)
+                        </text>
+                      </g>
+                    )}
+                  </svg>
+                </div>
+                <p className="text-center text-xs font-semibold text-emerald-700 sm:text-sm dark:text-emerald-300">
+                  {op === 'mechanical-press' && 'Lubang baut, slot kabel & kepingan sisa lubang (slug) presisi'}
+                  {op === 'hydraulic-press' && 'Pelat ditarik dalam jadi cekungan/bak 3D mulus (Deep Drawing)'}
+                  {op === 'bending' && 'Pelat ditekuk tajam sudut 90° membentuk rangka U kabinet'}
+                  {op === 'stamping' && 'Pelat tetap datar tapi muncul rusuk pengaku timbul (Emboss) + lubang baut'}
+                </p>
+              </div>
+            )
           }
           tradeOffNote="Keausan pisau/die (clearance terlalu longgar atau sempit) menimbulkan burr tajam dan dimensi melenceng, yang mengganggu perakitan kabinet di hilir."
         />
@@ -1125,148 +1375,208 @@ export function DoorExplodedVisual() {
 }
 
 /**
- * m01-l10 — Realistic Final Assembly Workstation on Roller Conveyor
+ * m01-l06 — Realistic 3D Final Assembly Workstation on Roller Conveyor
  */
+const FINAL_ASSEMBLY_HOTSPOTS: HotspotPin[] = [
+  { id: 'fa-door-acc', shortCode: '6', label: 'Troli Pintu & Gasket', xPct: 18, yPct: 44, tone: 'green', labelAlign: 'top' },
+  { id: 'fa-cabinet', shortCode: '1', label: 'Kabinet di Konveyor', xPct: 49, yPct: 62, tone: 'slate', labelAlign: 'left' },
+  { id: 'fa-evap-fan', shortCode: '3', label: 'Evaporator & Fan', xPct: 51, yPct: 28, tone: 'blue', labelAlign: 'left' },
+  { id: 'fa-wiring', shortCode: '5', label: 'Controller & Wiring', xPct: 67, yPct: 22, tone: 'blue', labelAlign: 'right' },
+  { id: 'fa-condenser', shortCode: '4', label: 'Kondensor & Pipa', xPct: 64, yPct: 47, tone: 'amber', labelAlign: 'right' },
+  { id: 'fa-cooling', shortCode: '2', label: 'Kompresor (Bawah)', xPct: 63, yPct: 74, tone: 'amber', labelAlign: 'right' },
+  { id: 'fa-vacuum-charge', shortCode: '7', label: 'Stasiun Vakum & Charging', xPct: 86, yPct: 49, tone: 'green', labelAlign: 'top' },
+];
+
 export function FinalAssemblyInteractiveVisual() {
+  const [viewMode, setViewMode] = useState<'realistic' | 'schematic'>('realistic');
+
   return (
     <VisualFrame
       title="Stasiun Kerja Final Assembly Kulkas (Konveyor & Posisi Komponen)"
-      subtitle="Memperlihatkan posisi logis kompresor, kondensor, evaporator, fan, wiring harness, controller, dan rak pintu saat dirakit."
-      visualType="Realistic Workstation · Interactive"
-      conceptualBadge="Visual Teknis Edukatif"
-      relationshipNote="Final Assembly menyatukan output dari alur plastik, logam, dan sistem pendingin. Satu keterlambatan sub-unit dapat menahan seluruh lini utama."
+      subtitle="Klik pin 1–7 langsung pada gambar 3D stasiun kerja untuk melihat letak nyata kabinet, kompresor, evaporator, kondensor, wiring, troli pintu, dan stasiun vakum/charging."
+      visualType="3D Studio · Interactive Hotspot"
+      conceptualBadge="Visual 3D Realistis"
+      relationshipNote="Di stasiun inilah jalur plastik (inner liner), jalur logam (kabinet & pintu), sistem pendingin, dan kelistrikan bertemu di atas roller conveyor."
     >
       <InteractiveComponentDiagram
         components={FINAL_ASSEMBLY_SPECS}
         renderGraphic={(selectedId, onSelect) => {
           const hl = (id: string) =>
             selectedId === id
-              ? { stroke: '#2563eb', strokeWidth: 3 }
+              ? { stroke: '#0f766e', strokeWidth: 3 }
               : { stroke: '#475569', strokeWidth: 1.4 };
 
           return (
             <div className="space-y-3">
-              <InteractiveVisualViewport
-                title="Final Assembly Workstation"
-                hasLabelToggle={false}
-                enable3dTilt
-                surfaceClassName="bg-[#f4f6f9] dark:bg-slate-900"
-              >
-                {() => (
-                  <svg viewBox="0 0 760 310" className="h-auto w-full p-1" role="img" aria-label="Stasiun kerja Final Assembly kulkas realistis">
-                    <IndustrialSvgDefs prefix="fa" />
-                    {/* Overhead Aluminum Tool Balancer Rail */}
-                    <rect x="60" y="18" width="640" height="12" rx="3" fill="url(#fa-steel)" stroke="#475569" strokeWidth="1.2" />
-                    <line x1="252" y1="30" x2="252" y2="96" stroke="#334155" strokeWidth="2.5" strokeDasharray="3 2" />
-                    <rect x="242" y="96" width="20" height="24" rx="3" fill="#2563eb" />
-                    <text x="252" y="132" textAnchor="middle" className="fill-slate-600 font-mono text-[7.5px] dark:fill-slate-300">Torque Driver</text>
+              {/* View mode toggle */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex rounded-lg border border-border-subtle bg-surface-muted/70 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('realistic')}
+                    className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                      viewMode === 'realistic'
+                        ? 'bg-brand-solid text-white'
+                        : 'text-body hover:text-heading'
+                    }`}
+                  >
+                    Tampilan 3D Realistis
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('schematic')}
+                    className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                      viewMode === 'schematic'
+                        ? 'bg-brand-solid text-white'
+                        : 'text-body hover:text-heading'
+                    }`}
+                  >
+                    Skema Alur 6 Langkah
+                  </button>
+                </div>
+                <span className="text-[11px] text-muted">
+                  Tips: gunakan zoom (+/−) atau klik pin bernomor 1–7
+                </span>
+              </div>
 
-                    {/* Powered Roller Conveyor */}
-                    <rect x="76" y="256" width="608" height="24" rx="4" fill="url(#fa-cast-dark)" stroke="#0f172a" strokeWidth="1.5" />
-                    {Array.from({ length: 18 }).map((_, i) => (
-                      <rect key={i} x={90 + i * 32} y={258} width="18" height="14" rx="7" fill="url(#fa-chrome)" stroke="#334155" strokeWidth="0.8" />
-                    ))}
-                    <rect x="110" y="280" width="16" height="24" fill="#334155" />
-                    <rect x="634" y="280" width="16" height="24" fill="#334155" />
+              {viewMode === 'realistic' ? (
+                <RealisticHotspotViewer
+                  src={INDUSTRIAL_ASSETS.finalAssemblyStation3d}
+                  alt="Ilustrasi 3D realistis stasiun kerja Final Assembly kulkas di atas roller conveyor"
+                  title="Stasiun Kerja Final Assembly 3D"
+                  assetBadge="3D Workstation · Roller Conveyor"
+                  aspectRatio="16 / 9"
+                  objectFit="cover"
+                  hotspots={FINAL_ASSEMBLY_HOTSPOTS}
+                  selectedId={selectedId}
+                  onSelect={onSelect}
+                  showLabelsDefault
+                  enable3dTilt
+                  fallbackDescription="Ilustrasi 3D stasiun kerja Final Assembly kulkas di atas roller conveyor."
+                />
+              ) : (
+                <InteractiveVisualViewport
+                  title="Skema Final Assembly Workstation"
+                  hasLabelToggle={false}
+                  enable3dTilt
+                  surfaceClassName="bg-[#f4f6f9] dark:bg-slate-900"
+                >
+                  {() => (
+                    <svg viewBox="0 0 760 310" className="h-auto w-full p-1" role="img" aria-label="Skema stasiun kerja Final Assembly kulkas">
+                      <IndustrialSvgDefs prefix="fa" />
+                      {/* Overhead Aluminum Tool Balancer Rail */}
+                      <rect x="60" y="18" width="640" height="12" rx="3" fill="url(#fa-steel)" stroke="#475569" strokeWidth="1.2" />
+                      <line x1="252" y1="30" x2="252" y2="96" stroke="#334155" strokeWidth="2.5" strokeDasharray="3 2" />
+                      <rect x="242" y="96" width="20" height="24" rx="3" fill="#0f766e" />
+                      <text x="252" y="132" textAnchor="middle" className="fill-slate-600 font-mono text-[7.5px] dark:fill-slate-300">Torque Driver</text>
 
-                    {/* Wooden / Steel Assembly Pallet */}
-                    <rect x="278" y="244" width="204" height="14" rx="2" fill="#b45309" stroke="#78350f" strokeWidth="1.2" />
-
-                    {/* Zone 1: Insulated Refrigerator Cabinet */}
-                    <g onClick={() => onSelect('fa-cabinet')} className="cursor-pointer" filter="url(#fa-shadow)">
-                      <rect x="300" y="42" width="154" height="202" rx="8" fill="url(#fa-steel)" {...hl('fa-cabinet')} />
-                      <rect x="310" y="52" width="134" height="146" rx="4" fill="url(#fa-pu-foam)" stroke="#ca8a04" strokeWidth="1" />
-                      <rect x="318" y="60" width="118" height="130" rx="3" fill="url(#fa-plastic-white)" stroke="#0284c7" strokeWidth="1.4" />
-                    </g>
-
-                    {/* Zone 3: Evaporator & Fan (top freezer back) */}
-                    <g onClick={() => onSelect('fa-evap-fan')} className="cursor-pointer">
-                      <rect x="330" y="68" width="94" height="42" rx="3" fill="#dbeafe" {...hl('fa-evap-fan')} />
-                      {[76, 86, 96, 104].map((y) => (
-                        <line key={y} x1="336" y1={y} x2="394" y2={y} stroke="#0284c7" strokeWidth="2.4" />
+                      {/* Powered Roller Conveyor */}
+                      <rect x="76" y="256" width="608" height="24" rx="4" fill="url(#fa-cast-dark)" stroke="#0f172a" strokeWidth="1.5" />
+                      {Array.from({ length: 18 }).map((_, i) => (
+                        <rect key={i} x={90 + i * 32} y={258} width="18" height="14" rx="7" fill="url(#fa-chrome)" stroke="#334155" strokeWidth="0.8" />
                       ))}
-                      <circle cx="410" cy="89" r="11" fill="#1e293b" stroke="#22c55e" strokeWidth="1.8" />
-                      <text x="377" y="124" textAnchor="middle" className="fill-blue-800 font-mono text-[7.5px] font-bold">3. Evap &amp; Fan</text>
-                    </g>
+                      <rect x="110" y="280" width="16" height="24" fill="#334155" />
+                      <rect x="634" y="280" width="16" height="24" fill="#334155" />
 
-                    {/* Zone 2: Compressor Bay (bottom) */}
-                    <g onClick={() => onSelect('fa-cooling')} className="cursor-pointer">
-                      <rect x="312" y="200" width="130" height="42" rx="3" fill="#1e293b" {...hl('fa-cooling')} />
-                      <rect x="338" y="206" width="52" height="32" rx="12" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.4" />
-                      <text x="364" y="225" textAnchor="middle" fill="#ffffff" fontSize="7.5" fontFamily="monospace" fontWeight="700">COMP</text>
-                      <circle cx="414" cy="222" r="10" fill="#334155" stroke="#22c55e" strokeWidth="1.4" />
-                    </g>
+                      {/* Assembly Pallet */}
+                      <rect x="278" y="244" width="204" height="14" rx="2" fill="#b45309" stroke="#78350f" strokeWidth="1.2" />
 
-                    {/* Zone 4: Condenser & Copper Piping (right exterior rear) */}
-                    <g onClick={() => onSelect('fa-condenser')} className="cursor-pointer">
-                      <rect x="454" y="54" width="38" height="148" rx="4" fill="#fef3c7" opacity="0.7" {...hl('fa-condenser')} />
-                      <path d="M462 64 h22 v16 h-22 v16 h22 v16 h-22 v16 h22 v16 h-22 v16 h22 v16 h-22 v24 h-26" fill="none" stroke="url(#fa-copper)" strokeWidth="3.2" />
-                    </g>
-
-                    {/* Zone 5: Electrical Wiring Harness & Controller */}
-                    <g onClick={() => onSelect('fa-wiring')} className="cursor-pointer">
-                      <rect x="430" y="128" width="18" height="72" rx="3" fill="#dbeafe" {...hl('fa-wiring')} />
-                      <path d="M439 128 V198" stroke="#2563eb" strokeWidth="2.5" className="anim-flow" />
-                      <rect x="394" y="42" width="46" height="14" rx="2" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.2" />
-                    </g>
-
-                    {/* Zone 6: Door Rack beside conveyor */}
-                    <g onClick={() => onSelect('fa-door-acc')} className="cursor-pointer" filter="url(#fa-shadow)">
-                      <rect x="134" y="72" width="54" height="170" rx="5" fill="url(#fa-steel)" {...hl('fa-door-acc')} />
-                      <rect x="180" y="76" width="7" height="162" rx="2" fill="#1e293b" />
-                      <text x="161" y="160" textAnchor="middle" className="fill-slate-900 font-mono text-[8px] font-bold">6. Pintu</text>
-                      <text x="161" y="172" textAnchor="middle" className="fill-slate-600 font-mono text-[7px]">+ Gasket</text>
-                    </g>
-
-                    {/* Numbered callout pins */}
-                    {[
-                      { id: 'fa-door-acc', n: '6', x: 161, y: 60 },
-                      { id: 'fa-cabinet', n: '1', x: 300, y: 42 },
-                      { id: 'fa-evap-fan', n: '3', x: 326, y: 68 },
-                      { id: 'fa-wiring', n: '5', x: 438, y: 128 },
-                      { id: 'fa-condenser', n: '4', x: 492, y: 128 },
-                      { id: 'fa-cooling', n: '2', x: 312, y: 242 },
-                    ].map((p) => (
-                      <g key={p.id} onClick={() => onSelect(p.id)} className="cursor-pointer">
-                        <circle cx={p.x} cy={p.y} r="10" className={selectedId === p.id ? 'fill-blue-600 stroke-white' : 'fill-slate-800 stroke-white'} strokeWidth="2" />
-                        <text x={p.x} y={p.y + 3.5} textAnchor="middle" fill="#ffffff" fontSize="9.5" fontFamily="monospace" fontWeight="700">{p.n}</text>
+                      {/* Zone 1: Insulated Refrigerator Cabinet */}
+                      <g onClick={() => onSelect('fa-cabinet')} className="cursor-pointer" filter="url(#fa-shadow)">
+                        <rect x="300" y="42" width="154" height="202" rx="8" fill="url(#fa-steel)" {...hl('fa-cabinet')} />
+                        <rect x="310" y="52" width="134" height="146" rx="4" fill="url(#fa-pu-foam)" stroke="#ca8a04" strokeWidth="1" />
+                        <rect x="318" y="60" width="118" height="130" rx="3" fill="url(#fa-plastic-white)" stroke="#0284c7" strokeWidth="1.4" />
                       </g>
-                    ))}
 
-                    {/* Right side sequence guide */}
-                    <rect x="524" y="64" width="194" height="156" rx="8" className="fill-white/90 stroke-slate-300 dark:fill-slate-800/90 dark:stroke-slate-600" strokeWidth="1.2" />
-                    <text x="538" y="84" className="fill-blue-700 font-mono text-[8.5px] font-bold dark:fill-blue-400">ALUR RAKIT KONSEPTUAL:</text>
-                    {[
-                      '1. Kabinet berinsulasi masuk conveyor',
-                      '2. Pasang kompresor (ruang bawah)',
-                      '3. Pasang evaporator & fan freezer',
-                      '4. Sambung kondensor & pipa (brazing)',
-                      '5. Wiring harness & controller atas',
-                      '6. Gantung pintu, gasket & rak interior',
-                    ].map((line, idx) => (
-                      <text key={line} x="538" y={106 + idx * 18} className="fill-slate-700 text-[9px] dark:fill-slate-200">{line}</text>
-                    ))}
-                  </svg>
-                )}
-              </InteractiveVisualViewport>
+                      {/* Zone 3: Evaporator & Fan */}
+                      <g onClick={() => onSelect('fa-evap-fan')} className="cursor-pointer">
+                        <rect x="330" y="68" width="94" height="42" rx="3" fill="#dbeafe" {...hl('fa-evap-fan')} />
+                        {[76, 86, 96, 104].map((y) => (
+                          <line key={y} x1="336" y1={y} x2="394" y2={y} stroke="#0284c7" strokeWidth="2.4" />
+                        ))}
+                        <circle cx="410" cy="89" r="11" fill="#1e293b" stroke="#22c55e" strokeWidth="1.8" />
+                        <text x="377" y="124" textAnchor="middle" className="fill-teal-800 font-mono text-[7.5px] font-bold">3. Evap &amp; Fan</text>
+                      </g>
+
+                      {/* Zone 2: Compressor Bay */}
+                      <g onClick={() => onSelect('fa-cooling')} className="cursor-pointer">
+                        <rect x="312" y="200" width="130" height="42" rx="3" fill="#1e293b" {...hl('fa-cooling')} />
+                        <rect x="338" y="206" width="52" height="32" rx="12" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.4" />
+                        <text x="364" y="225" textAnchor="middle" fill="#ffffff" fontSize="7.5" fontFamily="monospace" fontWeight="700">COMP</text>
+                        <circle cx="414" cy="222" r="10" fill="#334155" stroke="#22c55e" strokeWidth="1.4" />
+                      </g>
+
+                      {/* Zone 4: Condenser & Copper Piping */}
+                      <g onClick={() => onSelect('fa-condenser')} className="cursor-pointer">
+                        <rect x="454" y="54" width="38" height="148" rx="4" fill="#fef3c7" opacity="0.7" {...hl('fa-condenser')} />
+                        <path d="M462 64 h22 v16 h-22 v16 h22 v16 h-22 v16 h22 v16 h-22 v16 h22 v16 h-22 v24 h-26" fill="none" stroke="url(#fa-copper)" strokeWidth="3.2" />
+                      </g>
+
+                      {/* Zone 5: Electrical Wiring Harness & Controller */}
+                      <g onClick={() => onSelect('fa-wiring')} className="cursor-pointer">
+                        <rect x="430" y="128" width="18" height="72" rx="3" fill="#ccfbf1" {...hl('fa-wiring')} />
+                        <path d="M439 128 V198" stroke="#0f766e" strokeWidth="2.5" className="anim-flow" />
+                        <rect x="394" y="42" width="46" height="14" rx="2" fill="#0f172a" stroke="#2dd4bf" strokeWidth="1.2" />
+                      </g>
+
+                      {/* Zone 6: Door Rack */}
+                      <g onClick={() => onSelect('fa-door-acc')} className="cursor-pointer" filter="url(#fa-shadow)">
+                        <rect x="134" y="72" width="54" height="170" rx="5" fill="url(#fa-steel)" {...hl('fa-door-acc')} />
+                        <rect x="180" y="76" width="7" height="162" rx="2" fill="#1e293b" />
+                        <text x="161" y="160" textAnchor="middle" className="fill-slate-900 font-mono text-[8px] font-bold">6. Pintu</text>
+                        <text x="161" y="172" textAnchor="middle" className="fill-slate-600 font-mono text-[7px]">+ Gasket</text>
+                      </g>
+
+                      {/* Numbered callout pins */}
+                      {[
+                        { id: 'fa-door-acc', n: '6', x: 161, y: 60 },
+                        { id: 'fa-cabinet', n: '1', x: 300, y: 42 },
+                        { id: 'fa-evap-fan', n: '3', x: 326, y: 68 },
+                        { id: 'fa-wiring', n: '5', x: 438, y: 128 },
+                        { id: 'fa-condenser', n: '4', x: 492, y: 128 },
+                        { id: 'fa-cooling', n: '2', x: 312, y: 242 },
+                      ].map((p) => (
+                        <g key={p.id} onClick={() => onSelect(p.id)} className="cursor-pointer">
+                          <circle cx={p.x} cy={p.y} r="10" className={selectedId === p.id ? 'fill-teal-700 stroke-white' : 'fill-slate-800 stroke-white'} strokeWidth="2" />
+                          <text x={p.x} y={p.y + 3.5} textAnchor="middle" fill="#ffffff" fontSize="9.5" fontFamily="monospace" fontWeight="700">{p.n}</text>
+                        </g>
+                      ))}
+
+                      {/* Right side sequence guide */}
+                      <rect x="524" y="64" width="194" height="156" rx="8" className="fill-white/90 stroke-slate-300 dark:fill-slate-800/90 dark:stroke-slate-600" strokeWidth="1.2" />
+                      <text x="538" y="84" className="fill-teal-700 font-mono text-[8.5px] font-bold dark:fill-teal-300">ALUR RAKIT KONSEPTUAL:</text>
+                      {[
+                        '1. Kabinet berinsulasi masuk conveyor',
+                        '2. Pasang kompresor (ruang bawah)',
+                        '3. Pasang evaporator & fan freezer',
+                        '4. Sambung kondensor & pipa (brazing)',
+                        '5. Wiring harness & controller atas',
+                        '6. Gantung pintu, gasket & rak interior',
+                      ].map((line, idx) => (
+                        <text key={line} x="538" y={106 + idx * 18} className="fill-slate-700 text-[9px] dark:fill-slate-200">{line}</text>
+                      ))}
+                    </svg>
+                  )}
+                </InteractiveVisualViewport>
+              )}
 
               {/* Quick real cutaway reference thumbnail */}
-              <div className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface-muted/40 p-3 text-[11px] sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-surface-muted/40 p-3 text-xs sm:flex-row sm:items-center">
                 <img
                   src={INDUSTRIAL_ASSETS.fridgeCutaway}
                   alt="Penampang nyata posisi komponen kulkas"
                   loading="lazy"
                   decoding="async"
-                  className="h-20 w-16 shrink-0 self-start rounded border border-border-subtle bg-[#f4f6f9] object-contain sm:h-16 sm:w-12 sm:self-center"
+                  className="h-20 w-16 shrink-0 self-start rounded-lg border border-border-subtle bg-[#f4f6f9] object-contain sm:h-16 sm:w-12 sm:self-center"
                 />
                 <p className="min-w-0 flex-1 leading-relaxed text-body">
-                  <strong className="text-heading">Cek Realitas Fisik:</strong> Posisi kompresor di ruang bawah-belakang, evaporator + fan di dinding belakang freezer, dan thermostat di sisi dinding chiller sesuai penampang fisik kulkas 3D (Modul 01.02).
+                  <strong className="text-heading">Cara membacanya:</strong> Kabinet berjalan di atas konveyor (1), kompresor dipasang di kolong bawah (2), evaporator &amp; kipas di freezer atas (3), pipa &amp; kondensor disambung di belakang (4), kabel dihubungkan ke kontrol atas (5), pintu diambil dari troli kiri (6), lalu pipa divakum &amp; diisi refrigeran dari troli kanan (7).
                 </p>
                 <a
                   href={MANUFACTURER_REFS.panasonicFridge.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="shrink-0 font-mono text-[10px] font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                  className="shrink-0 font-mono text-[11px] font-semibold text-brand hover:underline"
                 >
                   Ref. Panasonic Global ↗
                 </a>
