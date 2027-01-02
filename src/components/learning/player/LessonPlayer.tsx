@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -17,6 +17,7 @@ import {
   Sparkles,
   Target,
   Wrench,
+  X,
 } from 'lucide-react';
 import { getLessonQuestions } from '../../../data/assessment';
 import { getLevelById } from '../../../data/learningPath';
@@ -24,7 +25,7 @@ import { getLessonRoute, getNextLessonInPath, getPreviousLessonInPath } from '..
 import { getReferencesByIds } from '../../../data/references';
 import { useProgress } from '../../../hooks/useProgress';
 import type { Lesson, LessonContent } from '../../../types/learning';
-import { PASS_THRESHOLD } from '../../../utils/learningProgress';
+import { PASS_THRESHOLD, resolveInitialStepIndex } from '../../../utils/learningProgress';
 import { buildLessonSteps, clampStepIndex } from '../../../utils/lessonSteps';
 import { shouldHandleSlideArrowKey } from '../../../utils/presentationKeyboard';
 import { SourceBadge } from '../../common/SourceBadge';
@@ -47,10 +48,12 @@ export function LessonPlayer({ lesson, content }: LessonPlayerProps) {
     status,
     unmetPrerequisites,
     openLesson,
+    setLessonStep,
     answerPractice,
     submitCheck,
     levelProgress,
   } = useProgress();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const questions = useMemo(() => getLessonQuestions(lesson.id), [lesson.id]);
   const steps = useMemo(
@@ -66,7 +69,11 @@ export function LessonPlayer({ lesson, content }: LessonPlayerProps) {
   const lessonStatus = status(lesson.id);
   const record = state.lessons[lesson.id];
 
-  const [stepIndex, setStepIndex] = useState(0);
+  const [initialPos] = useState(() =>
+    resolveInitialStepIndex(steps, record, lessonStatus, searchParams.get('step')),
+  );
+  const [stepIndex, setStepIndex] = useState(initialPos.index);
+  const [showResumeBanner, setShowResumeBanner] = useState(initialPos.resumedFromSaved);
   const [outlineOpen, setOutlineOpen] = useState(false);
   const topRef = useRef<HTMLElement | null>(null);
   const outlineRef = useRef<HTMLDivElement | null>(null);
@@ -78,10 +85,26 @@ export function LessonPlayer({ lesson, content }: LessonPlayerProps) {
 
   const safeIndex = clampStepIndex(stepIndex, steps.length);
   const currentStep = steps[safeIndex];
+  const currentStepId = currentStep?.id;
+
+  useEffect(() => {
+    if (!currentStepId) return;
+    setLessonStep(lesson.id, currentStepId, safeIndex, steps.length);
+  }, [lesson.id, currentStepId, safeIndex, steps.length, setLessonStep]);
+
+  useEffect(() => {
+    const desired = String(safeIndex + 1);
+    if (searchParams.get('step') !== desired) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set('step', desired);
+      setSearchParams(nextParams, { replace: true });
+    }
+  }, [safeIndex, searchParams, setSearchParams]);
 
   const goTo = useCallback(
     (next: number) => {
       setStepIndex(clampStepIndex(next, steps.length));
+      setShowResumeBanner(false);
       setOutlineOpen(false);
       if (topRef.current && topRef.current.getBoundingClientRect().top < 72) {
         topRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -256,6 +279,37 @@ export function LessonPlayer({ lesson, content }: LessonPlayerProps) {
           })}
         </nav>
       </header>
+
+      {/* Resume Position Banner */}
+      {showResumeBanner && safeIndex > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-brand/30 bg-brand-soft/45 px-4 py-2.5 text-xs text-heading">
+          <p className="font-medium">
+            Melanjutkan dari bagian{' '}
+            <strong className="font-mono">
+              {safeIndex + 1}/{steps.length}
+            </strong>{' '}
+            ({currentStep.navLabel})
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => goTo(0)}
+              className="inline-flex items-center gap-1 rounded-lg border border-brand/40 bg-surface px-2.5 py-1 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Mulai dari awal</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowResumeBanner(false)}
+              aria-label="Tutup pemberitahuan lanjutkan"
+              className="rounded-md p-1 text-muted hover:bg-surface-hover hover:text-heading"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Soft Prerequisite Banner */}
       {prereqsUnmet.length > 0 && (
@@ -770,6 +824,7 @@ export function LessonPlayer({ lesson, content }: LessonPlayerProps) {
             key={`quiz-${lesson.id}`}
             questions={questions}
             mode="lesson"
+            draftKey={`lesson:${lesson.id}`}
             title={`Cek Pemahaman ${lesson.code}`}
             onSubmit={(res) => submitCheck(lesson.id, res.ratio, res.wrongIds)}
           />

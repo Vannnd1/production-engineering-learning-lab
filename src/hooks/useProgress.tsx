@@ -21,6 +21,7 @@ import {
   recordAssessmentAttempt,
   recordCheckAttempt,
   recordLessonOpened,
+  recordLessonStep,
   recordPracticeAnswer,
   writeLearningProgress,
   type LearningProgressState,
@@ -38,6 +39,12 @@ interface ProgressContextValue {
   continueLesson: Lesson | undefined;
   unmetPrerequisites: (lessonId: string) => Lesson[];
   openLesson: (lessonId: string) => void;
+  setLessonStep: (
+    lessonId: string,
+    stepId: string,
+    stepIndex: number,
+    totalSteps: number,
+  ) => void;
   answerPractice: (
     lessonId: string,
     stepId: string,
@@ -83,6 +90,15 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setState((prev) => recordLessonOpened(prev, lessonId));
   }, []);
 
+  const setLessonStep = useCallback(
+    (lessonId: string, stepId: string, stepIndex: number, totalSteps: number) => {
+      setState((prev) =>
+        recordLessonStep(prev, lessonId, stepId, stepIndex, totalSteps),
+      );
+    },
+    [],
+  );
+
   const answerPractice = useCallback(
     (lessonId: string, stepId: string, answer: string, totalSteps: number) => {
       setState((prev) =>
@@ -126,6 +142,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         continueLesson,
         unmetPrerequisites,
         openLesson,
+        setLessonStep,
         answerPractice,
         submitCheck,
         submitAssessment,

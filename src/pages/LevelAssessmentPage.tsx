@@ -84,6 +84,7 @@ export function LevelAssessmentPage() {
           key={`${level.id}-${seed}`}
           questions={questions}
           mode="assessment"
+          draftKey={`level:${level.id}`}
           title={`Module Assessment Level ${level.number}`}
           onSubmit={(res) => submitAssessment(level.id, res.ratio, res.wrongIds)}
         />

@@ -23,6 +23,9 @@ export interface LessonProgressRecord {
   completedAt: string | null;
   updatedAt: string;
   wrongQuestionIds?: string[];
+  lastStepId?: string | null;
+  lastStepIndex?: number | null;
+  totalSteps?: number | null;
 }
 
 export interface AssessmentRecord {
@@ -145,6 +148,15 @@ export function readLearningProgress(): LearningProgressState {
             wrongQuestionIds: Array.isArray(v.wrongQuestionIds)
               ? v.wrongQuestionIds.filter((id): id is string => typeof id === 'string')
               : [],
+            lastStepId: typeof v.lastStepId === 'string' ? v.lastStepId : null,
+            lastStepIndex:
+              typeof v.lastStepIndex === 'number' && Number.isFinite(v.lastStepIndex)
+                ? v.lastStepIndex
+                : null,
+            totalSteps:
+              typeof v.totalSteps === 'number' && Number.isFinite(v.totalSteps)
+                ? v.totalSteps
+                : null,
           };
         }
       }
@@ -237,6 +249,102 @@ function ensureLessonRecord(
     completedAt: null,
     updatedAt: now,
     wrongQuestionIds: [],
+    lastStepId: null,
+    lastStepIndex: null,
+    totalSteps: null,
+  };
+}
+
+export function recordLessonStep(
+  state: LearningProgressState,
+  lessonId: string,
+  stepId: string,
+  stepIndex: number,
+  totalSteps: number,
+  now = new Date().toISOString(),
+): LearningProgressState {
+  const safeTotal = Math.max(1, Math.trunc(totalSteps));
+  const safeIndex = Math.max(0, Math.min(safeTotal - 1, Math.trunc(stepIndex)));
+  const existing = state.lessons[lessonId];
+
+  if (
+    existing &&
+    state.lastLessonId === lessonId &&
+    existing.lastStepId === stepId &&
+    existing.lastStepIndex === safeIndex &&
+    existing.totalSteps === safeTotal
+  ) {
+    return state;
+  }
+
+  const base = existing ?? ensureLessonRecord(state, lessonId, now);
+  return {
+    ...state,
+    lastLessonId: lessonId,
+    lessons: {
+      ...state.lessons,
+      [lessonId]: {
+        ...base,
+        lastStepId: stepId,
+        lastStepIndex: safeIndex,
+        totalSteps: safeTotal,
+        updatedAt: now,
+      },
+    },
+  };
+}
+
+export function resolveInitialStepIndex(
+  steps: { id: string }[],
+  record: LessonProgressRecord | undefined,
+  lessonStatus: LessonStatus,
+  urlStepParam: string | null,
+): { index: number; resumedFromSaved: boolean } {
+  if (steps.length === 0) {
+    return { index: 0, resumedFromSaved: false };
+  }
+
+  const lastIndex = steps.length - 1;
+  let savedIndex = 0;
+
+  if (record) {
+    if (record.lastStepId) {
+      const byId = steps.findIndex((s) => s.id === record.lastStepId);
+      if (byId >= 0) {
+        savedIndex = byId;
+      } else if (typeof record.lastStepIndex === 'number' && Number.isFinite(record.lastStepIndex)) {
+        savedIndex = Math.max(0, Math.min(lastIndex, Math.trunc(record.lastStepIndex)));
+      }
+    } else if (typeof record.lastStepIndex === 'number' && Number.isFinite(record.lastStepIndex)) {
+      savedIndex = Math.max(0, Math.min(lastIndex, Math.trunc(record.lastStepIndex)));
+    }
+  }
+
+  const normalizedSaved =
+    lessonStatus === 'completed' && savedIndex >= lastIndex ? 0 : savedIndex;
+
+  if (urlStepParam && urlStepParam.trim() !== '') {
+    const trimmed = urlStepParam.trim();
+    const numeric = Number(trimmed);
+    if (Number.isInteger(numeric) && numeric >= 1 && numeric <= steps.length) {
+      const urlIdx = numeric - 1;
+      return {
+        index: urlIdx,
+        resumedFromSaved: urlIdx > 0 && urlIdx === normalizedSaved,
+      };
+    }
+    const byUrlId = steps.findIndex((s) => s.id === trimmed);
+    if (byUrlId >= 0) {
+      return {
+        index: byUrlId,
+        resumedFromSaved: byUrlId > 0 && byUrlId === normalizedSaved,
+      };
+    }
+  }
+
+  return {
+    index: normalizedSaved,
+    resumedFromSaved: normalizedSaved > 0,
   };
 }
 

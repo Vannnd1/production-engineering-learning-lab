@@ -76,6 +76,7 @@ export function FinalAssessmentPage() {
           key={`final-${seed}`}
           questions={questions}
           mode="assessment"
+          draftKey="final"
           title="Final Competency Assessment"
           onSubmit={(res) => submitAssessment('final', res.ratio, res.wrongIds)}
         />

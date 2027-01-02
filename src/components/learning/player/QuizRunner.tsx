@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -8,19 +8,61 @@ import {
 } from 'lucide-react';
 import { scoreAnswers, type KnowledgeQuestion, type ScoreResult } from '../../../data/assessment';
 import { PASS_THRESHOLD } from '../../../utils/learningProgress';
+import {
+  clearQuizDraft,
+  readQuizDraft,
+  writeQuizDraft,
+} from '../../../utils/quizDraftStorage';
 
 interface QuizRunnerProps {
   questions: KnowledgeQuestion[];
   mode: 'lesson' | 'assessment';
   title?: string;
+  draftKey?: string;
   onSubmit: (result: ScoreResult, answers: Record<string, string>) => void;
 }
 
-export function QuizRunner({ questions, mode, title, onSubmit }: QuizRunnerProps) {
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+export function QuizRunner({
+  questions,
+  mode,
+  title,
+  draftKey,
+  onSubmit,
+}: QuizRunnerProps) {
+  const [initialDraft] = useState(() => {
+    if (!draftKey || questions.length === 0) {
+      return { index: 0, answers: {} as Record<string, string>, restored: false };
+    }
+    const saved = readQuizDraft(draftKey);
+    if (!saved) {
+      return { index: 0, answers: {} as Record<string, string>, restored: false };
+    }
+    const validIds = new Set(questions.map((q) => q.id));
+    const filtered: Record<string, string> = {};
+    for (const [qid, opt] of Object.entries(saved.answers)) {
+      if (validIds.has(qid) && typeof opt === 'string') {
+        filtered[qid] = opt;
+      }
+    }
+    const clampedIdx = Math.max(0, Math.min(questions.length - 1, saved.index));
+    return {
+      index: clampedIdx,
+      answers: filtered,
+      restored: Object.keys(filtered).length > 0,
+    };
+  });
+
+  const [index, setIndex] = useState(initialDraft.index);
+  const [answers, setAnswers] = useState<Record<string, string>>(initialDraft.answers);
+  const [restoredDraft, setRestoredDraft] = useState(initialDraft.restored);
   const [submitted, setSubmitted] = useState(false);
   const [result, setResult] = useState<ScoreResult | null>(null);
+
+  useEffect(() => {
+    if (!draftKey || submitted || questions.length === 0) return;
+    if (Object.keys(answers).length === 0 && index === 0) return;
+    writeQuizDraft(draftKey, { index, answers });
+  }, [draftKey, submitted, questions.length, index, answers]);
 
   if (questions.length === 0) {
     return (
@@ -38,14 +80,18 @@ export function QuizRunner({ questions, mode, title, onSubmit }: QuizRunnerProps
     const scored = scoreAnswers(questions, answers);
     setResult(scored);
     setSubmitted(true);
+    setRestoredDraft(false);
+    if (draftKey) clearQuizDraft(draftKey);
     onSubmit(scored, answers);
   };
 
   const handleRetry = () => {
     setAnswers({});
     setIndex(0);
+    setRestoredDraft(false);
     setSubmitted(false);
     setResult(null);
+    if (draftKey) clearQuizDraft(draftKey);
   };
 
   if (submitted && result) {
@@ -149,6 +195,18 @@ export function QuizRunner({ questions, mode, title, onSubmit }: QuizRunnerProps
 
   return (
     <div className="space-y-4">
+      {restoredDraft && (
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-sky-200 bg-sky-50/75 px-3 py-2 text-xs text-sky-900 dark:border-sky-900/70 dark:bg-sky-950/35 dark:text-sky-200">
+          <span>Draf jawaban dipulihkan dari sesi terakhir.</span>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="font-semibold underline hover:text-brand"
+          >
+            Reset
+          </button>
+        </div>
+      )}
       {/* Header & progress pills */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">

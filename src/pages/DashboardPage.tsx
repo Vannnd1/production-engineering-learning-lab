@@ -73,6 +73,15 @@ export function DashboardPage() {
 
   const heroLesson = continueLesson ?? recommended;
   const heroLevel = heroLesson ? getLevelById(heroLesson.levelId) : undefined;
+  const heroRecord = heroLesson ? state.lessons[heroLesson.id] : undefined;
+  const heroSavedStep =
+    heroRecord &&
+    typeof heroRecord.lastStepIndex === 'number' &&
+    heroRecord.lastStepIndex > 0 &&
+    typeof heroRecord.totalSteps === 'number' &&
+    heroRecord.totalSteps > 0
+      ? { current: heroRecord.lastStepIndex + 1, total: heroRecord.totalSteps }
+      : null;
   const upcomingPractice = getUpcomingPractice(state, 3);
   const recentActivity = state.activity.slice(0, 5);
   const recommendedLevel = recommended ? getLevelById(recommended.levelId) : undefined;
@@ -106,6 +115,11 @@ export function DashboardPage() {
                 <span className="inline-flex items-center gap-1 tabular-nums">
                   <Clock className="h-3.5 w-3.5" />~{heroLesson.estimatedMinutes} mnt
                 </span>
+                {heroSavedStep && (
+                  <span className="rounded-md border border-brand/30 bg-brand-soft/60 px-2 py-0.5 font-mono text-[11px] font-semibold text-brand tabular-nums">
+                    Bagian {heroSavedStep.current}/{heroSavedStep.total}
+                  </span>
+                )}
               </div>
             </div>
 
